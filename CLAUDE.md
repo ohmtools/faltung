@@ -4,12 +4,12 @@ Was die App ist, wie sie gebaut und ausgeliefert wird: `README.md`.
 
 ## Design
 
-Folgt dem ohmtools-Design: https://github.com/ohmtools/design, Regeln in dessen
-DESIGN.md (shadcn base-vega, Schwarz und Weiß mit neutralem `primary`, Rot nur als
-Akzent, Geist und Geist Mono; keine Großbuchstaben, keine Boxen, kein Umschalter für
-das Farbschema). Farben nur über dessen Tokens. Vor jeder sichtbaren Änderung
-DESIGN.md lesen; eine Regel, die sich ändern soll, wird zuerst dort geändert, für alle
-Apps.
+Gehört zur ohmtools-Familie: https://github.com/ohmtools/design, Regeln in dessen
+DESIGN.md. Von dort kommt nur, was alle Projekte teilen: das Farbschema (Farben nur
+über dessen Tokens, Rot `accent-red` als Markenfarbe), die geteilten Komponenten für
+alles, was sich öffnet, schließt und navigiert, das Abstandsraster und das Logo. Das
+eigene Aussehen dieser App (Schriftgrößen, Flächen, Diagramme) steht in `DESIGN.md`
+hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
 
 - `src/index.css` ist die Vorlage aus `shadcn/index.css` des Design-Repos: sie importiert
   `src/styles/ohmtools.css` (das ganze CSS des Designs) und fügt nur Eigenes an (`font-math`).
@@ -18,8 +18,8 @@ Apps.
   aus dem Design-Repo (`npx --yes github:ohmtools/design add <name>…`, erste Zeile nennt die
   Quelle); nie hier bearbeiten, eine Änderung kommt zuerst ins Design, dann `add --force`. Die CI
   prüft sie mit `ohmtools-design check`, oxlint lässt sie aus. Eine neue shadcn-Komponente, die das
-  Design nicht hat: `shadcn add`, `uppercase` und `tracking-wide*` entfernen, Handanpassungen aus
-  DESIGN.md, „Components“.
+  Design nicht hat: `shadcn add`, dann die Handanpassungen aus
+  `shadcn/NOTES.md` des Design-Repos.
 - Die Oberfläche besteht aus den Elementgruppen des Designs (DESIGN.md, „Which group“), nie aus
   einzelnen Elementen: `AppShell` außen (Header mit Logo und Name, Aktionen rechts, Einstellungen
   zuletzt; die eine `<h1>` `sr-only`; Toaster und Farbschema). Die drei Seiten Animator, Anleitung,
