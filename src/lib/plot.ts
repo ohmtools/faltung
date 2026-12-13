@@ -271,8 +271,7 @@ export function drawPlot(
     ctx.fill()
   }
 
-  // Alle Linien durchgezogen (Entscheidung des Nutzers): gestrichelte Linien, die sich bewegen,
-  // verwirren
+  // Alle Linien durchgezogen: gestrichelte Linien, die sich bewegen, verwirren
   const curve = (fn: (x: number) => number, color: string, w: number) => {
     ctx.strokeStyle = color
     ctx.lineWidth = w

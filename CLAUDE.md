@@ -7,8 +7,8 @@ Was die App ist, wie sie gebaut und ausgeliefert wird: `README.md`.
 Gehört zur ohmtools-Familie: https://github.com/ohmtools/design, Regeln in dessen
 DESIGN.md. Von dort kommt nur, was alle Projekte teilen: das Farbschema (Farben nur
 über dessen Tokens, Rot `accent-red` als Markenfarbe), die geteilten Komponenten für
-alles, was sich öffnet, schließt und navigiert, das Abstandsraster und das Logo. Das
-eigene Aussehen dieser App (Schriftgrößen, Flächen, Diagramme) steht in `DESIGN.md`
+alles, was sich öffnet, schließt und navigiert, das Abstandsraster, die drei Schriftgrößen,
+keine Großbuchstaben und das Logo. Das eigene Aussehen dieser App (Flächen, Diagramme) steht in `DESIGN.md`
 hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
 
 - `src/index.css` ist die Vorlage aus `shadcn/index.css` des Design-Repos: sie importiert
@@ -34,7 +34,7 @@ hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
   Inhalts `GUTTER` (16 px, ab `compact:` 24 px, mindestens die Safe Area).
 - Jede Stufe ist eine Ansicht hoch, die Seite scrollt nie. Jeder Bereich, der scrollt (auch
   waagrecht), ist `relative` (DESIGN.md, „App shell“).
-- Schrift: Grundgröße 14 px (`AppShell` setzt `text-sm`, DESIGN.md, „Typography“), Überschriften
+- Schrift: Grundgröße 14 px (`AppShell` setzt `text-sm`, DESIGN.md, „Type“), Überschriften
   16 px, Hinweise und Werte in der Leiste 12 px.
 - Animator: die Formeln sind `PageEditor` (Bearbeiten in der Seite). Ab `lg:` passt er in die
   Seite: die Formelzeile über dem Plot (f, Tauschen, g, T, Bereich, Funktionsreferenz als

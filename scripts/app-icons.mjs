@@ -1,6 +1,6 @@
 // Die App-Symbole, gerendert aus `public/logo.svg` mit sharp. Von Hand nach einer Änderung am
 // Logo ausführen und die PNGs committen: `npm run icons`. Größen und Ränder nach dem
-// ohmtools-Design (DESIGN.md, „App icon, favicon, link preview“):
+// ohmtools-Design (specs/icons.md, „App icon, favicon, link preview“):
 //
 // - `apple-touch-icon.png` (180): iOS nimmt das Symbol für den Home-Bildschirm nur von diesem
 //   Link, nie aus dem Manifest. iOS rundet die Ecken selbst und malt Transparenz schwarz,
