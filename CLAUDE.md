@@ -53,11 +53,8 @@ hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
   `--kind-pr-border` (orange), die Produktfläche in `--kind-s` mit
   Schraffur in `--kind-s-border` (violett wie im Logo), das Ergebnis in
   `--foreground`, der noch nicht berechnete Rest dünn in `--ring`, der
-  Abspielkopf in `--accent-red` mit Punkt oben. Keine gestrichelten Linien, vor allem
-  keine bewegten (Entscheidung des Nutzers: das verwirrt). Im Plot keine Beschriftung der
-  Kurven und keine Legende (Entscheidung des Nutzers); die Zuordnung steht als Strich
-  vor f und g (`src/components/swatch.tsx`). Beides steht inzwischen so in DESIGN.md
-  („Plots in apps“). Zahlen an der x-Achse in T, an der y-Achse links für f und g,
+  Abspielkopf in `--accent-red` mit Punkt oben. Die Zuordnung steht als Strich
+  vor f und g (`src/components/swatch.tsx`). Zahlen an der x-Achse in T, an der y-Achse links für f und g,
   rechts für das Ergebnis in T, mit dem Dezimalzeichen der Sprache. Der Wertebereich
   endet knapp über dem Größten und bei 0, solange nichts negativ ist.
 - Bewegung mit halber Geschwindigkeit (DESIGN.md, „Motion“): 560 ms herein, 400 ms hinaus,
