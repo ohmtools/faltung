@@ -8,7 +8,7 @@ Gehört zur ohmtools-Familie: https://github.com/ohmtools/design, Regeln in dess
 DESIGN.md. Von dort kommt nur, was alle Projekte teilen: das Farbschema (Farben nur
 über dessen Tokens, Rot `accent-red` als Markenfarbe), die geteilten Komponenten für
 alles, was sich öffnet, schließt und navigiert, das Abstandsraster, die drei Schriftgrößen,
-keine Großbuchstaben und das Logo. Das eigene Aussehen dieser App (Flächen, Diagramme) steht in `DESIGN.md`
+keine Großbuchstaben, keine scharfen Ecken und das Logo. Das eigene Aussehen dieser App (Flächen, Diagramme) steht in `DESIGN.md`
 hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
 
 - `src/index.css` ist die Vorlage aus `shadcn/index.css` des Design-Repos: sie importiert
