@@ -7,8 +7,8 @@ import { ConvolutionPlot, type ConvolutionPlotHandle } from '@/components/convol
 import { GuidePage } from '@/components/guide'
 import { AppShell } from '@/components/ohmtools/app-shell'
 import { Area, type AreaSection } from '@/components/ohmtools/area'
+import { useArea } from '@/lib/ohmtools/open-state'
 import { PageEditor } from '@/components/ohmtools/page-editor'
-import { useArea } from '@/components/ohmtools/panel'
 import { languageName } from '@/components/ohmtools/settings'
 import { ViewControls, Views } from '@/components/ohmtools/views'
 import { PropertiesPage } from '@/components/properties'
@@ -431,7 +431,7 @@ export default function App() {
       {page === 'guide' && step !== 'narrow' && (
         <ExamplesMenu value={guidePreset} onPreset={setGuidePreset} label={m.example(localized(guidePreset.name))} />
       )}
-      <HeaderButton label={m.settings} onClick={settingsArea.toggle}>
+      <HeaderButton label={m.settings} onClick={() => settingsArea.toggle()}>
         <SlidersHorizontal />
       </HeaderButton>
     </>
@@ -510,8 +510,7 @@ export default function App() {
         </div>
 
         <Area
-          open={settingsArea.open}
-          onClose={settingsArea.hide}
+          state={settingsArea}
           title={m.settings}
           sections={sections}
           closeLabel={m.close}
