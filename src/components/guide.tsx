@@ -250,7 +250,7 @@ export function GuidePage({
       playhead={playhead}
       layers={layers}
       label={m.guidePlotLabel(localized(s.title))}
-      className="min-h-44 flex-1"
+      className="min-h-44 flex-1 short:min-h-28"
     />
   )
 
@@ -358,8 +358,10 @@ export function GuidePage({
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-6">
-        <div className="grid shrink-0 grid-cols-4 gap-3">
+      {/* niedrig (breit unter 600 px Höhe, iPad mini quer unter Safaris Leisten): ohne Vorschaubilder,
+          die Schritte stehen links; das Ergebnis flacher, damit Plot und Regler Platz haben */}
+      <div className="flex min-w-0 flex-1 flex-col gap-4 p-6 short:gap-3 short:py-4">
+        <div className="grid shrink-0 grid-cols-4 gap-3 short:hidden">
           {STEPS.map((x, i) => (
             <button
               key={x.tex}
@@ -389,7 +391,7 @@ export function GuidePage({
             playhead={playhead}
             layers={{ ...ANIMATOR_LAYERS, convOnly: true, playhead: false }}
             label={m.resultPlotLabel}
-            className="h-36"
+            className="h-36 short:h-24"
           />
         </div>
         <TSlider key={String(active)} result={result} playhead={playhead} wide />

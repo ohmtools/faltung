@@ -45,7 +45,8 @@ hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
   sonst als Blatt von rechts. Was er ändert, gilt sofort; Wegwischen, Tippen daneben und Esc
   schließen ihn.
 - Anleitung (`src/components/guide.tsx`): breit (`wide:`) links die Schritte mit Text und Hinweis,
-  rechts Vorschaubilder, Plot, Ergebnis und Regler; sonst ein Schritt auf einmal (Text und Hinweis
+  rechts Vorschaubilder, Plot, Ergebnis und Regler (niedrig, `short:`, ohne Vorschaubilder und mit
+  flacherem Ergebnis: breit gilt in jeder Höhe); sonst ein Schritt auf einmal (Text und Hinweis
   darunter) mit Zurück/Weiter unten. Das Beispiel ist ein Menü (`ExamplesMenu`, `Popup
   kind="menu"`, das gewählte mit Haken): ab `compact:` im Header, auf dem Telefon als Knopf oben in
   der Anleitung, der einen Drawer mit der Liste öffnet.
