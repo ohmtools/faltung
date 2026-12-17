@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="scripts/og/banner-dark.png">
+  <img src="scripts/og/banner-light.png" alt="Faltung: Faltung zweier Funktionen, Schritt für Schritt animiert">
+</picture>
+
 # Faltung
 
 > **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code, Konfiguration und
@@ -37,9 +42,10 @@ npm run release   # aktuelle Version taggen und den Tag pushen
 (`scripts/bump-version.mjs`); sie steht in den Einstellungen unter „Über“. Überspringen: `SKIP_VERSION_BUMP=1` oder
 `--no-verify`. Eine von Hand geänderte Version bleibt.
 
-`scripts/og/social-preview.png` ist das Vorschaubild für GitHub (1280×640, nach dem
-ohmtools-Design: Logo, Name und ein Plot von f, g und f ∗ g); es wird von Hand in den
-Repository-Einstellungen unter „Social preview“ hochgeladen.
+`node scripts/og/card.mjs` zeichnet die Bilder für GitHub nach dem ohmtools-Design: das Banner
+oben in dieser Datei (`scripts/og/banner-dark.png` und `banner-light.png`, je Farbschema eins) und
+das Vorschaubild `scripts/og/social-preview.png` (1280×640, Logo, Name und ein Plot von f, g und f ∗ g); das
+Vorschaubild wird von Hand in den Repository-Einstellungen unter „Social preview“ hochgeladen.
 
 ## Deployment
 
