@@ -121,7 +121,6 @@ export const de = {
   iosStep1: 'In Safari auf „Teilen“ tippen.',
   iosStep2: '„Zum Home-Bildschirm“ wählen.',
   about: 'Über',
-  offlineReady: 'Die App ist jetzt auch offline nutzbar.',
   updateReady: 'Eine neue Version ist verfügbar.',
   reload: 'Neu laden',
 }
@@ -248,7 +247,6 @@ export const en: Messages = {
   iosStep1: 'In Safari, tap “Share”.',
   iosStep2: 'Choose “Add to Home Screen”.',
   about: 'About',
-  offlineReady: 'The app now works offline, too.',
   updateReady: 'A new version is available.',
   reload: 'Reload',
 }
