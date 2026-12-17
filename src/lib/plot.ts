@@ -45,7 +45,7 @@ export function toCanvasColor(css: string, alpha?: number): string {
 }
 
 /**
- * Die Farben des Plots aus den Tokens des ohmtools-Designs: die Kurven sind Datenreihen in den
+ * Die Farben des Plots aus den Tokens des OhmTools-Designs: die Kurven sind Datenreihen in den
  * Datenfarben (f blau, g orange, die Produktfläche violett wie im Logo), das Ergebnis in der
  * Textfarbe, der Abspielkopf im roten Akzent. Raster und Achsen grau, die Zahlen in mono, mit dem
  * Dezimalzeichen der Sprache der Seite (`lang` auf <html>).
