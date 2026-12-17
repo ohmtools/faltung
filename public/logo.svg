@@ -1,26 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- App-Symbol nach der Vorlage des ohmtools-Designs (assets/app-icon.svg). Hintergrund und
-       Rand bleiben, wie sie sind: scripts/app-icons.mjs findet sie an ihrem Radius und an der
-       Deckkraft des Rands. Das Glyph bleibt im Kreis mit 40 % Radius (maskable). Flach in den
-       Farben des Plots im dunklen Modus: f blau, g orange, die Fläche violett und schraffiert,
-       der Abspielkopf rot mit Punkt. -->
-
-  <!-- Squircle backdrop -->
-  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="#000000"/>
-  <rect x="0.75" y="0.75" width="510.5" height="510.5" rx="111.3" ry="111.3" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
-
-  <!-- Glyph: g gleitet über f, die Überlappung ist die Faltung an der Stelle des Abspielkopfs -->
-  <g>
-    <!-- f und g -->
-    <rect x="124" y="204" width="160" height="156" rx="12" fill="#0D1F3C" stroke="#2563EB" stroke-width="12"/>
-    <rect x="228" y="204" width="160" height="156" rx="12" fill="#4A1A04" stroke="#F97316" stroke-width="12"/>
-    <!-- Überlappung, schraffiert -->
-    <rect x="228" y="204" width="56" height="156" rx="12" fill="#25104D" stroke="#7C3AED" stroke-width="12"/>
-    <path d="M238 262L274 226M238 302L274 266M238 342L274 306" stroke="#7C3AED" stroke-width="6" stroke-linecap="round"/>
+  <!-- Das Logo: ein Zeichen ohne Hintergrund, wie es das ohmtools-Design zeichnet
+       (specs/icons.md). f (blau) und g (orange) überlappen sich, die Überlappung ist violett;
+       die Zeitachse ist die Leitung, die im roten Anschluss endet. Weiße Tinte mit Licht von
+       oben und weichem Schatten. `scripts/app-icons.mjs` setzt es auf den Hintergrund jeder
+       Plattform und findet den Schatten an seiner id; die Kopie in der App ist `Logo`
+       (src/components/brand.tsx). Bleibt im Kreis mit 40 % Radius (maskable). -->
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F04444"/><stop offset="1" stop-color="#C81E1E"/></linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8DF6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9166F8"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+  </defs>
+  <g transform="translate(0 -40)">
+    <g id="shadow" opacity="0.32" transform="translate(0 8)">
+      <rect x="128" y="180" width="160" height="160" rx="22"/>
+      <rect x="224" y="180" width="160" height="160" rx="22"/>
+      <path d="M112 386H400" stroke="#000000" stroke-width="36" stroke-linecap="round"/>
+      <circle cx="112" cy="386" r="30"/>
+      <circle cx="400" cy="386" r="30"/>
+    </g>
+    <!-- f, g und ihre Überlappung -->
+    <rect x="128" y="180" width="160" height="160" rx="22" fill="url(#blue)"/>
+    <rect x="224" y="180" width="160" height="160" rx="22" fill="url(#orange)"/>
+    <rect x="224" y="180" width="64" height="160" rx="22" fill="url(#violet)"/>
     <!-- Zeitachse -->
-    <path d="M100 372H412" stroke="#FAFAFA" stroke-width="16" stroke-linecap="round"/>
-    <!-- Abspielkopf -->
-    <path d="M256 372V148" stroke="#DC2626" stroke-width="10" stroke-linecap="round"/>
-    <circle cx="256" cy="140" r="22" fill="#DC2626"/>
+    <path d="M112 386H400" stroke="url(#ink)" stroke-width="36" stroke-linecap="round"/>
+    <circle cx="112" cy="386" r="30" fill="url(#ink)"/>
+    <!-- Roter Anschluss -->
+    <circle cx="400" cy="386" r="30" fill="url(#red)"/>
   </g>
 </svg>

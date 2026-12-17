@@ -1,19 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 80 352 352" width="512" height="512">
-  <!-- `logo.svg` ohne Hintergrund. Ein schwarzer Saum hinter der weißen Zeitachse hält sie auf
-       hellen Tab-Leisten sichtbar. -->
-  <g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="66 75 380 380" width="512" height="512">
+  <!-- `logo.svg`, auf das Zeichen beschnitten und ohne Schatten. Ein schwarzer Saum hinter
+       der Tinte hält sie auf hellen Tab-Leisten und Taskleisten sichtbar; daraus entstehen auch
+       die `any`-Symbole des Manifests. -->
+  <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F04444"/><stop offset="1" stop-color="#C81E1E"/></linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C8DF6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="violet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9166F8"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+  </defs>
+  <g transform="translate(0 -40)">
     <!-- Saum -->
-    <path d="M100 372H412" stroke="#000000" stroke-width="40" stroke-linecap="round"/>
-    <!-- f und g -->
-    <rect x="124" y="204" width="160" height="156" rx="12" fill="#0D1F3C" stroke="#2563EB" stroke-width="12"/>
-    <rect x="228" y="204" width="160" height="156" rx="12" fill="#4A1A04" stroke="#F97316" stroke-width="12"/>
-    <!-- Überlappung, schraffiert -->
-    <rect x="228" y="204" width="56" height="156" rx="12" fill="#25104D" stroke="#7C3AED" stroke-width="12"/>
-    <path d="M238 262L274 226M238 302L274 266M238 342L274 306" stroke="#7C3AED" stroke-width="6" stroke-linecap="round"/>
-    <!-- Zeitachse -->
-    <path d="M100 372H412" stroke="#FAFAFA" stroke-width="16" stroke-linecap="round"/>
-    <!-- Abspielkopf -->
-    <path d="M256 372V148" stroke="#DC2626" stroke-width="10" stroke-linecap="round"/>
-    <circle cx="256" cy="140" r="22" fill="#DC2626"/>
+    <path d="M112 386H400" stroke="#000000" stroke-width="64" stroke-linecap="round"/>
+    <circle cx="112" cy="386" r="44" fill="#000000"/>
+    <rect x="128" y="180" width="160" height="160" rx="22" fill="url(#blue)"/>
+    <rect x="224" y="180" width="160" height="160" rx="22" fill="url(#orange)"/>
+    <rect x="224" y="180" width="64" height="160" rx="22" fill="url(#violet)"/>
+    <path d="M112 386H400" stroke="url(#ink)" stroke-width="36" stroke-linecap="round"/>
+    <circle cx="112" cy="386" r="30" fill="url(#ink)"/>
+    <circle cx="400" cy="386" r="30" fill="url(#red)"/>
   </g>
 </svg>
