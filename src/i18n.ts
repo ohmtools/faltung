@@ -2,11 +2,6 @@ import type { FormulaProblem } from '@/lib/formula'
 import type { Localized } from '@/lib/presets'
 import { de, en, type Messages } from '@/messages'
 
-/**
- * Deutsch und Englisch, nach der Sprache des Browsers. Die Tabs unter „Allgemein“ in den
- * Einstellungen überschreiben sie (gespeichert auf dem Gerät). Eine Seite behält die Sprache, mit
- * der sie startet: jeder Wechsel lädt neu, so muss nichts darauf hören.
- */
 export const locales = ['en', 'de'] as const
 export type Locale = (typeof locales)[number]
 
@@ -21,7 +16,7 @@ function resolveLocale(): Locale {
     const stored = localStorage.getItem(KEY)
     if (isLocale(stored)) return stored
   } catch {
-    /* Speicher nicht verfügbar */
+    /* storage is blocked */
   }
   for (const tag of navigator.languages ?? [navigator.language]) {
     const base = tag.toLowerCase().split('-')[0]
@@ -42,15 +37,15 @@ export function setLocale(next: Locale) {
   try {
     localStorage.setItem(KEY, next)
   } catch {
-    return // ohne Speicher bliebe es nach dem Neuladen bei der alten Sprache
+    return // without storage the page would reload in the old language
   }
   location.reload()
 }
 
-/** Ein anderer Tab hat die Sprache gewechselt (oder den Speicher geleert): mitziehen. */
 export function followLocaleOfOtherTabs() {
   window.addEventListener('storage', (e) => {
-    if (e.key !== null && e.key !== KEY) return
+    const storageCleared = e.key === null
+    if (!storageCleared && e.key !== KEY) return
     if (resolveLocale() !== locale) location.reload()
   })
 }
@@ -65,7 +60,6 @@ export function formatNumber(v: number): string {
 
 const fixed3 = new Intl.NumberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 })
 
-/** Ein Wert mit drei Nachkommastellen, „0,400“ bzw. "0.400", mit echtem Minus. */
 export function formatValue(v: number): string {
   return fixed3.format(Math.abs(v) < 5e-4 ? 0 : v).replace('-', '−')
 }

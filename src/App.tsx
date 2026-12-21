@@ -27,7 +27,7 @@ import { GUTTER, LG_QUERY } from '@/lib/layout'
 import { transition } from '@/lib/ohmtools/motion'
 import { useMedia, useStep } from '@/lib/ohmtools/steps'
 import { toast } from '@/lib/ohmtools/toast'
-import { PAGES, type Page } from '@/lib/pages'
+import { PAGES_IN_TAB_ORDER, type Page } from '@/lib/pages'
 import { GLIDE_MS, Playhead } from '@/lib/playhead'
 import {
   DEFAULT_SETTINGS,
@@ -41,8 +41,8 @@ import {
 } from '@/lib/presets'
 import { cn } from '@/lib/utils'
 
-/** Dauer eines Durchlaufs über den ganzen Bereich bei 1× */
-const SWEEP_MS = 12000
+const SWEEP_MS_AT_SPEED_1 = 12000
+const TYPING_DEBOUNCE_MS = 200
 
 type Compiled = { ok: true; c: CompiledFormula } | { ok: false; error: string }
 
@@ -68,8 +68,7 @@ function parseRange(s: Settings) {
   return { Tp, a, b, TpOk, rangeError }
 }
 
-/** Nimmt die gültigen Teile aus den Einstellungen, für ungültige bleibt der letzte gute Stand. */
-function mergeParts(s: Settings, last: Parts): Parts {
+function validPartsOr(last: Parts, s: Settings): Parts {
   const f = tryCompile(s.f)
   const g = tryCompile(s.g)
   const r = parseRange(s)
@@ -104,8 +103,7 @@ function isTypingTarget(el: EventTarget | null) {
   )
 }
 
-/** Die Meldung zu Formeln und Bereich für die Zeile über dem Plot; null ohne Fehler. */
-function controlsProblem({ settings, fError, gError, rangeError }: ControlsProps): string | null {
+function firstProblem({ settings, fError, gError, rangeError }: ControlsProps): string | null {
   if (fError) return `f: ${fError}`
   if (gError) return `g: ${gError}`
   if (!(parseNumber(settings.T) > 0)) return m.periodPositive
@@ -146,28 +144,24 @@ export default function App() {
   const lg = useMedia(LG_QUERY)
   const plotRef = useRef<ConvolutionPlotHandle>(null)
 
-  // Startzustand: aus dem Link oder Standard; Animation läuft, außer bei reduzierter Bewegung
   const [boot] = useState(() => {
     const initial = settingsFromHash(window.location.hash) ?? DEFAULT_SETTINGS
-    const parts = mergeParts(initial, DEFAULT_PARTS)
+    const parts = validPartsOr(DEFAULT_PARTS, initial)
     const result = compute(parts)
     const t = reduce ? Math.max(result.xmin, -0.3 * result.Tp) : result.xmin
     return { initial, parts, result, playhead: new Playhead(t, !reduce) }
   })
   const { initial, playhead } = boot
   const [settings, setSettings] = useState<Settings>(initial)
-  /** Entprellte Einstellungen, aus denen gerechnet wird */
   const [applied, setApplied] = useState<Settings>(initial)
 
   const lastParts = useRef<Parts>(boot.parts)
   const [result, setResult] = useState<ConvolutionResult>(boot.result)
   const resultRef = useRef(result)
-  /** Nach einem Beispiel: t auf den Anfang setzen und abspielen */
-  const restart = useRef(false)
+  const restartWithNextResult = useRef(false)
 
-  // Eingaben entprellen
   useEffect(() => {
-    const id = window.setTimeout(() => setApplied(settings), 200)
+    const id = window.setTimeout(() => setApplied(settings), TYPING_DEBOUNCE_MS)
     return () => window.clearTimeout(id)
   }, [settings])
 
@@ -176,32 +170,29 @@ export default function App() {
   const rangeState = useMemo(() => parseRange(applied), [applied])
   const activePreset = useMemo(() => matchPreset(applied), [applied])
 
-  // Neu rechnen
   const computedFor = useRef<Settings>(initial)
   useEffect(() => {
     if (computedFor.current === applied) return
     computedFor.current = applied
-    const p = mergeParts(applied, lastParts.current)
+    const p = validPartsOr(lastParts.current, applied)
     lastParts.current = p
     setResult(compute(p))
   }, [applied])
 
-  // t beim Bereichswechsel relativ beibehalten
   useEffect(() => {
     const prev = resultRef.current
     resultRef.current = result
-    if (restart.current) {
-      restart.current = false
+    if (restartWithNextResult.current) {
+      restartWithNextResult.current = false
       playhead.setT(result.xmin)
       if (!reduce) playhead.setPlaying(true)
       return
     }
     if (prev === result) return
-    const rel = (playhead.t - prev.xmin) / (prev.xmax - prev.xmin)
-    playhead.setT(result.xmin + Math.min(1, Math.max(0, rel)) * (result.xmax - result.xmin))
+    const relativeT = (playhead.t - prev.xmin) / (prev.xmax - prev.xmin)
+    playhead.setT(result.xmin + Math.min(1, Math.max(0, relativeT)) * (result.xmax - result.xmin))
   }, [result, playhead, reduce])
 
-  // Animationsschleife
   useEffect(() => {
     let raf = 0
     let last = 0
@@ -214,7 +205,7 @@ export default function App() {
       const r = resultRef.current
       if (last) {
         const dt = Math.min(64, ts - last)
-        let t = playhead.t + ((r.xmax - r.xmin) * dt * playhead.speed) / SWEEP_MS
+        let t = playhead.t + ((r.xmax - r.xmin) * dt * playhead.speed) / SWEEP_MS_AT_SPEED_1
         if (t > r.xmax) t = r.xmin
         playhead.setT(t)
       }
@@ -235,7 +226,6 @@ export default function App() {
     }
   }, [playhead])
 
-  // Zustand in der URL ablegen (teilbarer Link)
   useEffect(() => {
     const hash = settingsToHash(applied)
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
@@ -253,26 +243,23 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  // Seiten (die Gruppe „View“ des Designs): Animator, Anleitung, Eigenschaften. Die Einstellungen
-  // (`Area`) sind auf dem Telefon und ab `compact:` eine Seite über allem, breit ein Dialog.
   const [page, setPage] = useState<Page>('animator')
   const settingsArea = useArea()
-  const settingsPage = settingsArea.open && step !== 'wide'
+  const settingsCoverPage = settingsArea.open && step !== 'wide'
   const [guidePreset, setGuidePreset] = useState<Preset>(GUIDE_PRESET)
 
-  /** Wechselt die Seite wie die Tabs: die neue kommt von der Seite ihres Tabs. */
   const goPage = useCallback(
     (next: Page) => {
       if (next === page) return
-      transition(PAGES.indexOf(next) > PAGES.indexOf(page) ? 'view-next' : 'view-previous', () => setPage(next))
+      const isFurtherRight = PAGES_IN_TAB_ORDER.indexOf(next) > PAGES_IN_TAB_ORDER.indexOf(page)
+      transition(isFurtherRight ? 'view-next' : 'view-previous', () => setPage(next))
     },
     [page],
   )
 
-  // Die Animation läuft nur, solange sie zu sehen ist
   const resumeOnReturn = useRef(false)
   useEffect(() => {
-    const visible = page === 'animator' && !settingsPage
+    const visible = page === 'animator' && !settingsCoverPage
     if (!visible && playhead.playing) {
       resumeOnReturn.current = true
       playhead.setPlaying(false)
@@ -280,13 +267,12 @@ export default function App() {
       resumeOnReturn.current = false
       playhead.setPlaying(true)
     }
-  }, [page, settingsPage, playhead])
+  }, [page, settingsCoverPage, playhead])
 
-  // Tastenkürzel des Animators
   const keysActive = useRef(true)
   useEffect(() => {
-    keysActive.current = page === 'animator' && !settingsPage
-  }, [page, settingsPage])
+    keysActive.current = page === 'animator' && !settingsCoverPage
+  }, [page, settingsCoverPage])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!keysActive.current || e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return
@@ -332,14 +318,13 @@ export default function App() {
 
   const preset = useCallback(
     (p: Preset) => {
-      restart.current = true
+      restartWithNextResult.current = true
       resumeOnReturn.current = false
       applyNow({ ...settings, f: p.f, g: p.g, a: String(p.a), b: String(p.b) })
     },
     [settings, applyNow],
   )
 
-  /** Aus Anleitung und Eigenschaften: das Beispiel im Animator von vorn abspielen */
   const openInAnimator = useCallback(
     (p: Preset) => {
       preset({ ...p })
@@ -389,9 +374,8 @@ export default function App() {
     gTex: gState.ok ? gState.c.tex : null,
     rangeError: rangeState.rangeError,
   }
-  const problem = controlsProblem({ ...controls, settings: applied })
+  const problem = firstProblem({ ...controls, settings: applied })
 
-  // Die Abschnitte der Einstellungen, auf jeder Stufe dieselben: Allgemein zuerst, Über zuletzt
   const sections = useMemo<AreaSection[]>(
     () => [
       {
@@ -411,7 +395,7 @@ export default function App() {
     ],
     [installPrompt],
   )
-  const views = useMemo(() => PAGES.map((value) => ({ value, label: PAGE_LABEL[value]() })), [])
+  const views = useMemo(() => PAGES_IN_TAB_ORDER.map((value) => ({ value, label: PAGE_LABEL[value]() })), [])
 
   const actions = (
     <>
@@ -439,8 +423,6 @@ export default function App() {
 
   return (
     <TooltipProvider>
-      {/* Jede Stufe ist genau eine Ansicht hoch, die Seite scrollt nie; was nicht passt, scrollt in
-          sich (`AppShell`). */}
       <AppShell
         title={m.appTitle}
         brand={
@@ -470,7 +452,7 @@ export default function App() {
             </PageEditor>
           </div>
           <div className={cn('flex min-h-0 flex-1 flex-col gap-3 pt-4 pb-3 compact:pt-5', GUTTER)}>
-            <TitleRow
+            <TitleOrProblem
               problem={problem}
               preset={activePreset}
               fTex={controls.fTex}
@@ -486,7 +468,6 @@ export default function App() {
               className="min-h-40 flex-1"
             />
           </div>
-          {/* Auf dem Telefon in der Leiste unten über den Tabs, sonst unter dem Plot */}
           {step === 'narrow' ? (
             page === 'animator' && (
               <ViewControls narrow={<Transport result={result} playhead={playhead} className="-order-1" />} />
@@ -500,7 +481,7 @@ export default function App() {
           <GuidePage
             preset={guidePreset}
             onPreset={setGuidePreset}
-            active={page === 'guide' && !settingsPage}
+            active={page === 'guide' && !settingsCoverPage}
             onOpenInAnimator={openInAnimator}
           />
         </div>
@@ -522,11 +503,7 @@ export default function App() {
   )
 }
 
-/**
- * Über dem Plot: der Name des Beispiels (oder die eigenen Funktionen als Formel) und rechts die
- * Faltungsformel; gibt es ein Problem mit der Eingabe, steht es an dieser Stelle.
- */
-function TitleRow({ problem, preset, fTex, gTex, showTitle }: {
+function TitleOrProblem({ problem, preset, fTex, gTex, showTitle }: {
   problem: string | null
   preset: Preset | null
   fTex: string | null

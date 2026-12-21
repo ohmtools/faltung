@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Das Logo: ein Zeichen ohne Hintergrund, wie es das OhmTools-Design zeichnet
-       (specs/icons.md). f (blau) und g (orange) überlappen sich, die Überlappung ist violett;
-       die Zeitachse ist die Leitung, die im roten Anschluss endet. Weiße Tinte mit Licht von
-       oben und weichem Schatten. `scripts/app-icons.mjs` setzt es auf den Hintergrund jeder
-       Plattform und findet den Schatten an seiner id; die Kopie in der App ist `Logo`
-       (src/components/brand.tsx). Bleibt im Kreis mit 40 % Radius (maskable). -->
+  <!-- f (blue) and g (orange) overlap in violet above the time axis. Copied in
+       src/components/brand.tsx; `npm run icons` renders the app icons from it. -->
   <defs>
     <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient>
     <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F04444"/><stop offset="1" stop-color="#C81E1E"/></linearGradient>
@@ -20,14 +16,11 @@
       <circle cx="112" cy="386" r="30"/>
       <circle cx="400" cy="386" r="30"/>
     </g>
-    <!-- f, g und ihre Überlappung -->
     <rect x="128" y="180" width="160" height="160" rx="22" fill="url(#blue)"/>
     <rect x="224" y="180" width="160" height="160" rx="22" fill="url(#orange)"/>
     <rect x="224" y="180" width="64" height="160" rx="22" fill="url(#violet)"/>
-    <!-- Zeitachse -->
     <path d="M112 386H400" stroke="url(#ink)" stroke-width="36" stroke-linecap="round"/>
     <circle cx="112" cy="386" r="30" fill="url(#ink)"/>
-    <!-- Roter Anschluss -->
     <circle cx="400" cy="386" r="30" fill="url(#red)"/>
   </g>
 </svg>

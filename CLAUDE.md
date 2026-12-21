@@ -42,7 +42,8 @@ hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
   (Ergebnis als kleine Kurve) und Geschwindigkeit (`Popup kind="select"`). Unter `lg:` steht über
   dem Plot, was f und g sind, mit „Bearbeiten“: der Editor (`FormulaEditor`, mit Bausteinen,
   Beispielen und der Funktionsreferenz zum Aufklappen, `Expand`) öffnet auf dem Telefon als Drawer,
-  sonst als Blatt von rechts. Was er ändert, gilt sofort; Wegwischen, Tippen daneben und Esc
+  sonst als Blatt von rechts. Bausteine, weil Telefontastaturen Klammern nicht auf der ersten Ebene
+  haben. Was er ändert, gilt sofort; Wegwischen, Tippen daneben und Esc
   schließen ihn.
 - Anleitung (`src/components/guide.tsx`): breit (`wide:`) links die Schritte mit Text und Hinweis,
   rechts Vorschaubilder, Plot, Ergebnis und Regler (niedrig, `short:`, ohne Vorschaubilder und mit
@@ -55,9 +56,12 @@ hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
   Schraffur in `--kind-s-border` (violett wie im Logo), das Ergebnis in
   `--foreground`, der noch nicht berechnete Rest dünn in `--ring`, der
   Abspielkopf in `--accent-red` mit Punkt oben. Die Zuordnung steht als Strich
-  vor f und g (`src/components/swatch.tsx`). Zahlen an der x-Achse in T, an der y-Achse links für f und g,
+  vor f und g (`src/components/swatch.tsx`). Alle Linien durchgezogen: gestrichelte, die sich
+  bewegen, verwirren. Zahlen an der x-Achse in T, an der y-Achse links für f und g,
   rechts für das Ergebnis in T, mit dem Dezimalzeichen der Sprache. Der Wertebereich
-  endet knapp über dem Größten und bei 0, solange nichts negativ ist.
+  endet knapp über dem Größten und bei 0, solange nichts negativ ist. t liegt in `Playhead`, einem
+  Store außerhalb von React: nur Canvas, Zeitleiste und Werte abonnieren ihn, die App rendert
+  nicht 60-mal pro Sekunde neu.
 - Bewegung mit halber Geschwindigkeit (DESIGN.md, „Motion“): 560 ms herein, 400 ms hinaus,
   shadcns Popups 200 ms, eine Kurve `cubic-bezier(0.2, 0, 0, 1)` (in Script `ease` aus
   `@/lib/ohmtools/motion`), der Durchlauf bei 1× 12 s. Seitenwechsel bringen die Gruppen mit
@@ -71,7 +75,21 @@ hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
 - Jede sichtbare Änderung bei 360 und 400 px Breite, quer (844 × 390), auf dem iPad hochkant
   (834 × 1194) und bei 1440 px prüfen, auf Deutsch und Englisch, hell und dunkel.
 
-## Sprache
+## Sprache und Kommentare
+
+Regeln für alle OhmTools-Repos: https://github.com/ohmtools/design, `CONVENTIONS.md`. Kurz:
+
+- Dokumente für Nutzer (README und Ähnliches) zuerst auf Deutsch, dazu eine englische Zweitversion:
+  `README.md` und `README.en.md`, gleicher Inhalt, immer im selben Commit geändert.
+- Code komplett auf Englisch: Bezeichner, Kommentare, Testnamen, Skriptausgaben, Konfiguration,
+  Workflows. Ausgenommen sind Texte der Oberfläche und Namen, die außerhalb des Repos schon benutzt
+  werden (Speicherschlüssel, Parameter im Link).
+- Kommentare minimal: Der Code erklärt sich selbst (Namen, Typen, kleine Funktionen). Dass etwas auf
+  eine bestimmte Weise gebaut ist, hält ein Test fest, dessen Name den Grund nennt. Ein Kommentar
+  bleibt nur, wo beides nicht geht (Umweg um einen Browserfehler, Quelle einer Formel, Direktive),
+  in ein bis zwei Zeilen.
+
+## Sprachen der Oberfläche
 
 Deutsch und Englisch nach dem Browser; der einzige Umschalter sind die Tabs in
 den Einstellungen. Alle Texte stehen in

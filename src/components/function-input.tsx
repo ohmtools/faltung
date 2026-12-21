@@ -13,7 +13,6 @@ type Props = {
   onChange: (v: string) => void
   error: string | null
   tex: string | null
-  /** `row`: Beschriftung daneben, ohne Zeile darunter (Formelzeile, die Meldung steht dort) */
   variant?: 'stacked' | 'row'
   className?: string
   onFocus?: () => void

@@ -3,6 +3,8 @@
   <img src="scripts/og/banner-light.png" alt="Faltung: Faltung zweier Funktionen, Schritt für Schritt animiert">
 </picture>
 
+English version: [README.en.md](README.en.md)
+
 # Faltung
 
 > **Hinweis:** Dieses Projekt wurde größtenteils mit KI generiert: Code, Konfiguration und

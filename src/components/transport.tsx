@@ -11,11 +11,11 @@ import { useStep } from '@/lib/ohmtools/steps'
 import { GLIDE_MS, type Playhead } from '@/lib/playhead'
 import { cn } from '@/lib/utils'
 
-const RES = 1000
+const SLIDER_STEPS = 1000
+const TIMELINE_HEIGHT = 44
 const SPEEDS = [0.25, 0.5, 1, 2, 4]
 
 type Props = { result: ConvolutionResult; playhead: Playhead; className?: string }
-
 
 function IconButton({ label, tip, onClick, children }: {
   label: string
@@ -35,7 +35,6 @@ function IconButton({ label, tip, onClick, children }: {
   )
 }
 
-/** t und der Wert der Faltung bei t; ohne Impulse in Vielfachen von T. */
 export function Values({ result, playhead, className, second }: Props & { second?: 'conv' | 'area' }) {
   const t = useSyncExternalStore(playhead.subscribe, playhead.getT)
   const c = convAt(result, t) / result.cScale
@@ -60,11 +59,6 @@ export function Values({ result, playhead, className, second }: Props & { second
   )
 }
 
-/**
- * Die Zeitleiste: das Ergebnis als kleine Kurve, bis t in der Textfarbe, danach grau, und eine rote
- * Linie bei t. Darüber liegt ein unsichtbarer Schieberegler, der Tastatur, Ziehen und Tippen
- * übernimmt.
- */
 export function Timeline({ result, playhead, className }: Props) {
   const reduce = useReducedMotion()
   const clip = useId()
@@ -72,7 +66,6 @@ export function Timeline({ result, playhead, className }: Props) {
   const span = result.xmax - result.xmin
   const pos = Math.min(1, Math.max(0, (t - result.xmin) / span))
 
-  // Die Kurve in Koordinaten 0 … 1000 × 0 … 44, einmal je Ergebnis
   const { line, fill } = useMemo(() => {
     const n = 200
     const lo = result.cmin
@@ -81,10 +74,10 @@ export function Timeline({ result, playhead, className }: Props) {
     const y0 = y(0)
     let d = ''
     for (let i = 0; i <= n; i++) {
-      const k = Math.round((i / n) * result.NT)
-      d += `${i ? 'L' : 'M'}${((i / n) * RES).toFixed(1)} ${y(result.conv[k] / result.cScale).toFixed(2)}`
+      const k = Math.round((i / n) * result.intervals)
+      d += `${i ? 'L' : 'M'}${((i / n) * SLIDER_STEPS).toFixed(1)} ${y(result.conv[k] / result.cScale).toFixed(2)}`
     }
-    return { line: d, fill: `${d}L${RES} ${y0}L0 ${y0}Z` }
+    return { line: d, fill: `${d}L${SLIDER_STEPS} ${y0}L0 ${y0}Z` }
   }, [result])
 
   return (
@@ -94,10 +87,10 @@ export function Timeline({ result, playhead, className }: Props) {
         className,
       )}
     >
-      <svg viewBox={`0 0 ${RES} 44`} preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full">
+      <svg viewBox={`0 0 ${SLIDER_STEPS} ${TIMELINE_HEIGHT}`} preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full">
         <defs>
           <clipPath id={clip}>
-            <rect x="0" y="0" width={pos * RES} height="44" />
+            <rect x="0" y="0" width={pos * SLIDER_STEPS} height={TIMELINE_HEIGHT} />
           </clipPath>
         </defs>
         <path d={fill} className="fill-muted" />
@@ -114,41 +107,39 @@ export function Timeline({ result, playhead, className }: Props) {
       <input
         type="range"
         min={0}
-        max={RES}
+        max={SLIDER_STEPS}
         step={1}
-        value={Math.round(pos * RES)}
+        value={Math.round(pos * SLIDER_STEPS)}
         aria-label={m.time}
         aria-valuetext={`t = ${formatValue(t / result.Tp)} T`}
         className="absolute inset-0 m-0 size-full cursor-ew-resize touch-none opacity-0"
         onPointerDown={(e) => {
-          // Tippen gleitet zur Stelle, Ziehen folgt danach direkt
           const rect = e.currentTarget.getBoundingClientRect()
           const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
           playhead.glideTo(result.xmin + span * x, reduce ? 0 : GLIDE_MS)
           e.preventDefault()
-          const move = (ev: PointerEvent) => {
+          const followDrag = (ev: PointerEvent) => {
             const xx = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width))
             playhead.setT(result.xmin + span * xx)
           }
-          const up = () => {
-            window.removeEventListener('pointermove', move)
-            window.removeEventListener('pointerup', up)
-            window.removeEventListener('pointercancel', up)
+          const endDrag = () => {
+            window.removeEventListener('pointermove', followDrag)
+            window.removeEventListener('pointerup', endDrag)
+            window.removeEventListener('pointercancel', endDrag)
           }
-          window.addEventListener('pointermove', move)
-          window.addEventListener('pointerup', up)
-          window.addEventListener('pointercancel', up)
+          window.addEventListener('pointermove', followDrag)
+          window.addEventListener('pointerup', endDrag)
+          window.addEventListener('pointercancel', endDrag)
         }}
         onChange={(e) => {
           playhead.setPlaying(false)
-          playhead.setT(result.xmin + (span * Number(e.target.value)) / RES)
+          playhead.setT(result.xmin + (span * Number(e.target.value)) / SLIDER_STEPS)
         }}
       />
     </div>
   )
 }
 
-/** Die Geschwindigkeit; ihre Liste ist auf dem Telefon ein Drawer von unten. */
 function Speed({ playhead }: { playhead: Playhead }) {
   const id = useId()
   const speed = useSyncExternalStore(playhead.subscribe, playhead.getSpeed)
@@ -170,11 +161,6 @@ function Speed({ playhead }: { playhead: Playhead }) {
   )
 }
 
-/**
- * Abspielen, Schritte, Zeitleiste, Werte und Geschwindigkeit. Auf dem Telefon in der Leiste unten
- * über den Tabs, wo der Daumen ist (`ViewControls`): die Werte, die Zeitleiste und darunter die
- * Knöpfe mit einem breiten Abspielknopf; ab `compact:` alles in einer Zeile unter dem Plot.
- */
 export function Transport({ result, playhead, className }: Props) {
   const reduce = useReducedMotion()
   const compact = useStep() !== 'narrow'

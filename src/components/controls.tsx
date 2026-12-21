@@ -39,16 +39,17 @@ function NumberInput({
   value: string
   onChange: (v: string) => void
   invalid?: boolean
-  /** negative Werte erlaubt → volle Tastatur, da der iPhone-Ziffernblock kein Minus hat */
   signed?: boolean
   className?: string
   'aria-label'?: string
 }) {
+  // The iPhone's number pad has no minus key
+  const inputMode = signed ? 'text' : 'decimal'
   return (
     <Input
       id={id}
       type="text"
-      inputMode={signed ? 'text' : 'decimal'}
+      inputMode={inputMode}
       enterKeyHint="done"
       autoComplete="off"
       autoCorrect="off"
@@ -62,11 +63,6 @@ function NumberInput({
   )
 }
 
-/**
- * Ab `lg:` eine Zeile über dem Plot: f, Tauschen, g, dann T und der Bereich, rechts die
- * Funktionsreferenz im Popover. Der Strich vor f und g ist die einzige Zuordnung von Farbe zu Kurve.
- * Meldungen stehen in der Titelzeile darunter.
- */
 export function FormulaBar(props: ControlsProps) {
   const { settings, onChange, onSwap, fError, gError, rangeError } = props
   const Tbad = !(parseNumber(settings.T) > 0)
@@ -143,11 +139,6 @@ export function FormulaBar(props: ControlsProps) {
   )
 }
 
-/**
- * Fertige Paare von f und g als Menü (auf dem Telefon ein Drawer von unten): im Header des Animators
- * (ab `lg:`, ein Beispiel startet die Animation von vorn) und der Anleitung (`value`: das gewählte
- * trägt einen Haken; auf dem Telefon als Knopf oben in der Anleitung).
- */
 export function ExamplesMenu({
   onPreset,
   value,
@@ -182,7 +173,6 @@ export function ExamplesMenu({
   )
 }
 
-/** Unter `lg:` steht über dem Plot nur, was f und g sind; „Bearbeiten“ daneben bringt `PageEditor`. */
 export function FormulaSummary({ settings }: { settings: Settings }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 font-mono text-xs">
@@ -198,33 +188,28 @@ export function FormulaSummary({ settings }: { settings: Settings }) {
   )
 }
 
-/** Bausteine, die der Editor an der Schreibmarke einfügt; bei Funktionen landet sie in der Klammer. */
-const BLOCKS = ['rect()', 'tri()', 'u()', 'delta()', 'exp()', 'sin()', 'T']
+const FORMULA_BLOCKS = ['rect()', 'tri()', 'u()', 'delta()', 'exp()', 'sin()', 'T']
 
-/** Eine Reihe zum seitlichen Wischen, bis an die Ränder von Drawer und Blatt. */
-const BLEED = 'relative -mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] compact:-mx-6 compact:px-6'
+const SWIPE_ROW_TO_THE_EDGES = 'relative -mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] compact:-mx-6 compact:px-6'
 
-/**
- * Der Editor unter `lg:`, im Drawer (Telefon) oder Blatt von rechts (`PageEditor`): die Eingaben,
- * Bausteine zum Einfügen (Telefontastaturen haben keine Klammern auf der ersten Ebene), der Bereich,
- * die Beispiele und die Funktionsreferenz zum Aufklappen.
- */
 export function FormulaEditor(props: ControlsProps & { onPreset: (p: Preset) => void; activePreset: Preset | null }) {
   const { settings, onChange, onSwap, fError, gError, fTex, gTex, rangeError, onPreset, activePreset } = props
   const fRef = useRef<HTMLInputElement>(null)
   const gRef = useRef<HTMLInputElement>(null)
-  const last = useRef<'f' | 'g'>('f')
+  const lastFocused = useRef<'f' | 'g'>('f')
   const Tbad = !(parseNumber(settings.T) > 0)
 
+  const keepFocusInInput = (e: React.PointerEvent) => e.preventDefault()
   const insert = (block: string) => {
-    const name = last.current
+    const name = lastFocused.current
     const el = (name === 'f' ? fRef : gRef).current
     if (!el) return
     const v = settings[name]
     const a = el.selectionStart ?? v.length
     const b = el.selectionEnd ?? v.length
     const next = v.slice(0, a) + block + v.slice(b)
-    const caret = a + (block.endsWith('()') ? block.length - 1 : block.length)
+    const caretInsideBrackets = a + block.length - 1
+    const caret = block.endsWith('()') ? caretInsideBrackets : a + block.length
     onChange({ [name]: next })
     requestAnimationFrame(() => {
       el.focus()
@@ -241,19 +226,18 @@ export function FormulaEditor(props: ControlsProps & { onPreset: (p: Preset) => 
           name="f"
           value={settings.f}
           onChange={(f) => onChange({ f })}
-          onFocus={() => (last.current = 'f')}
+          onFocus={() => (lastFocused.current = 'f')}
           error={fError}
           tex={fTex}
         />
-        <div role="group" aria-label={m.insert} className={cn(BLEED, '-mt-2')}>
-          {BLOCKS.map((b) => (
+        <div role="group" aria-label={m.insert} className={cn(SWIPE_ROW_TO_THE_EDGES, '-mt-2')}>
+          {FORMULA_BLOCKS.map((b) => (
             <Button
               key={b}
               variant="outline"
               size="sm"
               className="font-mono"
-              // die Schreibmarke bleibt im Eingabefeld
-              onPointerDown={(e) => e.preventDefault()}
+              onPointerDown={keepFocusInInput}
               onClick={() => insert(b)}
             >
               {b}
@@ -267,7 +251,7 @@ export function FormulaEditor(props: ControlsProps & { onPreset: (p: Preset) => 
             name="g"
             value={settings.g}
             onChange={(g) => onChange({ g })}
-            onFocus={() => (last.current = 'g')}
+            onFocus={() => (lastFocused.current = 'g')}
             error={gError}
             tex={gTex}
             className="flex-1"
@@ -301,7 +285,7 @@ export function FormulaEditor(props: ControlsProps & { onPreset: (p: Preset) => 
 
       <div className="flex flex-col gap-2 compact:pt-2">
         <h3 className="text-sm font-medium">{m.examples}</h3>
-        <div className={BLEED}>
+        <div className={SWIPE_ROW_TO_THE_EDGES}>
           {PRESETS.map((p) => (
             <Button
               key={p.name.de}

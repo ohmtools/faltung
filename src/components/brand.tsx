@@ -2,11 +2,7 @@ import { useId } from 'react'
 
 import { cn } from '@/lib/utils'
 
-/**
- * Das Logo der App (`public/logo.svg`, hier gezeichnet, damit es ohne Abruf da ist): das Zeichen
- * ohne Hintergrund, auf es beschnitten. Die Tinte ist die Textfarbe mit Licht von oben auf beiden
- * Gründen (das hellere Ende ist oben), der Schatten ist auf dem hellen schwächer.
- */
+/** Copy of `public/logo.svg`, inline so that it needs no request and its ink follows the text colour. */
 export function Logo({ className }: { className?: string }) {
   const id = useId()
   return (
@@ -52,10 +48,6 @@ export function Logo({ className }: { className?: string }) {
   )
 }
 
-/**
- * Logo, Name und Version, unter „Über“ in den Einstellungen. Die Version zeigt, welchen Stand ein
- * Browser ausliefert.
- */
 export function Brand({ name, className }: { name: string; className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2 font-heading font-semibold', className)}>

@@ -1,6 +1,5 @@
 import type { FormulaProblem } from '@/lib/formula'
 
-/** Alle Texte der Oberfläche auf Deutsch; `en` muss dieselben Schlüssel haben (Typ `Messages`). */
 export const de = {
   appTitle: 'Faltung',
   footerNote: 'Rechnet vollständig im Browser, auch offline.',

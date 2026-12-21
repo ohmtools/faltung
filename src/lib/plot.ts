@@ -12,14 +12,9 @@ export type PlotColors = {
   rest: string
   red: string
   mono: string
-  /** Dezimalzeichen der Zahlen an den Achsen, wie bei den Werten der Seite („0,8“ auf Deutsch) */
   decimal: string
 }
 
-/**
- * oklch(L C H [/ A]) → rgba(), da nicht jede Canvas-Implementierung oklch versteht. `alpha`
- * ersetzt die Deckkraft der Farbe.
- */
 export function toCanvasColor(css: string, alpha?: number): string {
   const m = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)(?:deg)?\s*(?:\/\s*([\d.]+)(%?))?\s*\)$/i.exec(css)
   if (!m) return css
@@ -44,12 +39,6 @@ export function toCanvasColor(css: string, alpha?: number): string {
   return `rgba(${r}, ${g}, ${bl}, ${alpha ?? own})`
 }
 
-/**
- * Die Farben des Plots aus den Tokens des OhmTools-Designs: die Kurven sind Datenreihen in den
- * Datenfarben (f blau, g orange, die Produktfläche violett wie im Logo), das Ergebnis in der
- * Textfarbe, der Abspielkopf im roten Akzent. Raster und Achsen grau, die Zahlen in mono, mit dem
- * Dezimalzeichen der Sprache der Seite (`lang` auf <html>).
- */
 export function readPlotColors(el: Element = document.documentElement): PlotColors {
   const cs = getComputedStyle(el)
   const v = (name: string) => toCanvasColor(cs.getPropertyValue(name).trim())
@@ -88,8 +77,7 @@ export function fmt(v: number, step: number, decimal = '.'): string {
   return (Math.abs(v) < step / 1e6 ? 0 : v).toFixed(d).replace('-', '−').replace('.', decimal)
 }
 
-/** v in Vielfachen von T → "−T", "T/2", "3T/2", "0.2T" (mit `decimal` als Dezimalzeichen) */
-export function fmtT(v: number, decimal = '.'): string {
+export function fmtMultipleOfT(v: number, decimal = '.'): string {
   if (Math.abs(v) < 1e-9) return '0'
   const sign = v < 0 ? '−' : ''
   const a = Math.abs(v)
@@ -100,67 +88,58 @@ export function fmtT(v: number, decimal = '.'): string {
   return sign + String(+a.toFixed(3)).replace('.', decimal) + 'T'
 }
 
-/**
- * Was der Plot zeigt. Der Animator zeigt alles; die Anleitung zeigt je Schritt einen Teil und
- * blendet ihn mit den Zahlen von 0 bis 1 ein.
- */
 export type PlotLayers = {
-  /** f(τ) */
   f: boolean
-  /** g(t−τ); `flip` 0 → g(τ), 1 → g(−τ) (gespiegelt), `shift` ist die Verschiebung (sonst t) */
   g: boolean
+  /** 0 draws g(τ), 1 the mirrored g(−τ) */
   flip: number
+  /** Defaults to t */
   shift?: number
-  /** g(τ) vor dem Spiegeln, dünn in Grau */
-  ghost: boolean
-  /** Produktfläche f(τ)·g(t−τ), 0 … 1 eingeblendet */
-  area: number
-  /** Ergebnis bis t; `rest` dazu den Rest dünn in Grau; `convOnly` skaliert nur auf das Ergebnis */
-  conv: boolean
-  rest: boolean
+  gBeforeMirroring: boolean
+  areaOpacity: number
+  convUntilT: boolean
+  convAfterT: boolean
   convOnly: boolean
-  /** Abspielkopf bei t */
   playhead: boolean
-  /** Zahlen an den Achsen (aus für Vorschaubilder) */
-  ticks: boolean
-  /** y-Bereich, wenn er gerade gleitet */
-  y?: [number, number]
+  tickLabels: boolean
+  yRange?: [min: number, max: number]
 }
 
 export const ANIMATOR_LAYERS: PlotLayers = {
   f: true,
   g: true,
   flip: 1,
-  ghost: false,
-  area: 1,
-  conv: true,
-  rest: true,
+  gBeforeMirroring: false,
+  areaOpacity: 1,
+  convUntilT: true,
+  convAfterT: true,
   convOnly: false,
   playhead: true,
-  ticks: true,
+  tickLabels: true,
 }
 
 const TICK_FONT = 12
-/** Platz für den Punkt des Abspielkopfs über der höchsten Stelle */
-const PAD_T = 8
+const PLAYHEAD_DOT_RADIUS = 4
+const PAD_TOP = 2 * PLAYHEAD_DOT_RADIUS
 
-export type PlotBox = { L: number; R: number; T: number; B: number }
+export type PlotMargins = { L: number; R: number; T: number; B: number }
 
-/** Die Ränder um die Zeichenfläche: links die Zahlen von f und g, rechts die des Ergebnisses in T. */
-export function plotBox(r: ConvolutionResult, layers: PlotLayers): PlotBox {
-  if (!layers.ticks) return { L: 1, R: 1, T: 4, B: 2 }
-  const right = r.convInT && (layers.conv || layers.convOnly)
-  return { L: 40, R: right ? 40 : 12, T: PAD_T, B: 24 }
+function hasResultAxis(r: ConvolutionResult, layers: PlotLayers) {
+  return r.convInT && (layers.convUntilT || layers.convOnly)
+}
+
+export function plotMargins(r: ConvolutionResult, layers: PlotLayers): PlotMargins {
+  if (!layers.tickLabels) return { L: 1, R: 1, T: 4, B: 2 }
+  return { L: 40, R: hasResultAxis(r, layers) ? 40 : 12, T: PAD_TOP, B: 24 }
 }
 
 export function yRange(r: ConvolutionResult, layers: PlotLayers): [number, number] {
   return layers.convOnly ? [r.cmin, r.cmax] : [r.ymin, r.ymax]
 }
 
-/** Plot-x (Pixel, CSS) → t */
-export function tFromX(r: ConvolutionResult, box: PlotBox, width: number, x: number): number {
-  const pw = width - box.L - box.R
-  return Math.min(r.xmax, Math.max(r.xmin, r.xmin + ((x - box.L) / pw) * (r.xmax - r.xmin)))
+export function tFromX(r: ConvolutionResult, margins: PlotMargins, width: number, x: number): number {
+  const pw = width - margins.L - margins.R
+  return Math.min(r.xmax, Math.max(r.xmin, r.xmin + ((x - margins.L) / pw) * (r.xmax - r.xmin)))
 }
 
 export function drawPlot(
@@ -175,20 +154,18 @@ export function drawPlot(
 ) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, W, H)
-  const { L, R, T, B } = plotBox(r, layers)
+  const { L, R, T, B } = plotMargins(r, layers)
   const pw = W - L - R
   const ph = H - T - B
   if (pw <= 10 || ph <= 10) return
   const { xmin, xmax, f, g, Tp } = r
-  const [ymin, ymax] = layers.y ?? yRange(r, layers)
+  const [ymin, ymax] = layers.yRange ?? yRange(r, layers)
   const X = (x: number) => L + ((x - xmin) / (xmax - xmin)) * pw
   const Y = (y: number) => T + ((ymax - y) / (ymax - ymin)) * ph
   const shift = layers.shift ?? t
   const s = 1 - 2 * layers.flip
-  // g(shift + s·τ): s = 1 → g(τ) (vor dem Spiegeln, shift 0), s = −1 → g(shift − τ)
-  const gAt = (tau: number) => g.reg(shift + s * tau)
+  const gAt = (tau: number) => g.withoutImpulses(shift + s * tau)
 
-  // Raster und Zahlen: x in Vielfachen von T, y links für f und g, rechts für das Ergebnis in T
   ctx.lineWidth = 1
   ctx.font = `${TICK_FONT}px ${C.mono}`
   const xs = niceStep((xmax - xmin) / Tp, Math.max(4, Math.floor(pw / 110)))
@@ -203,9 +180,8 @@ export function drawPlot(
     ctx.moveTo(px, T)
     ctx.lineTo(px, T + ph)
     ctx.stroke()
-    if (!layers.ticks) continue
-    // Die äußeren Zahlen bündig zum Rand, damit sie nicht abgeschnitten werden
-    const label = fmtT(v, C.decimal)
+    if (!layers.tickLabels) continue
+    const label = fmtMultipleOfT(v, C.decimal)
     const w = ctx.measureText(label).width
     ctx.textAlign = 'left'
     ctx.fillText(label, Math.min(W - w, Math.max(0, px - w / 2)), T + ph + 6)
@@ -217,15 +193,15 @@ export function drawPlot(
     ctx.moveTo(L, py)
     ctx.lineTo(L + pw, py)
     ctx.stroke()
-    if (!layers.ticks) continue
+    if (!layers.tickLabels) continue
     const yl = Math.min(T + ph - TICK_FONT / 2, Math.max(TICK_FONT / 2, py))
     if (!layers.convOnly || !r.convInT) {
       ctx.textAlign = 'right'
       ctx.fillText(fmt(v, ys, C.decimal), L - 8, yl)
     }
-    if (r.convInT && (layers.conv || layers.convOnly)) {
+    if (hasResultAxis(r, layers)) {
       ctx.textAlign = 'left'
-      ctx.fillText(fmtT(v, C.decimal), L + pw + 8, yl)
+      ctx.fillText(fmtMultipleOfT(v, C.decimal), L + pw + 8, yl)
     }
   }
   ctx.strokeStyle = C.axis
@@ -248,13 +224,12 @@ export function drawPlot(
   const steps = Math.max(200, Math.round(pw * 2))
   const tauAt = (j: number) => xmin + ((xmax - xmin) * j) / steps
 
-  // Dirac-Impuls als Pfeil, Länge = Gewicht (an den Zahlen der y-Achse abzulesen)
-  const arrow = (x: number, w: number, color: string, lw: number) => {
-    if (Math.abs(w) < 1e-9 || x < xmin - 1e-9 || x > xmax + 1e-9) return
+  const impulseArrow = (x: number, weight: number, color: string, lw: number) => {
+    if (Math.abs(weight) < 1e-9 || x < xmin - 1e-9 || x > xmax + 1e-9) return
     const px = X(x)
     const p0 = Y(0)
-    const p1 = Y(w)
-    const dir = w > 0 ? 1 : -1
+    const p1 = Y(weight)
+    const dir = weight > 0 ? 1 : -1
     const hs = 8
     ctx.strokeStyle = color
     ctx.fillStyle = color
@@ -271,7 +246,6 @@ export function drawPlot(
     ctx.fill()
   }
 
-  // Alle Linien durchgezogen: gestrichelte Linien, die sich bewegen, verwirren
   const curve = (fn: (x: number) => number, color: string, w: number) => {
     ctx.strokeStyle = color
     ctx.lineWidth = w
@@ -289,14 +263,13 @@ export function drawPlot(
 
   const fg = !layers.convOnly
 
-  // Produktfläche f(τ)·g(t−τ): violett gefüllt und schraffiert, die Farbe ist nie das einzige Merkmal
-  if (fg && layers.area > 0) {
-    ctx.globalAlpha = layers.area
+  if (fg && layers.areaOpacity > 0) {
+    ctx.globalAlpha = layers.areaOpacity
     const path = new Path2D()
     path.moveTo(X(xmin), Y(0))
     for (let j = 0; j <= steps; j++) {
       const tau = tauAt(j)
-      path.lineTo(X(tau), Y(f.reg(tau) * gAt(tau)))
+      path.lineTo(X(tau), Y(f.withoutImpulses(tau) * gAt(tau)))
     }
     path.lineTo(X(xmax), Y(0))
     path.closePath()
@@ -316,39 +289,38 @@ export function drawPlot(
     ctx.strokeStyle = C.areaLine
     ctx.lineWidth = 1
     ctx.stroke(path)
-    for (const d of r.gImp) arrow(shift - d.p, d.w * f.reg(shift - d.p), C.areaLine, 4)
-    for (const d of r.fImp) arrow(d.p, d.w * gAt(d.p), C.areaLine, 4)
+    for (const d of r.gImp) impulseArrow(shift - d.p, d.w * f.withoutImpulses(shift - d.p), C.areaLine, 4)
+    for (const d of r.fImp) impulseArrow(d.p, d.w * gAt(d.p), C.areaLine, 4)
     ctx.globalAlpha = 1
   }
 
-  if (fg && layers.ghost) {
-    curve(g.reg, C.rest, 1.5)
-    for (const d of r.gImp) arrow(d.p, d.w, C.rest, 1.5)
+  if (fg && layers.gBeforeMirroring) {
+    curve(g.withoutImpulses, C.rest, 1.5)
+    for (const d of r.gImp) impulseArrow(d.p, d.w, C.rest, 1.5)
   }
   if (fg && layers.f) {
-    curve(f.reg, C.f, 2)
-    for (const d of r.fImp) arrow(d.p, d.w, C.f, 2)
+    curve(f.withoutImpulses, C.f, 2)
+    for (const d of r.fImp) impulseArrow(d.p, d.w, C.f, 2)
   }
   if (fg && layers.g) {
     curve(gAt, C.g, 2)
-    // Impuls von g bei p: g(shift + s·τ) hat ihn bei τ = (p − shift)/s
-    if (Math.abs(s) > 1e-3) for (const d of r.gImp) arrow((d.p - shift) / s, d.w / Math.abs(s), C.g, 2)
+    // δ(s·τ) = δ(τ)/|s|
+    if (Math.abs(s) > 1e-3) for (const d of r.gImp) impulseArrow((d.p - shift) / s, d.w / Math.abs(s), C.g, 2)
   }
 
-  // Ergebnis: bis t in der Textfarbe, der Rest dünn in Grau
   const cy = (k: number) => Y(r.conv[k] / r.cScale)
   const cNow = convAt(r, t) / r.cScale
-  const kEnd = Math.min(r.NT, Math.floor((t - xmin) / r.h))
-  if (layers.rest && kEnd < r.NT) {
+  const kEnd = Math.min(r.intervals, Math.floor((t - xmin) / r.h))
+  if (layers.convAfterT && kEnd < r.intervals) {
     ctx.strokeStyle = C.rest
     ctx.lineWidth = 1.5
     ctx.beginPath()
     ctx.moveTo(X(t), Y(cNow))
-    for (let k = Math.max(0, kEnd + 1); k <= r.NT; k++) ctx.lineTo(X(xmin + k * r.h), cy(k))
+    for (let k = Math.max(0, kEnd + 1); k <= r.intervals; k++) ctx.lineTo(X(xmin + k * r.h), cy(k))
     ctx.stroke()
-    for (const d of r.convImp) if (d.p > t) arrow(d.p, d.w / r.cScale, C.rest, 1.5)
+    for (const d of r.convImp) if (d.p > t) impulseArrow(d.p, d.w / r.cScale, C.rest, 1.5)
   }
-  if (layers.conv) {
+  if (layers.convUntilT) {
     ctx.strokeStyle = C.conv
     ctx.lineWidth = 2.25
     ctx.lineJoin = 'round'
@@ -359,11 +331,10 @@ export function drawPlot(
     }
     ctx.lineTo(X(t), Y(cNow))
     ctx.stroke()
-    for (const d of r.convImp) if (d.p <= t) arrow(d.p, d.w / r.cScale, C.conv, 2)
+    for (const d of r.convImp) if (d.p <= t) impulseArrow(d.p, d.w / r.cScale, C.conv, 2)
   }
   ctx.restore()
 
-  // Abspielkopf: rote Linie mit Punkt oben, dazu der Punkt auf dem Ergebnis
   if (layers.playhead) {
     const px = Math.round(X(t)) + 0.5
     ctx.strokeStyle = C.red
@@ -374,10 +345,10 @@ export function drawPlot(
     ctx.stroke()
     ctx.fillStyle = C.red
     ctx.beginPath()
-    ctx.arc(px, T, 4, 0, Math.PI * 2)
+    ctx.arc(px, T, PLAYHEAD_DOT_RADIUS, 0, Math.PI * 2)
     ctx.fill()
   }
-  if (layers.conv) {
+  if (layers.convUntilT) {
     ctx.fillStyle = C.conv
     ctx.beginPath()
     ctx.arc(X(t), Y(cNow), 4, 0, Math.PI * 2)

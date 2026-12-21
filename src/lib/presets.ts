@@ -1,14 +1,12 @@
 export type Settings = {
   f: string
   g: string
-  /** Parameter T */
   T: string
-  /** Darstellungsbereich in Vielfachen von T */
+  /** Plotted range [a, b], in multiples of T */
   a: string
   b: string
 }
 
-/** Ein Text in beiden Sprachen der App. */
 export type Localized = { de: string; en: string }
 
 export type Preset = { name: Localized; f: string; g: string; a: number; b: number }
@@ -33,13 +31,8 @@ export const PRESETS: Preset[] = [
   { name: { de: 'Rechteck ∗ Dirac-Kamm', en: 'Rectangle ∗ Dirac comb' }, f: 'rect(2t/T)', g: 'delta(t) + delta(t-T) + delta(t-2T)', a: -1, b: 3 },
 ]
 
-/**
- * Das Beispiel, mit dem die Anleitung beginnt: g ist unsymmetrisch, damit das Spiegeln zu sehen
- * ist.
- */
 export const GUIDE_PRESET = PRESETS[2]
 
-/** Das Beispiel, dem die Einstellungen entsprechen (bei T beliebig), sonst null. */
 export function matchPreset(s: Settings): Preset | null {
   return (
     PRESETS.find(
@@ -48,7 +41,6 @@ export function matchPreset(s: Settings): Preset | null {
   )
 }
 
-/** Zahl aus einer Eingabe; akzeptiert Dezimalkomma und typografisches Minus. */
 export function parseNumber(s: string): number {
   const v = s.trim().replace(',', '.').replace(/[−–]/g, '-')
   return v === '' ? NaN : Number(v)
@@ -56,7 +48,6 @@ export function parseNumber(s: string): number {
 
 export const DEFAULT_SETTINGS: Settings = { f: 'rect(t/T)', g: 'rect(t/T)', T: '1', a: '-2', b: '2' }
 
-/** Zustand ↔ URL-Hash, damit sich Konfigurationen als Link teilen lassen. */
 export function settingsToHash(s: Settings): string {
   const p = new URLSearchParams({ f: s.f, g: s.g, T: s.T, a: s.a, b: s.b })
   return '#' + p.toString()

@@ -63,7 +63,6 @@ const PROPS: { name: Localized; tex: string; text: Localized; preset?: Preset }[
   },
 ]
 
-/** Die Seite Eigenschaften: eine Leseseite mit den wichtigsten Regeln, breit in zwei Spalten. */
 export function PropertiesPage({ onShow }: { onShow: (p: Preset) => void }) {
   return (
     <div className="relative min-h-0 flex-1 overflow-y-auto">

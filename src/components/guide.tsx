@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 
 import { ExamplesMenu } from '@/components/controls'
 import { ConvolutionPlot } from '@/components/convolution-plot'
-import { fill } from '@/components/fill'
+import { fillPlaceholders } from '@/components/fill'
 import { ViewControls } from '@/components/ohmtools/views'
 import { Tex } from '@/components/tex'
 import { Values } from '@/components/transport'
@@ -76,26 +76,38 @@ const STEPS: { title: Localized; tex: string; short: string; text: Localized; hi
   },
 ]
 
-/**
- * Wie lange ein Schritt sein Bild aufbaut: Spiegeln, Verschieben, Fläche, Ergebnis. Erklärende
- * Animationen dauern 1 bis 2,5 s (DESIGN.md, „Motion“), sanft an beiden Enden (`easeInOut`), damit
- * man der Bewegung folgen kann.
- */
-const STEP_MS = [1800, 1400, 1200, 2400]
+const [MIRROR, SHIFT, MULTIPLY, INTEGRATE] = [0, 1, 2, 3]
+const BUILD_UP_MS = [1800, 1400, 1200, 2400]
 
-/** Was der Plot im Schritt `step` zeigt; `k` von 0 bis 1 baut den Schritt auf. */
-function stepLayers(step: number, k: number, t: number, ticks = true): PlotLayers {
-  const base: PlotLayers = { ...ANIMATOR_LAYERS, area: 0, conv: false, rest: false, playhead: false, ticks }
-  switch (step) {
-    case 0:
-      return { ...base, flip: k, shift: 0, ghost: true }
-    case 1:
-      return { ...base, shift: k * t, playhead: true }
-    case 2:
-      return { ...base, area: k, playhead: true }
-    default:
-      return { ...base, area: 1, conv: true, rest: true, playhead: true }
+function stepLayers(step: number, builtUp: number, t: number, tickLabels = true): PlotLayers {
+  const base: PlotLayers = {
+    ...ANIMATOR_LAYERS,
+    areaOpacity: 0,
+    convUntilT: false,
+    convAfterT: false,
+    playhead: false,
+    tickLabels,
   }
+  switch (step) {
+    case MIRROR:
+      return { ...base, flip: builtUp, shift: 0, gBeforeMirroring: true }
+    case SHIFT:
+      return { ...base, shift: builtUp * t, playhead: true }
+    case MULTIPLY:
+      return { ...base, areaOpacity: builtUp, playhead: true }
+    default:
+      return { ...base, areaOpacity: 1, convUntilT: true, convAfterT: true, playhead: true }
+  }
+}
+
+const ALREADY_BUILT = 0
+const WITH_NEXT_FRAME = -1
+type BuildUp = { step: number; preset: Preset; start: number }
+
+function buildUpProgress({ step, start }: BuildUp, now: number) {
+  if (start === ALREADY_BUILT) return 1
+  if (start === WITH_NEXT_FRAME) return 0
+  return easeInOut(Math.min(1, Math.max(0, (now - start) / BUILD_UP_MS[step])))
 }
 
 function computeGuide(p: Preset): ConvolutionResult {
@@ -111,7 +123,6 @@ function StepOf({ step, className }: { step: number; className?: string }) {
   )
 }
 
-/** Der Schieberegler für t mit den Werten t und Fläche. */
 function TSlider({ result, playhead, wide }: { result: ConvolutionResult; playhead: Playhead; wide: boolean }) {
   const t = useSyncExternalStore(playhead.subscribe, playhead.getT)
   const span = result.xmax - result.xmin
@@ -140,21 +151,13 @@ function TSlider({ result, playhead, wide }: { result: ConvolutionResult; playhe
   }
   return (
     <div className="flex shrink-0 items-center gap-4 border-t pt-4">
-      <span className="text-sm font-medium whitespace-nowrap">{fill(m.moveT, { t: <i className="font-math">t</i> })}</span>
+      <span className="text-sm font-medium whitespace-nowrap">{fillPlaceholders(m.moveT, { t: <i className="font-math">t</i> })}</span>
       {slider}
       <Values result={result} playhead={playhead} second="area" className="flex min-w-36 flex-col text-xs" />
     </div>
   )
 }
 
-/**
- * Die Seite Anleitung: die vier Schritte einer Faltung an einem Beispiel, jeder mit seinem Bild,
- * das sich beim Wechsel aufbaut (g klappt um, gleitet nach t, die Fläche blendet ein, das Ergebnis
- * läuft bis t). Breit: links die Schritte, rechts Vorschaubilder, Plot, Ergebnis und Regler. Sonst
- * ein Schritt auf einmal (Text und Hinweis) mit Zurück und Weiter unten, auf dem Telefon in der
- * Leiste über den Tabs (`ViewControls`); dort steht oben das Beispiel (`ExamplesMenu`, ab
- * `compact:` im Header).
- */
 export function GuidePage({
   preset,
   onPreset,
@@ -162,76 +165,67 @@ export function GuidePage({
   onOpenInAnimator,
 }: {
   preset: Preset
-  /** Ein anderes Beispiel; auf dem Telefon aus dem Menü oben in der Anleitung */
   onPreset: (p: Preset) => void
-  /** Die Seite ist zu sehen; der Regler misst sich dann neu (versteckt hat er keine Breite) */
   active: boolean
   onOpenInAnimator: (p: Preset) => void
 }) {
-  // Die Stufe des Designs; `step` ist der Schritt der Anleitung
   const screen = useStep()
   const wide = screen === 'wide'
   const reduce = useReducedMotion()
   const result = useMemo(() => computeGuide(preset), [preset])
   const [playhead] = useState(() => new Playhead(0.4))
   const [step, setStep] = useState(0)
-  /** Wann der Aufbau des Schritts begann (0: steht schon, −1: beginnt im nächsten Bild), für welches Beispiel */
-  const [run, setRun] = useState({ step: 0, preset, start: 0 })
+  const [buildUp, setBuildUp] = useState<BuildUp>({ step, preset, start: ALREADY_BUILT })
   const [now, setNow] = useState(0)
   const dir = useRef<-1 | 1>(1)
   const textRef = useRef<HTMLDivElement>(null)
   const t = useSyncExternalStore(playhead.subscribe, playhead.getT)
 
-  // Ein anderes Beispiel und jedes Kommen auf die Seite baut den Schritt neu auf (Zustand aus dem
-  // vorigen Rendern)
   const [wasActive, setWasActive] = useState(active)
-  if (run.preset !== preset || active !== wasActive) {
+  if (buildUp.preset !== preset || active !== wasActive) {
     setWasActive(active)
-    setRun({ step, preset, start: reduce || !active || step === 3 ? 0 : -1 })
+    setBuildUp({ step, preset, start: reduce || !active || step === INTEGRATE ? ALREADY_BUILT : WITH_NEXT_FRAME })
   }
 
-  // t im Bereich des Beispiels halten
   useEffect(() => {
     if (t < result.xmin || t > result.xmax) playhead.setT(Math.min(result.xmax, Math.max(result.xmin, 0.4)))
   }, [result, playhead, t])
 
-  // Den Aufbau Bild für Bild weiterzählen
   useEffect(() => {
-    if (!run.start) return
+    if (buildUp.start === ALREADY_BUILT) return
     let raf = 0
     const frame = (ts: number) => {
-      if (run.start < 0) return setRun({ ...run, start: ts })
+      if (buildUp.start === WITH_NEXT_FRAME) return setBuildUp({ ...buildUp, start: ts })
       setNow(ts)
-      if (ts - run.start < STEP_MS[run.step]) raf = requestAnimationFrame(frame)
+      if (ts - buildUp.start < BUILD_UP_MS[buildUp.step]) raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [run])
-  const k = run.start < 0 ? 0 : run.start ? easeInOut(Math.min(1, Math.max(0, (now - run.start) / STEP_MS[run.step]))) : 1
+  }, [buildUp])
+  const builtUp = buildUpProgress(buildUp, now)
 
-  // Der Text des neuen Schritts kommt von der Seite, in die es geht
   useLayoutEffect(() => {
     if (textRef.current) slideIn(textRef.current, dir.current)
   }, [step])
 
-  // Jeder Schritt baut sein Bild auf (g klappt um, gleitet nach t, die Fläche blendet ein);
-  // Integrieren lässt t vom Anfang bis zur Stelle laufen
   const goTo = (next: number) => {
     if (next === step || next < 0 || next >= STEPS.length) return
     dir.current = next > step ? 1 : -1
     setStep(next)
-    setRun({ step: next, preset, start: reduce || next === 3 ? 0 : performance.now() })
-    if (next === 3 && !reduce) {
+    setBuildUp({ step: next, preset, start: reduce || next === INTEGRATE ? ALREADY_BUILT : performance.now() })
+    if (next === INTEGRATE && !reduce) {
       const target = playhead.t
       playhead.setT(result.xmin)
-      playhead.glideTo(target, STEP_MS[3], easeInOut)
+      playhead.glideTo(target, BUILD_UP_MS[INTEGRATE], easeInOut)
     }
   }
-  const layers = useMemo(() => stepLayers(step, k, t), [step, k, t])
+  const layers = useMemo(() => stepLayers(step, builtUp, t), [step, builtUp, t])
   const thumbs = useMemo(() => STEPS.map((_, i) => stepLayers(i, 1, t, false)), [t])
   const s = STEPS[step]
   const last = step === STEPS.length - 1
 
+  // A hidden slider measures no width: remount it when the page is shown
+  const sliderKey = String(active)
   const nav = (
     <div className="flex gap-2">
       <Button variant="outline" className="h-10 flex-1 compact:h-9" disabled={step === 0} onClick={() => goTo(step - 1)}>
@@ -257,9 +251,7 @@ export function GuidePage({
   if (!wide) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        {/* Seitlich abgeschnitten: der Text eines neuen Schritts gleitet 24 px von der Seite herein */}
         <div className={cn('relative flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto pt-4 pb-3', GUTTER)}>
-          {/* Ab `compact:` steht das Beispiel im Header */}
           {screen === 'narrow' && (
             <ExamplesMenu
               value={preset}
@@ -291,7 +283,7 @@ export function GuidePage({
             </div>
           </div>
           {plot}
-          <TSlider key={String(active)} result={result} playhead={playhead} wide={false} />
+          <TSlider key={sliderKey} result={result} playhead={playhead} wide={false} />
         </div>
         {screen === 'narrow' ? (
           active && <ViewControls narrow={<div className="-order-1">{nav}</div>} />
@@ -308,7 +300,7 @@ export function GuidePage({
         <div className="px-6 pt-6 pb-2">
           <StepOf step={step} />
           <h2 className="font-heading text-base font-semibold">
-            {fill(m.guideTitle, { fg: <Tex math="f*g" /> })}
+            {fillPlaceholders(m.guideTitle, { fg: <Tex math="f*g" /> })}
           </h2>
         </div>
         <ol className="relative min-h-0 flex-1 divide-y overflow-x-hidden overflow-y-auto px-6">
@@ -358,8 +350,6 @@ export function GuidePage({
         </div>
       </aside>
 
-      {/* niedrig (breit unter 600 px Höhe, iPad mini quer unter Safaris Leisten): ohne Vorschaubilder,
-          die Schritte stehen links; das Ergebnis flacher, damit Plot und Regler Platz haben */}
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-6 short:gap-3 short:py-4">
         <div className="grid shrink-0 grid-cols-4 gap-3 short:hidden">
           {STEPS.map((x, i) => (
@@ -384,7 +374,7 @@ export function GuidePage({
         {plot}
         <div className="flex shrink-0 flex-col gap-1.5">
           <p className="text-xs text-muted-foreground">
-            {fill(m.resultSoFar, { conv: <Tex math="(f*g)(t)" /> })}
+            {fillPlaceholders(m.resultSoFar, { conv: <Tex math="(f*g)(t)" /> })}
           </p>
           <ConvolutionPlot
             result={result}
@@ -394,7 +384,7 @@ export function GuidePage({
             className="h-36 short:h-24"
           />
         </div>
-        <TSlider key={String(active)} result={result} playhead={playhead} wide />
+        <TSlider key={sliderKey} result={result} playhead={playhead} wide />
       </div>
     </div>
   )

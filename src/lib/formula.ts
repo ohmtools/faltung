@@ -1,12 +1,5 @@
 import { create, parseDependencies, type MathNode } from 'mathjs'
 
-/**
- * Formeln werden mit dem Parser von mathjs gelesen (implizite Multiplikation, Vergleiche,
- * Bedingungen, saubere Fehlermeldungen) und anschließend in verschachtelte JS-Funktionen übersetzt.
- * Der Übersetzer kennt nur eine feste Liste von Knotentypen, Operatoren, Funktionen und Symbolen –
- * alles andere wird abgelehnt. Dadurch ist die Auswertung schnell genug für 60 fps und
- * trotzdem sicher (kein beliebiger Code, kein eval).
- */
 const math = create({ parseDependencies })
 
 export type Scope = Record<string, (...args: number[]) => number>
@@ -17,8 +10,7 @@ const rect = (x: number) => {
 }
 const step = (x: number) => (x >= 0 ? 1 : 0)
 
-/** Gemeinsame Funktionen; delta/dirac kommen pro Auswertungsmodus dazu. */
-const BASE: Scope = {
+const BASE_WITHOUT_IMPULSES: Scope = {
   sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan,
   atan2: Math.atan2, sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
   exp: Math.exp, log: Math.log, ln: Math.log, log10: Math.log10, log2: Math.log2,
@@ -33,32 +25,25 @@ const BASE: Scope = {
   gauss: (x) => Math.exp(-Math.PI * x * x),
 }
 
-/** Erlaubte Funktionen mit [minArgs, maxArgs]. */
-const ARITY: Record<string, [number, number]> = {
+const ARITY: Record<string, [min: number, max: number]> = {
   atan2: [2, 2], pow: [2, 2], mod: [2, 2], min: [1, Infinity], max: [1, Infinity],
   delta: [1, 1], dirac: [1, 1],
 }
-const FUNCTIONS = new Set([...Object.keys(BASE), 'delta', 'dirac'])
+const FUNCTIONS = new Set([...Object.keys(BASE_WITHOUT_IMPULSES), 'delta', 'dirac'])
 
 const CONSTANTS: Record<string, number> = { pi: Math.PI, PI: Math.PI, e: Math.E, E: Math.E }
 const VARIABLES = new Set(['t', 'x', 'tau'])
 
-/** Halbbreite des Ersatz-Impulses im Pulsmodus (wird von findImpulses gesetzt). */
 let pulseHalfWidth = 0.01
 export function setPulseHalfWidth(h: number) {
   pulseHalfWidth = h
 }
 
-/** Regulärer Teil: Dirac-Impulse zählen als 0. */
-export const SCOPE_REGULAR: Scope = { ...BASE, delta: () => 0, dirac: () => 0 }
-/** Pulsmodus: Dirac als schmales Dreieck der Fläche 1. */
-export const SCOPE_PULSE: Scope = {
-  ...BASE,
-  delta: (x) => Math.max(0, 1 - Math.abs(x) / pulseHalfWidth) / pulseHalfWidth,
-  dirac: (x) => Math.max(0, 1 - Math.abs(x) / pulseHalfWidth) / pulseHalfWidth,
-}
+const triangleOfArea1 = (x: number) => Math.max(0, 1 - Math.abs(x) / pulseHalfWidth) / pulseHalfWidth
 
-/** Was an einer Formel nicht stimmt; den Text dazu schreibt die Oberfläche in ihrer Sprache. */
+export const SCOPE_REGULAR: Scope = { ...BASE_WITHOUT_IMPULSES, delta: () => 0, dirac: () => 0 }
+export const SCOPE_PULSE: Scope = { ...BASE_WITHOUT_IMPULSES, delta: triangleOfArea1, dirac: triangleOfArea1 }
+
 export type FormulaProblem =
   | { kind: 'empty' }
   | { kind: 'syntax'; at?: number }
@@ -80,18 +65,19 @@ export class FormulaError extends Error {
   }
 }
 
-/** Übersetzte Formel an der Stelle x; T und die Funktionsumgebung sind fest eingebunden. */
 type Ev = (x: number) => number
-/** Übersetzter Teilausdruck; k ist sein Wert, wenn er nicht von x abhängt. */
-type Out = { ev: Ev; k?: number }
+type Out = { ev: Ev; constantValue?: number }
 
-const konst = (v: number): Out => ({ ev: () => v, k: v })
-/** Hängt kein Teil von x ab (und ist der Knoten rein), wird er einmal vorab ausgerechnet. */
-const fold = (ev: Ev, parts: Out[], pure = true): Out =>
-  pure && parts.every((p) => p.k !== undefined) ? konst(ev(0)) : { ev }
+const constant = (v: number): Out => ({ ev: () => v, constantValue: v })
+const foldConstants = (ev: Ev, parts: Out[], pure = true): Out =>
+  pure && parts.every((p) => p.constantValue !== undefined) ? constant(ev(0)) : { ev }
 
-/** Grundrechenarten: allgemein, mit konstantem rechten und mit konstantem linken Operanden. */
-const ARITH: Record<string, [(a: Ev, b: Ev) => Ev, (a: Ev, k: number) => Ev, (k: number, b: Ev) => Ev]> = {
+type ArithVariants = [
+  general: (a: Ev, b: Ev) => Ev,
+  constantRight: (a: Ev, k: number) => Ev,
+  constantLeft: (k: number, b: Ev) => Ev,
+]
+const ARITH: Record<string, ArithVariants> = {
   add: [(a, b) => (x) => a(x) + b(x), (a, k) => (x) => a(x) + k, (k, b) => (x) => k + b(x)],
   subtract: [(a, b) => (x) => a(x) - b(x), (a, k) => (x) => a(x) - k, (k, b) => (x) => k - b(x)],
   multiply: [(a, b) => (x) => a(x) * b(x), (a, k) => (x) => a(x) * k, (k, b) => (x) => k * b(x)],
@@ -101,10 +87,10 @@ ARITH.dotMultiply = ARITH.multiply
 ARITH.dotDivide = ARITH.divide
 
 function arith(fn: string, a: Out, b: Out): Ev {
-  const [both, right, left] = ARITH[fn]
-  if (b.k !== undefined) return right(a.ev, b.k)
-  if (a.k !== undefined) return left(a.k, b.ev)
-  return both(a.ev, b.ev)
+  const [general, constantRight, constantLeft] = ARITH[fn]
+  if (b.constantValue !== undefined) return constantRight(a.ev, b.constantValue)
+  if (a.constantValue !== undefined) return constantLeft(a.constantValue, b.ev)
+  return general(a.ev, b.ev)
 }
 
 const BINARY: Record<string, (a: Ev, b: Ev, M: Scope) => Ev> = {
@@ -161,60 +147,55 @@ function call(f: (...args: number[]) => number, args: Ev[]): Ev {
   return (x) => f(...args.map((a) => a(x)))
 }
 
-/**
- * Übersetzt einen mathjs-Knoten in verschachtelte JS-Funktionen von x. Kein Quelltext, kein
- * new Function: die Content-Security-Policy kommt so ohne 'unsafe-eval' aus.
- */
-function gen(node: MathNode, T: number, M: Scope): Out {
+function toClosures(node: MathNode, T: number, M: Scope): Out {
   const n = node as unknown as Record<string, unknown>
   switch (node.type) {
     case 'ConstantNode': {
       const v = n.value
-      if (typeof v === 'number' && Number.isFinite(v)) return konst(v)
-      if (typeof v === 'boolean') return konst(v ? 1 : 0)
+      if (typeof v === 'number' && Number.isFinite(v)) return constant(v)
+      if (typeof v === 'boolean') return constant(v ? 1 : 0)
       throw new FormulaError({ kind: 'constant' })
     }
     case 'SymbolNode': {
       const name = n.name as string
       if (VARIABLES.has(name)) return { ev: (x) => x }
-      if (name === 'T') return konst(T)
-      if (Object.hasOwn(CONSTANTS, name)) return konst(CONSTANTS[name])
+      if (name === 'T') return constant(T)
+      if (Object.hasOwn(CONSTANTS, name)) return constant(CONSTANTS[name])
       if (FUNCTIONS.has(name)) throw new FormulaError({ kind: 'needs-argument', name })
       throw new FormulaError({ kind: 'unknown-symbol', name })
     }
     case 'ParenthesisNode':
-      return gen(n.content as MathNode, T, M)
+      return toClosures(n.content as MathNode, T, M)
     case 'OperatorNode': {
       const fn = n.fn as string
-      const args = (n.args as MathNode[]).map((a) => gen(a, T, M))
-      if (Object.hasOwn(ARITH, fn) && args.length === 2) return fold(arith(fn, args[0], args[1]), args)
-      if (Object.hasOwn(BINARY, fn) && args.length === 2) return fold(BINARY[fn](args[0].ev, args[1].ev, M), args)
-      if (Object.hasOwn(UNARY, fn) && args.length === 1) return fold(UNARY[fn](args[0].ev), args)
+      const args = (n.args as MathNode[]).map((a) => toClosures(a, T, M))
+      if (Object.hasOwn(ARITH, fn) && args.length === 2) return foldConstants(arith(fn, args[0], args[1]), args)
+      if (Object.hasOwn(BINARY, fn) && args.length === 2) return foldConstants(BINARY[fn](args[0].ev, args[1].ev, M), args)
+      if (Object.hasOwn(UNARY, fn) && args.length === 1) return foldConstants(UNARY[fn](args[0].ev), args)
       throw new FormulaError({ kind: 'operator', op: n.op as string })
     }
     case 'FunctionNode': {
       const name = fnName(node)
       if (!FUNCTIONS.has(name)) throw new FormulaError({ kind: 'unknown-function', name })
-      const args = (n.args as MathNode[]).map((a) => gen(a, T, M))
+      const args = (n.args as MathNode[]).map((a) => toClosures(a, T, M))
       const [lo, hi] = ARITY[name] ?? [1, 1]
       if (args.length < lo || args.length > hi) {
         throw new FormulaError({ kind: 'arity', name, min: lo, max: hi })
       }
-      // delta liest die Pulsbreite erst beim Aufruf, darf also nicht vorab ausgerechnet werden
       const ev = call(M[name], args.map((a) => a.ev))
-      return fold(ev, args, name !== 'delta' && name !== 'dirac')
+      const pure = name !== 'delta' && name !== 'dirac'
+      return foldConstants(ev, args, pure)
     }
     case 'ConditionalNode': {
-      const c = gen(n.condition as MathNode, T, M)
-      const a = gen(n.trueExpr as MathNode, T, M)
-      const b = gen(n.falseExpr as MathNode, T, M)
-      if (c.k !== undefined) return c.k ? a : b
+      const c = toClosures(n.condition as MathNode, T, M)
+      const a = toClosures(n.trueExpr as MathNode, T, M)
+      const b = toClosures(n.falseExpr as MathNode, T, M)
+      if (c.constantValue !== undefined) return c.constantValue ? a : b
       const [ce, ae, be] = [c.ev, a.ev, b.ev]
       return { ev: (x) => (ce(x) ? ae(x) : be(x)) }
     }
     case 'RelationalNode': {
-      // 0 < t < T
-      const params = (n.params as MathNode[]).map((p) => gen(p, T, M))
+      const params = (n.params as MathNode[]).map((p) => toClosures(p, T, M))
       const cmps = (n.conditionals as string[]).map((c) => {
         if (!Object.hasOwn(COMPARE, c)) throw new FormulaError({ kind: 'comparison' })
         return COMPARE[c]
@@ -229,14 +210,13 @@ function gen(node: MathNode, T: number, M: Scope): Out {
         }
         return 1
       }
-      return fold(ev, params)
+      return foldConstants(ev, params)
     }
   }
   throw new FormulaError({ kind: 'unsupported' })
 }
 
-/** Vereinheitlicht Unicode-Schreibweisen, damit mathjs sie versteht. */
-function normalize(src: string): string {
+function unicodeToMathjs(src: string): string {
   return src
     .replace(/τ/g, 'tau')
     .replace(/δ/g, 'delta')
@@ -260,7 +240,6 @@ const TEX_FN: Record<string, string> = {
 function texHandler(node: MathNode, options: object): string | undefined {
   const n = node as unknown as Record<string, unknown>
   if (node.type === 'SymbolNode') {
-    // mathjs hält t und T sonst für Einheiten (Tonne, Tesla) und setzt sie aufrecht
     if (n.name === 'tau') return '\\tau'
     if (n.name === 'x' || n.name === 't') return 't'
     if (n.name === 'T') return 'T'
@@ -277,17 +256,14 @@ function texHandler(node: MathNode, options: object): string | undefined {
 }
 
 export type CompiledFormula = {
-  /** Funktion von x für festes T und eine Funktionsumgebung (SCOPE_REGULAR / SCOPE_PULSE). */
   at: (T: number, M: Scope) => (x: number) => number
-  /** Auswertung an einer Stelle (für Einzelwerte; für viele Stellen at verwenden). */
   evaluate: (x: number, T: number, M: Scope) => number
-  /** Enthält Dirac-Impulse? */
   hasImpulses: boolean
   tex: string
 }
 
 export function compileFormula(src: string): CompiledFormula {
-  const s = normalize(String(src)).trim()
+  const s = unicodeToMathjs(String(src)).trim()
   if (!s) throw new FormulaError({ kind: 'empty' })
   let node: MathNode
   try {
@@ -299,13 +275,13 @@ export function compileFormula(src: string): CompiledFormula {
   }
   const parsed = node
   const at = (T: number, M: Scope) => {
-    const raw = gen(parsed, T, M).ev
+    const raw = toClosures(parsed, T, M).ev
     return (x: number) => {
       const v = raw(x)
       return Number.isFinite(v) ? v : 0
     }
   }
-  at(1, SCOPE_REGULAR) // Fehler schon hier melden, nicht erst beim Zeichnen
+  at(1, SCOPE_REGULAR)
   const evaluate = (x: number, T: number, M: Scope) => at(T, M)(x)
   let tex = ''
   try {
@@ -323,19 +299,16 @@ export function compileFormula(src: string): CompiledFormula {
   return { at, evaluate, hasImpulses, tex }
 }
 
-/** Eine an den Parameter T gebundene Funktion, wie sie Rechnung und Zeichnung brauchen. */
 export type BoundFn = {
-  /** regulärer Teil (Impulse = 0) */
-  reg: (x: number) => number
-  /** mit Impulsen als schmale Dreiecke */
-  full: (x: number) => number
-  imp: boolean
+  withoutImpulses: (x: number) => number
+  impulsesAsPulses: (x: number) => number
+  hasImpulses: boolean
 }
 
 export function bind(c: CompiledFormula, T: number): BoundFn {
   return {
-    reg: c.at(T, SCOPE_REGULAR),
-    full: c.at(T, SCOPE_PULSE),
-    imp: c.hasImpulses,
+    withoutImpulses: c.at(T, SCOPE_REGULAR),
+    impulsesAsPulses: c.at(T, SCOPE_PULSE),
+    hasImpulses: c.hasImpulses,
   }
 }

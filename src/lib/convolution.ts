@@ -8,51 +8,45 @@ export type ConvolutionResult = {
   Tp: number
   xmin: number
   xmax: number
-  /** Anzahl Intervalle auf [xmin, xmax] */
-  NT: number
+  intervals: number
   h: number
   conv: Float64Array
   fImp: Impulse[]
   gImp: Impulse[]
   convImp: Impulse[]
-  /** Ohne Impulse hat f∗g die Einheit Amplitude·Zeit → Achse in Vielfachen von T. */
+  /** Without impulses f∗g has the unit amplitude·time, so its axis counts in multiples of T. */
   convInT: boolean
   cScale: number
-  /** Wertebereich des Plots: knapp über dem Größten, unten bei 0, außer es wird negativ */
   ymin: number
   ymax: number
-  /** dasselbe nur für das Ergebnis (Ergebnisplot der Anleitung, Zeitleiste) */
   cmin: number
   cmax: number
 }
 
-/**
- * Dirac-Impulse finden: Differenz Pulsmodus − regulär; zusammenhängende Stücke liefern
- * Ort (Schwerpunkt) und Gewicht (Fläche).
- */
 export function findImpulses(fn: BoundFn, start: number, h: number, count: number): Impulse[] {
-  // breit genug, dass auch delta(2t) o. Ä. sauber abgetastet wird
   setPulseHalfWidth(4 * h)
   const out: Impulse[] = []
-  let s = 0
-  let sx = 0
-  let on = false
-  const flush = () => {
-    if (on && Math.abs(s * h) > 1e-9) out.push({ p: sx / s, w: s * h })
-    s = 0
-    sx = 0
-    on = false
+  let sum = 0
+  let moment = 0
+  let insidePulse = false
+  const endPulse = () => {
+    const area = sum * h
+    const centroid = moment / sum
+    if (insidePulse && Math.abs(area) > 1e-9) out.push({ p: centroid, w: area })
+    sum = 0
+    moment = 0
+    insidePulse = false
   }
   for (let m = 0; m < count; m++) {
     const x = start + m * h
-    const d = fn.full(x) - fn.reg(x)
+    const d = fn.impulsesAsPulses(x) - fn.withoutImpulses(x)
     if (Math.abs(d) > 1e-9) {
-      s += d
-      sx += d * x
-      on = true
-    } else flush()
+      sum += d
+      moment += d * x
+      insidePulse = true
+    } else endPulse()
   }
-  flush()
+  endPulse()
   return out
 }
 
@@ -62,38 +56,38 @@ export function computeConvolution(
   Tp: number,
   xmin: number,
   xmax: number,
-  NT = 1000,
+  intervals = 1000,
 ): ConvolutionResult {
   const span = xmax - xmin
-  const h = span / NT
-  const a = xmin - 2 * span // Integrationsbereich: zwei Breiten links und rechts zusätzlich
-  const N = Math.round((5 * span) / h) + 1
+  const h = span / intervals
+  const margin = 2 * span
+  const a = xmin - margin
+  const N = Math.round((span + 2 * margin) / h) + 1
   const F = new Float64Array(N)
-  for (let i = 0; i < N; i++) F[i] = f.reg(a + i * h)
-  const c = xmin - a - (N - 1) * h // g auf Gitter: Index m = k + N−1−i entspricht t_k − τ_i
-  const G = new Float64Array(NT + N)
-  for (let m = 0; m < NT + N; m++) G[m] = g.reg(c + m * h)
-  const fImp = f.imp ? findImpulses(f, a, h, N) : []
-  const gImp = g.imp ? findImpulses(g, c, h, NT + N) : []
+  for (let i = 0; i < N; i++) F[i] = f.withoutImpulses(a + i * h)
+  // G[k + N−1−i] = g(t_k − τ_i)
+  const c = xmin - a - (N - 1) * h
+  const G = new Float64Array(intervals + N)
+  for (let m = 0; m < intervals + N; m++) G[m] = g.withoutImpulses(c + m * h)
+  const fImp = f.hasImpulses ? findImpulses(f, a, h, N) : []
+  const gImp = g.hasImpulses ? findImpulses(g, c, h, intervals + N) : []
 
-  const conv = new Float64Array(NT + 1)
+  const conv = new Float64Array(intervals + 1)
   for (let i = 0; i < N; i++) {
     const fi = F[i]
     if (fi === 0) continue
     const base = N - 1 - i
-    for (let k = 0; k <= NT; k++) conv[k] += fi * G[k + base]
+    for (let k = 0; k <= intervals; k++) conv[k] += fi * G[k + base]
   }
-  for (let k = 0; k <= NT; k++) conv[k] *= h
-  // Impulsanteile exakt: f ∗ w·δ(t−p) = w·f(t−p)
-  for (const d of gImp) for (let k = 0; k <= NT; k++) conv[k] += d.w * f.reg(xmin + k * h - d.p)
-  for (const d of fImp) for (let k = 0; k <= NT; k++) conv[k] += d.w * g.reg(xmin + k * h - d.p)
+  for (let k = 0; k <= intervals; k++) conv[k] *= h
+  for (const d of gImp) for (let k = 0; k <= intervals; k++) conv[k] += d.w * f.withoutImpulses(xmin + k * h - d.p)
+  for (const d of fImp) for (let k = 0; k <= intervals; k++) conv[k] += d.w * g.withoutImpulses(xmin + k * h - d.p)
   const convImp: Impulse[] = []
   for (const p of fImp) for (const q of gImp) convImp.push({ p: p.p + q.p, w: p.w * q.w })
 
   const convInT = !fImp.length && !gImp.length
   const cScale = convInT ? Tp : 1
 
-  // y-Bereich aus allem, was sichtbar wird
   let lo = 0
   let hi = 0
   const ext = (v: number) => {
@@ -110,7 +104,7 @@ export function computeConvolution(
     fLo = Math.min(fLo, F[i])
     fHi = Math.max(fHi, F[i])
   }
-  for (let m = 0; m < NT + N; m++) {
+  for (let m = 0; m < intervals + N; m++) {
     const u = c + m * h
     if (u >= -span && u <= span) {
       gLo = Math.min(gLo, G[m])
@@ -123,7 +117,7 @@ export function computeConvolution(
   ext(gHi)
   let cLo = 0
   let cHi = 0
-  for (let k = 0; k <= NT; k++) {
+  for (let k = 0; k <= intervals; k++) {
     const v = conv[k] / cScale
     cLo = Math.min(cLo, v)
     cHi = Math.max(cHi, v)
@@ -147,12 +141,11 @@ export function computeConvolution(
   }
   if (hi - lo < 1e-9) hi = lo + 1
   if (cHi - cLo < 1e-9) cHi = cLo + 1
-  // Knapp: oben etwas Luft für den Punkt des Abspielkopfs, unten keine, solange nichts negativ ist
   const pad = (hi - lo) * 0.05
   const cPad = (cHi - cLo) * 0.05
 
   return {
-    f, g, Tp, xmin, xmax, NT, h, conv, fImp, gImp, convImp, convInT, cScale,
+    f, g, Tp, xmin, xmax, intervals, h, conv, fImp, gImp, convImp, convInT, cScale,
     ymax: hi + pad,
     ymin: lo < 0 ? lo - pad : 0,
     cmax: cHi + cPad,
@@ -160,10 +153,9 @@ export function computeConvolution(
   }
 }
 
-/** Faltungswert bei t (linear interpoliert, ohne Skalierung). */
 export function convAt(r: ConvolutionResult, t: number): number {
   const p = (t - r.xmin) / r.h
-  const k = Math.max(0, Math.min(r.NT - 1, Math.floor(p)))
+  const k = Math.max(0, Math.min(r.intervals - 1, Math.floor(p)))
   const fr = Math.max(0, Math.min(1, p - k))
   return r.conv[k] * (1 - fr) + r.conv[k + 1] * fr
 }

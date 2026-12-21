@@ -52,8 +52,7 @@ const FUNCS: { code: string; tex: (otherwise: string) => string; text: Localized
   { code: 't > 0 ? t : 0', tex: () => '', text: { de: 'Bedingung', en: 'Condition' } },
 ]
 
-/** Text mit `Code` in Backticks; der Code steht in derselben Schrift, nur kräftiger. */
-function WithCode({ text }: { text: string }) {
+function TextWithBacktickCode({ text }: { text: string }) {
   return text.split('`').map((part, i) =>
     i % 2 ? (
       <code key={i} className="font-mono text-xs font-medium text-foreground">
@@ -65,13 +64,12 @@ function WithCode({ text }: { text: string }) {
   )
 }
 
-/** Was die Eingabefelder verstehen; im Popover der Formelzeile und im Blatt zum Bearbeiten. */
 export function FunctionReference() {
   return (
     <div className="flex flex-col gap-2">
       <h3 className="font-heading text-sm font-medium">{m.referenceTitle}</h3>
       <p className="text-muted-foreground">
-        <WithCode text={m.referenceDescription} />
+        <TextWithBacktickCode text={m.referenceDescription} />
       </p>
       <Table>
         <TableHeader>

@@ -5,8 +5,8 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
-/** iPhone/iPad (iPadOS meldet sich als Mac, hat aber Touch). */
 function detectIOS() {
+  // iPadOS reports itself as a Mac, but one with touch
   const ua = navigator.userAgent
   return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
 }
@@ -18,15 +18,11 @@ function isStandalone() {
   )
 }
 
-/**
- * Installationsmöglichkeit der Web-App.
- * - Chromium-Browser: echter Installationsdialog über beforeinstallprompt
- * - iOS/iPadOS: kein solches Ereignis; dort braucht es eine Anleitung (Teilen → Zum Home-Bildschirm)
- */
 export type InstallPrompt = { canInstall: boolean; install: () => void; iosHint: boolean }
 
 export function useInstallPrompt(): InstallPrompt {
   const [evt, setEvt] = useState<BeforeInstallPromptEvent | null>(null)
+  // iOS and iPadOS never fire beforeinstallprompt, people have to install by hand
   const [iosHint] = useState(() => detectIOS() && !isStandalone())
 
   useEffect(() => {
