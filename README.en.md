@@ -55,7 +55,11 @@ Start a release on GitHub: Actions → Release → “Run workflow”. `current`
 and `major` raise it first, and the workflow commits the new version to `main`. The workflow runs
 the tests, sets the tag `v<version>`, builds `faltung-<tag>.zip` and the image
 `ghcr.io/ohmtools/faltung` (`<tag>`, `1.2`, `latest`) and then links a draft release in the summary
-of the run: write the description there and press “Publish release”. Never start with “Draft a new
+of the run: write the description there and press “Publish release”. With `notes` (Markdown) the
+workflow publishes the release itself, with that text as its description; the field on GitHub holds
+only one line, a longer text comes from a file:
+`gh workflow run release.yml -f version=minor -F notes=@notes.md` (no line breaks inside a
+paragraph, GitHub shows them). Never start with “Draft a new
 release” on the Releases page: releases are immutable, so the ZIP could no longer be attached. The
 image is available even before you publish. For a subdirectory, set the repository variable
 `BASE_PATH`.
