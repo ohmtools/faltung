@@ -52,8 +52,10 @@ Ein Release startet man auf GitHub: Actions → Release → „Run workflow“. 
 die Version aus `package.json` oder, wenn es sie schon als Release gibt, die nächste Patch-Version;
 `patch`, `minor` und `major` erhöhen sie vorher, der Workflow committet die neue Version auf `main`.
 Er testet, setzt den Tag `v<version>`, baut `faltung-<tag>.zip` und das Image
-`ghcr.io/ohmtools/faltung` (`<tag>`, `1.2`, `latest`) und veröffentlicht dann das Release (Releases
-sind unveränderlich, also nie von Hand auf der Releases-Seite anlegen). Für ein Unterverzeichnis die
+`ghcr.io/ohmtools/faltung` (`<tag>`, `1.2`, `latest`) und verlinkt dann in der Zusammenfassung des
+Laufs einen Release-Entwurf: dort die Beschreibung schreiben und „Publish release“ drücken. Nie mit
+„Draft a new release“ auf der Releases-Seite anfangen: Releases sind unveränderlich, das ZIP ließe
+sich nicht mehr anhängen. Das Image ist schon vor dem Veröffentlichen da. Für ein Unterverzeichnis die
 Repository-Variable `BASE_PATH` setzen.
 
 Das Image enthält nur `dist/` und [static-web-server](https://static-web-server.net) auf Port
