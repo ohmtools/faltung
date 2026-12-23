@@ -90,7 +90,8 @@ components are its `shadcn/NOTES.md`.
   30 % (sheets and drawers: a border of it on their free edge) and a large
   shadow (`black` at 15 %, 60 % in dark mode). Lines, fields and hovers
   inside are tints of `foreground` (`border` 12 %, `input` 15 %, `muted`
-  6 %, `accent` 8 %) so they show on the glass. Why: a popover on an iPad
+  6 %, `accent` 12 %) so they show on the glass, secondary text (70 %) and
+  red text are mixed for it, too, so they stay readable. Why: a popover on an iPad
   (no scrim behind it) on `#0a0a0a` with a 10 % ring stood out too little
   from the black grid (user decision, 2026-10-25, against a lighter opaque
   surface and a stronger edge alone). Behind dialogs, drawers and sheets

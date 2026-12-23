@@ -10,11 +10,37 @@ export const DURATION_IN = 560;
 export const DURATION_OUT = 400;
 
 let running = 0;
+let still = false;
 
 const READY_WAIT_MS = 400;
 
+// A popup of Base UI's, but no tooltip, or a dialog shown as a page.
+const POPUP =
+  "[data-base-ui-portal]:has([role=dialog], [role=alertdialog], [role=menu], [role=listbox]), [role=dialog]";
+// Base UI leaves a select's list in the page once it was open.
+const POPUP_AGAIN = "[data-slot=select-content][data-open]";
+
+const opensPopup = ({ type, target, addedNodes }: MutationRecord) =>
+  type === "attributes"
+    ? (target as Element).matches(POPUP_AGAIN)
+    : [...addedNodes].some((one) => one instanceof Element && one.matches(POPUP));
+
+// The browser paints what moves over everything else, a popup opened meanwhile too.
+function endAsPopupOpens(shown: ViewTransition) {
+  const observer = new MutationObserver((changes) => {
+    if (changes.some(opensPopup)) shown.skipTransition();
+  });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributeFilter: ["data-open"],
+  });
+  void shown.finished.finally(() => observer.disconnect());
+}
+
 export function transition(kind: string, update: () => void, ready?: () => boolean): void {
   if (
+    still ||
     typeof document.startViewTransition !== "function" ||
     document.visibilityState !== "visible" ||
     reducedMotion()
@@ -38,6 +64,17 @@ export function transition(kind: string, update: () => void, ready?: () => boole
   void shown.finished.finally(() => {
     if (running === mine) delete root.dataset.transition;
   });
+  shown.ready.catch(() => {});
+  if (kind === "panel" || kind.startsWith("view-")) endAsPopupOpens(shown);
+}
+
+export function withoutMotion(action: () => void): void {
+  still = true;
+  try {
+    flushSync(action);
+  } finally {
+    still = false;
+  }
 }
 
 export type Change = { also?: () => void; motion?: boolean };
@@ -61,7 +98,7 @@ export function slideIn(
   direction: -1 | 0 | 1,
   { distance = 24, delay = 0, duration = DURATION_IN } = {},
 ): void {
-  if (reducedMotion()) return;
+  if (still || reducedMotion()) return;
   element.animate(
     [
       { opacity: 0, transform: `translateX(${direction * distance}px)` },

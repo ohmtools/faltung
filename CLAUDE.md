@@ -22,14 +22,16 @@ hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
   `shadcn/NOTES.md` des Design-Repos.
 - Die Oberfläche besteht aus den Elementgruppen des Designs (DESIGN.md, „Which group“), nie aus
   einzelnen Elementen: `AppShell` außen (Header mit Logo und Name, Aktionen rechts, Einstellungen
-  zuletzt; die eine `<h1>` `sr-only`; Toaster und Farbschema). Die drei Seiten Animator, Anleitung,
+  zuletzt; die eine `<h1>` `sr-only`; Toaster, sein Name per `toasterLabel`, und Farbschema). Die drei Seiten Animator, Anleitung,
   Eigenschaften (`src/lib/pages.ts`) sind `Views`: ab `compact:` Tabs im Header, auf dem Telefon in
   der Leiste unten. Was auf dem Telefon über den Tabs in dieser Leiste steht (Bedienleiste des
   Animators, Zurück/Weiter der Anleitung), kommt per `ViewControls narrow` hinein (`-order-1`, damit
   es über den Tabs steht); ab `compact:` steht es unten in der Seite. Die Leiste meldet ihre Höhe
   selbst, Toasts (`toast` aus `@/lib/ohmtools/toast`) stehen darüber. Einstellungen sind `Area`
   mit `useArea()` (`src/components/settings.tsx`: Allgemein, Über): breit (`wide:`) ein Dialog,
-  sonst eine Seite mit der Liste der Abschnitte. Stufen im Script mit `useStep()`; `lg:` (nur die
+  sonst eine Seite mit der Liste der Abschnitte, die auch „Zurück“ im Browser schließt (das Design
+  legt dafür Verlaufseinträge an; die App schreibt ihren Stand nur mit `replaceState` in die
+  Adresse). Stufen im Script mit `useStep()`; `lg:` (nur die
   Breite, `LG_QUERY` in `src/lib/layout.ts`) bleibt, wo nur die Breite zählt. Seitenabstand des
   Inhalts `GUTTER` (16 px, ab `compact:` 24 px, mindestens die Safe Area).
 - Jede Stufe ist eine Ansicht hoch, die Seite scrollt nie. Jeder Bereich, der scrollt (auch
@@ -44,7 +46,8 @@ hier und wird hier entschieden. Vor jeder sichtbaren Änderung beide lesen.
   Beispielen und der Funktionsreferenz zum Aufklappen, `Expand`) öffnet auf dem Telefon als Drawer,
   sonst als Blatt von rechts. Bausteine, weil Telefontastaturen Klammern nicht auf der ersten Ebene
   haben. Was er ändert, gilt sofort; Wegwischen, Tippen daneben und Esc
-  schließen ihn.
+  schließen ihn. Beim Drehen bleibt er mit Fokus und Text offen; wird es breit genug für die
+  Formelzeile, ist er zu und öffnet sich nur wieder mit seinem Knopf.
 - Anleitung (`src/components/guide.tsx`): breit (`wide:`) links die Schritte mit Text und Hinweis,
   rechts Vorschaubilder, Plot, Ergebnis und Regler (niedrig, `short:`, ohne Vorschaubilder und mit
   flacherem Ergebnis: breit gilt in jeder Höhe); sonst ein Schritt auf einmal (Text und Hinweis

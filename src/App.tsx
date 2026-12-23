@@ -432,6 +432,7 @@ export default function App() {
           </>
         }
         actions={actions}
+        toasterLabel={m.notifications}
       >
         <Views value={page} onValueChange={setPage} items={views} label={m.pagesLabel} />
 

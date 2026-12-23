@@ -15,6 +15,7 @@ export const de = {
   themeHint: 'Hell oder dunkel folgt dem Gerät.',
   back: 'Zurück',
   close: 'Schließen',
+  notifications: 'Meldungen',
 
   plotLabel:
     'Animation der Faltung: f(τ), gespiegeltes und verschobenes g(t−τ), Produktfläche und Faltungsergebnis',
@@ -141,6 +142,7 @@ export const en: Messages = {
   themeHint: 'Light or dark follows the device.',
   back: 'Back',
   close: 'Close',
+  notifications: 'Notifications',
 
   plotLabel:
     'Animation of the convolution: f(τ), mirrored and shifted g(t−τ), product area and result',
