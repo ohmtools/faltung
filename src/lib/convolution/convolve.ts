@@ -21,11 +21,16 @@ function areaOf(f: Signal, g: Signal, span: Span) {
   const integral = integralOf(f, g, span);
   if (!integral) return null;
   const breaks = inOrder(integral.breaks ?? [], 1e-12 * (to - from));
-  const { pieces, isDone } = approximate(integral.at, [from, ...breaks.slice(0, MOST_PIECES), to], {
-    off: (largest, _, largestOfAll) =>
-      Math.max(Math.min(1e-5 * T, 1e-4 * largestOfAll), 1e-8 * largest),
-    most: Math.min(MOST_PIECES, MOST_WORK / (VALUES_OF_A_PIECE * integral.cost)),
-  });
+  const most = Math.min(MOST_PIECES, MOST_WORK / (VALUES_OF_A_PIECE * integral.cost));
+  // Without all of the breaks a wide piece could miss what lies between them.
+  const canBeRead = integral.breaks && breaks.length < most;
+  const { pieces, isDone } = canBeRead
+    ? approximate(integral.at, [from, ...breaks, to], {
+        off: (largest, _, largestOfAll) =>
+          Math.max(Math.min(1e-5 * T, 1e-4 * largestOfAll), 1e-8 * largest),
+        most,
+      })
+    : { pieces: [], isDone: false };
   const at = (t: number) => {
     const piece = pieceAt(pieces, t);
     return piece?.isClose ? valueInPiece(piece, t) : integral.at(t);

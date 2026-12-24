@@ -18,8 +18,8 @@ const CLOSE_ENOUGH = 16;
 
 /** Where to look at a function without missing what lies beside a break or between two; never at a break */
 export function placesToLook({ breaks }: Curve, from: number, to: number, T: number): number[] {
-  const isClose = !breaks.isEndless || to - from <= CLOSE_ENOUGH * T;
-  const inner = isClose ? breaks.between(from, to).filter((x) => from < x && x < to) : [];
+  const nearby = to - from <= CLOSE_ENOUGH * T ? breaks.between(from, to) : breaks.finite;
+  const inner = nearby.filter((x) => from < x && x < to);
   const ends = [from, ...inner.slice(0, 100), to];
   const beside = 1e-9 * (to - from);
   return [

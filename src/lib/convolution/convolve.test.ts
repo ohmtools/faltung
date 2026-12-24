@@ -10,9 +10,11 @@ type Case = Convolved & {
 const nameOf = ({ f, g, T = 1, from = -2, to = 2 }: Convolved) =>
   `${f} ∗ ${g}, T = ${T}, from ${from} to ${to}`;
 
-const { PI, abs, cos, exp, log, max, min, sin, sqrt } = Math;
+const { PI, abs, cos, exp, floor, log, max, min, sin, sqrt } = Math;
 const sinc = (t: number) => (t ? sin(PI * t) / (PI * t) : 1);
 const areaUntil = (t: number) => (t ? t * log(abs(t)) - t : 0);
+
+const areaOfAbsSinUntil = (t: number) => (2 * floor(t) + 1 - cos(PI * (t - floor(t)))) / PI;
 
 const CLOSED_FORMS: Case[] = [
   { f: "exp(-abs(t))", g: "exp(-abs(t))", is: (t) => (1 + abs(t)) * exp(-abs(t)) },
@@ -48,6 +50,26 @@ const NARROW_OR_FAR_AWAY: Case[] = [
     is: (t) => exp((-PI * (1000 * (t - 0.137)) ** 2) / 2) / sqrt(2),
   },
   { f: "rect(10t)", g: "sin(t)", from: -100, to: 100, is: (t) => 2 * sin(0.05) * sin(t) },
+  {
+    f: "rect(t)",
+    g: "rect(t/8)*abs(sin(pi t))",
+    from: -100,
+    to: 100,
+    is: (t) => {
+      const [from, to] = [t - 0.5, t + 0.5].map((x) => min(4, max(-4, x)));
+      return areaOfAbsSinUntil(to) - areaOfAbsSinUntil(from);
+    },
+  },
+  {
+    f: "u(t)*exp(-t)",
+    g: "rect(t/8)*sign(sin(pi t))^2 + u(t)*exp(-9t)",
+    from: -100,
+    to: 100,
+    is: (t) => {
+      const until = (end: number) => exp(min(0, min(4, end) - t)) - exp(min(0, -4 - t));
+      return (t < -4 ? 0 : until(t)) + (t < 0 ? 0 : (exp(-t) - exp(-9 * t)) / 8);
+    },
+  },
   { f: "1000rect(1000(t-77))", g: "u(t+80)", is: (t) => min(1, max(0, 1000 * (t + 3) + 0.5)) },
   {
     f: "400t*exp(-20t)*u(t)",
