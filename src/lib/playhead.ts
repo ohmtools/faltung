@@ -2,6 +2,7 @@ import { ease } from './ohmtools/motion'
 
 export const GLIDE_MS = 560
 
+/** A store outside React: t changes with every frame, and the app must not render 60 times a second */
 export class Playhead {
   t: number
   playing: boolean

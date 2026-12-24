@@ -1,4 +1,4 @@
-/** Tailwind's `lg:` */
+/** Tailwind's `lg:`, where only the width counts. Today the design's `wide:` is the same */
 export const LG_QUERY = '(width >= 64rem)'
 
 export const GUTTER =

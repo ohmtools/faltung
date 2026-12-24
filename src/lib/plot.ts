@@ -49,6 +49,7 @@ export function readPlotColors(el: Element = document.documentElement): PlotColo
   probe.remove()
   const lang = document.documentElement.lang || undefined
   const decimal = new Intl.NumberFormat(lang).formatToParts(0.5).find((p) => p.type === 'decimal')?.value ?? '.'
+  // f blue, g orange and their product violet, as in the logo; `Swatch` has the same for f and g
   return {
     grid: v('--grid'),
     axis: v('--ring'),
@@ -246,6 +247,7 @@ export function drawPlot(
     ctx.fill()
   }
 
+  // All lines are solid: dashed ones that move confuse
   const curve = (fn: (x: number) => number, color: string, w: number) => {
     ctx.strokeStyle = color
     ctx.lineWidth = w

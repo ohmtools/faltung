@@ -77,6 +77,7 @@ const STEPS: { title: Localized; tex: string; short: string; text: Localized; hi
 ]
 
 const [MIRROR, SHIFT, MULTIPLY, INTEGRATE] = [0, 1, 2, 3]
+// They explain something: slower than all other movement and gentle at both ends (`easeInOut`)
 const BUILD_UP_MS = [1800, 1400, 1200, 2400]
 
 function stepLayers(step: number, builtUp: number, t: number, tickLabels = true): PlotLayers {
@@ -204,6 +205,7 @@ export function GuidePage({
   }, [buildUp])
   const builtUp = buildUpProgress(buildUp, now)
 
+  // The regions around the text are `overflow-x-hidden`: it comes from the side, past their edge
   useLayoutEffect(() => {
     if (textRef.current) slideIn(textRef.current, dir.current)
   }, [step])
@@ -351,6 +353,7 @@ export function GuidePage({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col gap-4 p-6 short:gap-3 short:py-4">
+        {/* `wide` holds at any height: on a low screen the previews go and the result gets flatter */}
         <div className="grid shrink-0 grid-cols-4 gap-3 short:hidden">
           {STEPS.map((x, i) => (
             <button

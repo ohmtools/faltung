@@ -188,6 +188,7 @@ export function FormulaSummary({ settings }: { settings: Settings }) {
   )
 }
 
+// Phone keyboards do not have parentheses on the first level
 const FORMULA_BLOCKS = ['rect()', 'tri()', 'u()', 'delta()', 'exp()', 'sin()', 'T']
 
 const SWIPE_ROW_TO_THE_EDGES = 'relative -mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] compact:-mx-6 compact:px-6'

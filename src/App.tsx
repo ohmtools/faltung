@@ -228,6 +228,7 @@ export default function App() {
 
   useEffect(() => {
     const hash = settingsToHash(applied)
+    // Never `pushState`: the only entries in the history are the design's, for "Back" out of a page
     if (window.location.hash !== hash) window.history.replaceState(null, '', hash)
   }, [applied])
 
@@ -252,6 +253,7 @@ export default function App() {
     (next: Page) => {
       if (next === page) return
       const isFurtherRight = PAGES_IN_TAB_ORDER.indexOf(next) > PAGES_IN_TAB_ORDER.indexOf(page)
+      // `Views` brings the movement only when its own tabs are pressed
       transition(isFurtherRight ? 'view-next' : 'view-previous', () => setPage(next))
     },
     [page],

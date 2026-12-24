@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils'
 
 export type Series = 'f' | 'g'
 
+// The colours of the curves in the plot (`readPlotColors`)
 const COLOR: Record<Series, string> = {
   f: 'text-kind-ue-border',
   g: 'text-kind-pr-border',
