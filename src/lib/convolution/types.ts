@@ -1,3 +1,5 @@
+import type { Breaks, Places } from "./places";
+
 /** An upright jump is two points at one x. */
 export type Point = { x: number; y: number };
 
@@ -15,6 +17,9 @@ export type Signal = {
   breaksIn: (from: number, to: number) => number[];
   /** What `at` gives, to be drawn. For g(t − τ) between a and b take g's from a − b to b − a once and move its mirror image with t. */
   line: (from: number, to: number) => Point[];
+  /** What `convolve` needs to know beyond the range that is drawn */
+  impulses: Places<Impulse>;
+  breaks: Breaks;
 };
 
 /** f∗g. Its values are in multiples of T if `isInT`, else plain numbers. */

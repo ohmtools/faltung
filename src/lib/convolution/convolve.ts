@@ -1,50 +1,93 @@
-import { lineOf } from "./line";
-import type { Convolution, Range, Signal } from "./types";
+import { mergedImpulses } from "./impulses";
+import { impulsesFor, integralOf } from "./integral";
+import { heightsOf, lineOf, rangeOf } from "./line";
+import { approximate, pieceAt, valueInPiece } from "./pieces";
+import { inOrder } from "./places";
+import type { Convolution, Impulse, Result, Signal } from "./types";
 
-/** From 0 to the largest and smallest, with a little room */
-function rangeOf(values: number[]): Range {
-  let [min, max] = [0, 0];
-  for (const value of values) [min, max] = [Math.min(min, value), Math.max(max, value)];
-  if (min === max) return [0, 1.05];
-  const room = 0.05 * (max - min);
-  return [min < 0 ? min - room : 0, max + room];
+type Span = { T: number; from: number; to: number };
+
+/** Rounds of the innermost loop: about 20 ms */
+const MOST_WORK = 1.5e7;
+
+/** ∫ f(τ)·g(t − τ) dτ in polynomials, which are read faster than it is computed; null without a finite value */
+function areaOf(f: Signal, g: Signal, { T, from, to }: Span) {
+  const integral = integralOf(f, g, { T, from, to });
+  if (!integral) return null;
+  const most = Math.min(2000, Math.max(30, MOST_WORK / (30 * integral.cost)));
+  const isCut = integral.breaks.length < most / 2;
+  const even = Array.from(
+    { length: Math.ceil(most / 4) },
+    (_, i) => from + (((to - from) * i) / most) * 4,
+  );
+  const cuts = isCut ? integral.breaks : even.slice(1);
+  const { pieces } = approximate(integral.at, inOrder([from, ...cuts, to]), {
+    off: (largest, _, largestOfAll) =>
+      Math.max(Math.min(1e-5 * T, 1e-4 * largestOfAll), 1e-8 * largest),
+    most,
+  });
+  const coarse = (t: number) => {
+    const piece = pieceAt(pieces, t);
+    return piece ? valueInPiece(piece, t) : 0;
+  };
+  const at = (t: number) => (pieceAt(pieces, t)?.isClose ? coarse(t) : integral.at(t));
+  return { at, coarse, breaks: integral.breaks };
 }
 
-const SAMPLES = 1000;
+/** Where impulses of f meet those of g */
+function meetings(f: Signal, g: Signal, { from, to, T }: Span): Impulse[] | null {
+  const [few, many] = f.impulses.all ? [f, g] : [g, f];
+  if (!few.impulses.all) return null;
+  const all = few.impulses.all.flatMap((one) =>
+    many
+      .impulsesIn(from - one.at, to - one.at)
+      .map(({ at, weight }) => ({ at: one.at + at, weight: one.weight * weight })),
+  );
+  return mergedImpulses(all, T);
+}
 
-/** `from` and `to` are in the unit of t, as all times are. */
-export function convolve(
+function resultOf(
   f: Signal,
   g: Signal,
-  { T, from, to }: { T: number; from: number; to: number },
-): Convolution {
-  const width = to - from;
-  const [ofF, ofG] = [f, g].map((signal) => signal.impulsesIn(-Infinity, Infinity));
+  span: Span,
+): (Omit<Result, "shows"> & { heights: number[] }) | null {
+  const { T, from, to } = span;
+  const area = areaOf(f, g, span);
+  const [ofF, ofG] = [impulsesFor(g, f.impulses, span), impulsesFor(f, g.impulses, span)];
+  const impulses = meetings(f, g, span);
+  if (!area || !ofF || !ofG || !impulses) return null;
+
   const isInT = !ofF.length && !ofG.length;
-  const at = (t: number) => {
-    const step = (3 * width) / SAMPLES;
+  const shifted = (t: number) => {
     let sum = 0;
-    for (let i = 0; i < SAMPLES; i++) {
-      const x = from - width + (i + 0.5) * step;
-      sum += f.at(x) * g.at(t - x) * step;
-    }
     for (const { at, weight } of ofF) sum += weight * g.at(t - at);
     for (const { at, weight } of ofG) sum += weight * f.at(t - at);
-    return isInT ? sum / T : sum;
+    return sum;
   };
-  const impulses = ofF
-    .flatMap((a) => ofG.map((b) => ({ at: a.at + b.at, weight: a.weight * b.weight })))
-    .filter(({ at }) => from <= at && at <= to);
-  const line = lineOf(at, from, to);
-  const heights = [...line.map(({ y }) => y), ...impulses.map(({ weight }) => weight)];
-  const drawn = [
-    ...f.line(from, to).map(({ y }) => y),
-    ...g.line(-width, width).map(({ y }) => y),
-    ...f.impulsesIn(from, to).map(({ weight }) => weight),
-    ...g.impulsesIn(-width, width).map(({ weight }) => weight),
-  ];
+  const at = (t: number) => (isInT ? area.at(t) / T : area.at(t) + shifted(t));
+  const coarse = (t: number) => (isInT ? area.coarse(t) / T : area.coarse(t) + shifted(t));
+  const breaks = inOrder([
+    ...area.breaks,
+    ...ofF.flatMap(({ at }) => g.breaksIn(from - at, to - at).map((x) => x + at)),
+    ...ofG.flatMap(({ at }) => f.breaksIn(from - at, to - at).map((x) => x + at)),
+  ]);
+  const line = lineOf(coarse, breaks, from, to);
+  return { at, impulses, line, isInT, heights: heightsOf(coarse, breaks, line) };
+}
+
+/** Everything in the unit of t; T is what the result is measured in. */
+export function convolve(f: Signal, g: Signal, span: Span): Convolution {
+  const { from, to } = span;
+  const width = to - from;
+  const heightsIn = (signal: Signal, from: number, to: number) =>
+    heightsOf(signal.at, signal.breaksIn(from, to), signal.line(from, to));
+  const heights = [...heightsIn(f, from, to), ...heightsIn(g, -width, width)];
+  const impulses = [...f.impulsesIn(from, to), ...g.impulsesIn(-width, width)];
+  const found = resultOf(f, g, span);
+  if (!found) return { shows: rangeOf(heights, impulses), result: null };
+  const { heights: ofResult, ...result } = found;
   return {
-    shows: rangeOf([...heights, ...drawn]),
-    result: { at, impulses, line, isInT, shows: rangeOf(heights) },
+    shows: rangeOf([...heights, ...ofResult], [...impulses, ...result.impulses]),
+    result: { ...result, shows: rangeOf(ofResult, result.impulses) },
   };
 }

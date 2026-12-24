@@ -1,7 +1,10 @@
-/** A polynomial from `from` to `to`, as a Chebyshev series */
+/** A polynomial from `from` to `to`: a Chebyshev series in (t − middle) / half */
 export type Piece = {
   from: number;
   to: number;
+  middle: number;
+  /** A hair less than half the width: it was sampled just inside of its ends, where a jump there is not felt. */
+  half: number;
   series: Float64Array;
   /** Whether it is as close as it was asked to be */
   isClose: boolean;
@@ -35,7 +38,7 @@ export function valueOfSeries(series: Float64Array, x: number): number {
   return series[0] + x * next - afterNext;
 }
 
-const placeIn = ({ from, to }: Piece, t: number) => (2 * t - from - to) / (to - from);
+const placeIn = ({ middle, half }: Piece, t: number) => (t - middle) / half;
 
 /** The slope of a piece at t */
 export function slopeOf(piece: Piece, t: number): number {
@@ -46,7 +49,7 @@ export function slopeOf(piece: Piece, t: number): number {
     sum += k * piece.series[k] * polynomial;
     [before, polynomial] = [polynomial, 2 * x * polynomial - before];
   }
-  return (2 * sum) / (piece.to - piece.from);
+  return sum / piece.half;
 }
 
 /** The piece that t lies in: the pieces are in order and may leave gaps */
@@ -63,18 +66,22 @@ export function pieceAt(pieces: Piece[], t: number): Piece | undefined {
 export const valueInPiece = (piece: Piece, t: number) =>
   valueOfSeries(piece.series, placeIn(piece, t));
 
-/** Smaller ones are lost in the rounding of their ends */
-const FINEST = 2 ** -44;
-const isFinest = ({ from, to }: { from: number; to: number }) =>
-  to - from <= FINEST * Math.max(Math.abs(from), Math.abs(to));
+/** Close to the largest number there is, sums are none any more. */
+export const BEYOND_NUMBERS = 1e200;
 
-/** Just inside of an end, where a jump at the end is not felt */
-const inside = (from: number, to: number) =>
-  Math.max(1e-9 * (to - from), 2e-15 * Math.max(Math.abs(from), Math.abs(to)));
+const MOST_HALVINGS = 60;
+/** Smaller ones are lost in the rounding of their ends. */
+const isLast = ({ from, to, halvings, largest }: Cell) =>
+  largest > BEYOND_NUMBERS ||
+  halvings === MOST_HALVINGS ||
+  to - from <= 2 ** -44 * Math.max(Math.abs(from), Math.abs(to));
 
 type Cell = {
   from: number;
   to: number;
+  middle: number;
+  half: number;
+  halvings: number;
   /** Whether the ends are breaks, close to which the function may be of a finer scale */
   fromBreak: boolean;
   toBreak: boolean;
@@ -82,57 +89,58 @@ type Cell = {
   largest: number;
 };
 
+type Precision = {
+  /** How far a piece may be off, given its largest value, its width and the largest value of all */
+  off: (largest: number, width: number, largestOfAll: number) => number;
+  most: number;
+};
+
 /**
  * Polynomials in place of `value`, cut at the breaks and halved until they are close enough.
- * Where that would take more than `most` of them, straight lines are left.
+ * Where that would take more than `most` of them, straight lines are left and `isDone` is false.
  */
 export function approximate(
   value: (t: number) => number,
   breaks: number[],
-  {
-    off,
-    most,
-  }: {
-    /** How far a piece may be off, given its largest value, its width and the largest value of all */
-    off: (largest: number, width: number, largestOfAll: number) => number;
-    most: number;
-  },
-): Piece[] {
-  const sample = (cell: Cell, degree: number): Cell => {
-    const { from, to } = cell;
-    const [middle, half] = [(from + to) / 2, (to - from) / 2 - inside(from, to)];
+  { off, most }: Precision,
+): { pieces: Piece[]; isDone: boolean } {
+  const sample = (coarse: Cell, degree: number): Cell => {
+    const { middle, half } = coarse;
     const stride = DEGREE / degree;
-    const known = cell.values.length - 1;
+    const known = coarse.values.length - 1;
     const values = new Float64Array(degree + 1);
-    let { largest } = cell;
+    let { largest } = coarse;
     for (let j = 0; j <= degree; j++) {
       values[j] =
-        known > 0 && j % 2 === 0 ? cell.values[j / 2] : value(middle + half * COSINES[j * stride]);
+        known > 0 && j % 2 === 0
+          ? coarse.values[j / 2]
+          : value(middle + half * COSINES[j * stride]);
       largest = Math.max(largest, Math.abs(values[j]));
     }
-    return { ...cell, values, largest };
+    return { ...coarse, values, largest };
   };
 
-  const cellFrom = (from: number, to: number, fromBreak: boolean, toBreak: boolean): Cell =>
-    sample({ from, to, fromBreak, toBreak, values: new Float64Array(), largest: 0 }, DEGREE / 2);
+  const cell = (given: Pick<Cell, "from" | "to" | "halvings" | "fromBreak" | "toBreak">) => {
+    const { from, to } = given;
+    const inside = Math.max(1e-9 * (to - from), 2e-15 * Math.max(Math.abs(from), Math.abs(to)));
+    const [middle, half] = [(from + to) / 2, (to - from) / 2 - inside];
+    return sample({ ...given, middle, half, values: new Float64Array(), largest: 0 }, DEGREE / 2);
+  };
 
-  const seemsRight = (piece: Piece, cell: Cell, tolerance: number) => {
-    const width = cell.to - cell.from;
+  const isRightNearBreaks = (piece: Piece, { fromBreak, toBreak }: Cell, tolerance: number) => {
+    const { from, to } = piece;
     const isRightAt = (t: number) => Math.abs(valueInPiece(piece, t) - value(t)) <= 4 * tolerance;
-    for (let near = width / 8; near > width * 1e-6; near /= 8)
-      if (
-        (cell.fromBreak && !isRightAt(cell.from + near)) ||
-        (cell.toBreak && !isRightAt(cell.to - near))
-      )
+    for (let near = (to - from) / 8; near > 1e-6 * (to - from); near /= 8)
+      if ((fromBreak && !isRightAt(from + near)) || (toBreak && !isRightAt(to - near)))
         return false;
     return true;
   };
 
   let largestOfAll = 0;
-  const fitted = (cell: Cell): Piece | null => {
-    const { from, to } = cell;
-    const tolerance = off(cell.largest, to - from, largestOfAll);
-    const series = seriesThrough(cell.values);
+  const fitted = (sampled: Cell): Piece | null => {
+    const { from, to, middle, half } = sampled;
+    const tolerance = off(sampled.largest, to - from, largestOfAll);
+    const series = seriesThrough(sampled.values);
     const degree = series.length - 1;
     if (!(Math.abs(series[degree]) + Math.abs(series[degree - 1]) <= tolerance)) return null;
     let length = series.length;
@@ -140,34 +148,43 @@ export function approximate(
       left -= Math.abs(series[length - 1]);
       if (left < 0) break;
     }
-    const piece = { from, to, series: series.slice(0, length), isClose: true };
-    return seemsRight(piece, cell, tolerance) ? piece : null;
+    const piece = { from, to, middle, half, series: series.slice(0, length), isClose: true };
+    return isRightNearBreaks(piece, sampled, tolerance) ? piece : null;
   };
 
   const pieces: Piece[] = [];
-  let cells = breaks.slice(1).map((to, i) => cellFrom(breaks[i], to, true, true));
+  let isDone = true;
+  let cells = breaks
+    .slice(1)
+    .map((to, i) => cell({ from: breaks[i], to, halvings: 0, fromBreak: true, toBreak: true }));
   while (cells.length) {
     for (const { largest } of cells) largestOfAll = Math.max(largestOfAll, largest);
     const isFull = pieces.length + 2 * cells.length > most;
     cells = cells.flatMap((coarse) => {
       let piece = fitted(coarse);
-      const cell = piece ? coarse : sample(coarse, DEGREE);
-      piece ??= fitted(cell);
+      const fine = piece ? coarse : sample(coarse, DEGREE);
+      piece ??= fitted(fine);
+      const { from, to, middle, half, fromBreak, toBreak, values } = fine;
+      if (!piece && isFull) isDone = false;
+      if (!piece && (isFull || isLast(fine)))
+        piece = {
+          from,
+          to,
+          middle,
+          half,
+          series: seriesThrough(values).slice(0, 2),
+          isClose: false,
+        };
       if (piece) {
         pieces.push(piece);
         return [];
       }
-      const { from, to } = cell;
-      if (isFull || isFinest(cell)) {
-        pieces.push({ from, to, series: seriesThrough(cell.values).slice(0, 2), isClose: false });
-        return [];
-      }
-      const middle = (from + to) / 2;
+      const halvings = fine.halvings + 1;
       return [
-        cellFrom(from, middle, cell.fromBreak, false),
-        cellFrom(middle, to, false, cell.toBreak),
+        cell({ from, to: middle, halvings, fromBreak, toBreak: false }),
+        cell({ from: middle, to, halvings, fromBreak: false, toBreak }),
       ];
     });
   }
-  return pieces.sort((a, b) => a.from - b.from);
+  return { pieces: pieces.sort((a, b) => a.from - b.from), isDone };
 }
