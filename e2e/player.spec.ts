@@ -80,15 +80,14 @@ test("the speed changes how fast t moves", async ({ app, page }) => {
 });
 
 test("at normal speed the whole range takes 12 seconds", async ({ app, page }) => {
+  await page.clock.install({ time: 0 });
   await app.open({ f: "rect(t/T)", g: "rect(t/T)", a: "-60", b: "60" });
-  const look = async () => [await numberIn(app.t), await page.evaluate(() => performance.now())];
-  const [from, began] = await look();
-  await eventually(() => numberIn(app.t)).toBeGreaterThan(from + 20);
-  const [to, ended] = await look();
-  const seconds = ((ended - began) / 1000 / (to - from)) * 120;
-  expect(seconds).toBeGreaterThan(11);
-  // Slower where the browser drops frames: after a gap t goes on from where it was
-  expect(seconds).toBeLessThan(18);
+  // The page's own clock: a browser that drops frames would play slower
+  await page.clock.pauseAt(60_000);
+  const from = await numberIn(app.t);
+  await page.clock.runFor(3000);
+  const moved = (await numberIn(app.t)) - from;
+  expect((3 * 120) / ((moved + 120) % 120)).toBeCloseTo(12, 1);
 });
 
 test("stops on another page and plays on after coming back", async ({ app }) => {
