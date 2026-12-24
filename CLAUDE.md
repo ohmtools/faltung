@@ -6,10 +6,10 @@ more than one place there, not here.
 
 ## Rules
 
-- Interface texts stand in `src/messages.ts` (`en` has the type of `de`), lists with formulas in their
-  component as `{ de, en }`. `src/lib/` holds none, except the examples' names (`presets.ts`).
-- `src/lib/` is plain TypeScript without React; logic belongs there, with a test. oxlint enforces it.
-- t lives in `Playhead`, outside React: subscribe only where t is shown, never above it.
+- Interface texts stand in `src/lib/texts/`: `de.ts` and `en.ts` (which has the type of `de`), lists with
+  formulas as `{ de, en }`. None stands in a component.
+- `src/lib/` is plain TypeScript without Solid; logic belongs there, with a test. oxlint enforces it.
+- t changes 60 times a second: read it only where it is shown.
 - Colours only through the design's tokens.
 
 ## Design
@@ -17,10 +17,10 @@ more than one place there, not here.
 What all projects share comes from [ohmtools/design](https://github.com/ohmtools/design), the rest is
 decided here, in `DESIGN.md`. Read both before a visible change.
 
-- Never edit the copies: `components.json`, `src/styles/ohmtools.css`, `src/components/ohmtools/`,
-  `src/lib/ohmtools/`, `src/components/ui/` (except `slider` and `table`). Change the design, then
-  `npx --yes github:ohmtools/design add <name>`; CI checks them.
-- Build from its element groups (`AppShell`, `Views`, `Panel`, `Area`, `Popup`, `toast()`), not from
+- Never edit the copies: `components.json`, `src/styles/`, `src/components/ohmtools/`, `src/lib/ohmtools/`,
+  `src/components/ui/`. Change the design, then `npx --yes github:ohmtools/design add <name>`; CI checks
+  them.
+- Build from its element groups (`AppShell`, `Views`, `PageEditor`, `Area`, `PopupMenu`, `toast()`), not from
   single elements.
 - Every step is one viewport tall: the page never scrolls, a region that scrolls is `relative`.
 - The language follows the browser; its only switch is in the settings.
@@ -31,7 +31,7 @@ decided here, in `DESIGN.md`. Read both before a visible change.
 npm run lint && npm test && npm run build && npm run test:e2e
 ```
 
-`npm run test:e2e` runs the main flows (`e2e/`) in a browser against the build in `dist/`.
+`npm run test:e2e` builds for itself, for development, and runs `e2e/` in Chromium and WebKit.
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
 English, light and dark.
