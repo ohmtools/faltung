@@ -11,9 +11,14 @@ import {
 import { REFERENCE } from "~/lib/texts/reference";
 import { inLanguage, text } from "~/state/language";
 
-/** What can be typed into the fields of f and g */
+/** What can be typed into the fields of f and g. It has the focus itself, so that the keyboard can scroll it. */
 export const Reference = () => (
-  <>
+  <div
+    role="group"
+    aria-label={text("referenceTitle")}
+    tabindex="0"
+    class="flex shrink-0 flex-col gap-4 rounded-sm"
+  >
     <p class="text-muted-foreground">
       <MathText text={text("referenceDescription")} />
     </p>
@@ -46,5 +51,5 @@ export const Reference = () => (
         </For>
       </TableBody>
     </Table>
-  </>
+  </div>
 );

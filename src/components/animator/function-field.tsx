@@ -1,6 +1,6 @@
 import { Show, useContext } from "solid-js";
 import { Formula, MathText } from "~/components/formula";
-import { Field, FieldDescription, FieldError, FieldLabel } from "~/components/ui/field";
+import { Field, FieldDescription, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { texOf } from "~/lib/formula";
 import { AppContext } from "~/state/app";
@@ -28,10 +28,10 @@ export function FunctionField(props: {
   const problem = () => functions.problems().find((problem) => problem.in === props.name);
   const formula = () => functions.drawn().formulas[props.name];
   return (
-    <Field invalid={!!problem()} class="min-w-0 flex-1 gap-1 wide:max-w-85 wide:gap-0">
+    <Field invalid={!!problem()} class="relative min-w-0 flex-1 gap-1 wide:max-w-85 wide:gap-0">
       <div class="flex items-center gap-2">
         <CurveMark of={props.name} />
-        <FieldLabel class="shrink-0">
+        <FieldLabel class="block shrink-0">
           <MathText text={`<m>${props.name}</m>(<m>t</m>) =`} />
         </FieldLabel>
         <Input
@@ -44,6 +44,7 @@ export function FunctionField(props: {
         />
       </div>
       <div class="relative min-h-6 overflow-x-auto pl-6 text-xs whitespace-nowrap wide:sr-only">
+        {/* No `FieldError`, which would read it out as well: the headline does, also under a drawer. */}
         <Show
           when={problem()}
           fallback={
@@ -53,7 +54,9 @@ export function FunctionField(props: {
           }
         >
           {(problem) => (
-            <FieldError class="text-xs whitespace-normal">{textOfProblem(problem())}</FieldError>
+            <FieldDescription class="text-xs whitespace-normal text-destructive">
+              {textOfProblem(problem())}
+            </FieldDescription>
           )}
         </Show>
       </div>

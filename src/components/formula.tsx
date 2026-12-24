@@ -13,7 +13,8 @@ const Katex = lazy(async () => {
 /** A formula as it is written by hand. Its place is empty until KaTeX is there, and holds `source` without it. */
 export function Formula(props: { tex: string; source: string }) {
   return (
-    <Errored fallback={<span class="font-mono">{props.source}</span>}>
+    // With a parameter Solid leaves the error out of the console: to be offline is no mistake.
+    <Errored fallback={(_error) => <span class="font-mono">{props.source}</span>}>
       <Loading>
         <Katex tex={props.tex} />
       </Loading>

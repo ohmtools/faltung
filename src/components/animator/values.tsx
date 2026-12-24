@@ -1,8 +1,8 @@
-import { useContext } from "solid-js";
+import { createMemo, Show, useContext } from "solid-js";
 import { MathText } from "~/components/formula";
 import { AppContext } from "~/state/app";
 import { language } from "~/state/language";
-import { longest, writeResult, writeTime } from "./written";
+import { longestOf, writeValue } from "./written";
 
 /** t and f∗g at t, which run */
 export function Values(props: { class: string }) {
@@ -14,23 +14,37 @@ export function Values(props: { class: string }) {
       <p>
         <MathText text="<m>t</m> = " />
         <Running
-          text={writeTime(player.t(), drawn().T, language())}
-          longest={longest([drawn().from / drawn().T, drawn().to / drawn().T], language())}
+          value={player.t() / drawn().T}
+          range={[drawn().from / drawn().T, drawn().to / drawn().T]}
+          isInT
         />
       </p>
       <p>
         <MathText text="(<m>f</m>∗<m>g</m>)(<m>t</m>) = " />
-        <Running
-          text={writeResult(result(), player.t(), language())}
-          longest={longest(result()?.shows ?? [0, 0], language())}
-        />
+        <Show when={result()} fallback="–">
+          {(result) => (
+            <Running
+              value={result().at(player.t())}
+              range={result().shows}
+              isInT={result().isInT}
+            />
+          )}
+        </Show>
       </p>
     </div>
   );
 }
 
-const Running = (props: { text: string; longest: number }) => (
-  <span class="inline-block" style={{ "min-width": `${props.longest}ch` }}>
-    {props.text}
-  </span>
-);
+/** Takes the room of the longest one from the start, so that nothing beside it moves */
+function Running(props: { value: number; range: readonly [number, number]; isInT: boolean }) {
+  const write = (value: number) => writeValue(value, language(), { isInT: props.isInT });
+  const longest = createMemo(() => longestOf(props.range, write));
+  return (
+    <span
+      data-longest={longest()}
+      class="inline-block before:invisible before:block before:h-0 before:content-[attr(data-longest)]"
+    >
+      {write(props.value)}
+    </span>
+  );
+}

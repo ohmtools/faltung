@@ -13,20 +13,27 @@ export function NumberFields(props: { isRow: boolean }) {
   const id = createUniqueId();
   const mistake = (part: "T" | "range") => functions.problems().find((one) => one.in === part);
 
-  function NumberField(field: { name: "T" | "from" | "to"; label: JSX.Element }) {
+  function NumberField(field: {
+    name: "T" | "from" | "to";
+    label?: JSX.Element;
+    "aria-label"?: string;
+  }) {
     const part = () => (field.name === "T" ? "T" : "range");
     return (
       <Field
         invalid={!!mistake(part())}
-        class="gap-2 wide:w-auto wide:flex-row wide:items-center wide:[&>:where(*)]:w-auto"
+        class="gap-2 wide:w-auto wide:flex-row wide:items-center wide:[&>*]:w-auto wide:[&>input]:w-16"
       >
-        <FieldLabel class={field.name === "T" ? "" : "wide:sr-only"}>{field.label}</FieldLabel>
+        <Show when={field.label}>
+          <FieldLabel>{field.label}</FieldLabel>
+        </Show>
         <Input
+          aria-label={field["aria-label"]}
           value={functions.fields()[field.name]}
           onValueChange={(typed) => functions.setField(field.name, typed)}
           aria-describedby={mistake(part()) && `${id}-${part()}`}
           inputmode={field.name === "T" ? "decimal" : "text"}
-          class="font-mono wide:w-16"
+          class="font-mono"
           {...TYPED_EXACTLY}
         />
       </Field>
@@ -34,17 +41,21 @@ export function NumberFields(props: { isRow: boolean }) {
   }
 
   return (
-    <div class="grid grid-cols-3 gap-x-3 gap-y-1 wide:flex wide:items-center wide:gap-2">
+    <div class="relative grid grid-cols-3 gap-x-3 gap-y-1 wide:flex wide:items-center wide:gap-2">
       <NumberField name="T" label={<MathText text="<m>T</m>" />} />
-      <Show when={props.isRow}>
+      <Show
+        when={props.isRow}
+        fallback={
+          <>
+            <NumberField name="from" label={text("from")} />
+            <NumberField name="to" label={text("to")} />
+          </>
+        }
+      >
         <span class="ml-2">{text("range")}</span>
-      </Show>
-      <NumberField name="from" label={text(props.isRow ? "fromLabel" : "from")} />
-      <Show when={props.isRow}>
+        <NumberField name="from" aria-label={text("fromLabel")} />
         <span>{text("rangeTo")}</span>
-      </Show>
-      <NumberField name="to" label={text(props.isRow ? "toLabel" : "to")} />
-      <Show when={props.isRow}>
+        <NumberField name="to" aria-label={text("toLabel")} />
         <span>
           <MathText text="× <m>T</m>" />
         </span>

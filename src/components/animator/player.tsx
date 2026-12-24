@@ -9,7 +9,7 @@ import { AppContext } from "~/state/app";
 import { language, text } from "~/state/language";
 import { IconButton } from "./icon-button";
 import { Values } from "./values";
-import { writeTime } from "./written";
+import { writeValue } from "./written";
 
 /** From compact on, at the bottom of the page */
 export const PlayerInARow = () => (
@@ -20,7 +20,7 @@ export const PlayerInARow = () => (
       <KeyButton does="stepBack" />
       <KeyButton does="stepForward" />
     </div>
-    <TimelineOfResult />
+    <TimelineOfResult class="min-w-0 flex-1" />
     <Values class="text-xs" />
     <Speed />
   </div>
@@ -81,17 +81,17 @@ function KeyButton(props: { does: keyof typeof KEYS }) {
   );
 }
 
-function TimelineOfResult() {
+function TimelineOfResult(props: { class?: string }) {
   const { functions, player } = useContext(AppContext);
   return (
     <Timeline
       functions={functions.drawn()}
       t={player.t()}
       label={text("time")}
-      valueText={`t = ${writeTime(player.t(), functions.drawn().T, language())}`}
+      valueText={`t = ${writeValue(player.t() / functions.drawn().T, language())}`}
       onScrub={player.setT}
       onGlide={(t) => player.glideTo(t)}
-      class="min-w-0 flex-1"
+      class={props.class}
     />
   );
 }

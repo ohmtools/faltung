@@ -53,7 +53,7 @@ function Title() {
   return (
     <h2 class="relative overflow-x-auto text-base font-semibold whitespace-nowrap">
       <Show when={functions.example()} fallback={<Formula {...written()} />}>
-        {(example) => inLanguage(example().name)}
+        {(example) => <>{inLanguage(example().name)}</>}
       </Show>
     </h2>
   );

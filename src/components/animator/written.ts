@@ -1,15 +1,12 @@
-import type { Result } from "~/lib/convolution";
 import type { Language } from "~/lib/language";
 import { writeNumber } from "~/lib/numbers";
 
-/** t as a multiple of T: "0,400 T" */
-export const writeTime = (t: number, T: number, language: Language) =>
-  `${writeNumber(t / T, language, 3)} T`;
+/** A multiple of T, "0,400 T", or a plain number */
+export const writeValue = (value: number, language: Language, { isInT = true } = {}) =>
+  `${writeNumber(value, language, 3)}${isInT ? " T" : ""}`;
 
-/** f∗g at t: "0,600 T", without T if an impulse takes part */
-export const writeResult = (result: Result | null, t: number, language: Language) =>
-  result ? `${writeNumber(result.at(t), language, 3)}${result.isInT ? " T" : ""}` : "–";
-
-/** How many characters the numbers of a range need at most, so that nothing beside them moves as they run */
-export const longest = ([min, max]: readonly [number, number], language: Language) =>
-  Math.max(...[min, max].map((value) => writeNumber(value, language, 3).length)) + " T".length;
+/** Of the numbers from `min` to `max` the one that needs the most room */
+export const longestOf = (
+  [min, max]: readonly [number, number],
+  write: (value: number) => string,
+) => [write(min), write(max)].reduce((one, other) => (other.length > one.length ? other : one));
