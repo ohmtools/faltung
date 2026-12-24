@@ -74,6 +74,7 @@ export default defineConfig({
   // Bundled apart from @ui-sdk/solid it would exist twice, and its components throw.
   // The tests import the diagnostics late: found only then, they would reload the page.
   optimizeDeps: { exclude: ["@ui-sdk/core"], include: ["@solidjs/diagnostics"] },
+  build: { target: "esnext", assetsInlineLimit: 0 },
   test: {
     projects: [
       {
