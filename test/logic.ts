@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, vi } from "vitest";
 
+import * as formula from "~/lib/formula";
+import * as inserting from "~/lib/insert";
+
 /**
  * The logic as the tests need it: this file is the only one that knows what the source calls it.
  */
@@ -17,13 +20,20 @@ const notYet = (): never => {
   throw new Error("not written yet");
 };
 
-export const problemOf: (formula: string) => Problem | null = notYet;
+const treeOf = (text: string) => {
+  const { tree, problem } = formula.readFormula(text);
+  if (problem) throw new Error(`${text}: ${problem.kind}`);
+  return tree;
+};
+
+export const problemOf = (text: string): Problem | null => formula.readFormula(text).problem;
 
 /** The formula's value at t, impulses left out */
-export const valueOf: (formula: string, t: number, T?: number) => number = notYet;
+export const valueOf = (text: string, t: number, T = 1): number =>
+  formula.valueOf(treeOf(text), T)(t);
 
 /** The formula as it is written by hand, in LaTeX */
-export const texOf: (formula: string) => string = notYet;
+export const texOf = (text: string): string => formula.texOf(treeOf(text));
 
 export type Impulse = { at: number; weight: number };
 
@@ -92,7 +102,7 @@ export const insert: (
   value: string,
   block: string,
   selected: { from: number; to: number },
-) => { value: string; caret: number } = notYet;
+) => { value: string; caret: number } = inserting.insert;
 
 export type Player = {
   t: () => number;

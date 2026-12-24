@@ -11,6 +11,8 @@ type Definition = {
   value: (...args: number[]) => number;
   /** Among these are all places where it jumps or bends */
   edges?: (...args: Tree[]) => Edge[];
+  /** In LaTeX: its name before brackets, or what stands around the argument. An operator has none. */
+  tex?: string | [before: string, after: string];
 };
 
 const at =
@@ -30,48 +32,56 @@ const wherePairsMeet = (...args: Tree[]): Edge[] =>
 
 const truth = (is: boolean) => (is ? 1 : 0);
 
-const smooth = (value: (x: number) => number): Definition => ({ takes: [1, 1], value });
+/** One argument */
+const of = (
+  value: (x: number) => number,
+  tex?: Definition["tex"],
+  edges?: Definition["edges"],
+): Definition => ({ takes: [1, 1], value, tex, edges });
 
-const step: Definition = { takes: [1, 1], value: (x) => truth(x >= 0), edges: at(0) };
+const step = (x: number) => truth(x >= 0);
+
+const upright = (name: string) => `\\operatorname{${name}}`;
 
 const TABLE = {
-  sin: smooth(Math.sin),
-  cos: smooth(Math.cos),
-  tan: { takes: [1, 1], value: Math.tan, edges: every(Math.PI, Math.PI / 2) },
-  asin: { takes: [1, 1], value: Math.asin, edges: at(-1, 1) },
-  acos: { takes: [1, 1], value: Math.acos, edges: at(-1, 1) },
-  atan: smooth(Math.atan),
-  atan2: { takes: [2, 2], value: Math.atan2, edges: at(0) },
-  sinh: smooth(Math.sinh),
-  cosh: smooth(Math.cosh),
-  tanh: smooth(Math.tanh),
-  exp: smooth(Math.exp),
-  ln: { takes: [1, 1], value: Math.log, edges: at(0) },
-  log10: { takes: [1, 1], value: Math.log10, edges: at(0) },
-  log2: { takes: [1, 1], value: Math.log2, edges: at(0) },
-  sqrt: { takes: [1, 1], value: Math.sqrt, edges: at(0) },
-  cbrt: { takes: [1, 1], value: Math.cbrt, edges: at(0) },
-  abs: { takes: [1, 1], value: Math.abs, edges: at(0) },
-  sign: { takes: [1, 1], value: Math.sign, edges: at(0) },
-  floor: { takes: [1, 1], value: Math.floor, edges: every(1) },
-  ceil: { takes: [1, 1], value: Math.ceil, edges: every(1) },
-  round: {
-    takes: [1, 1],
-    value: (x) => Math.sign(x) * Math.round(Math.abs(x)),
-    edges: every(1, 0.5),
+  sin: of(Math.sin, "\\sin"),
+  cos: of(Math.cos, "\\cos"),
+  tan: of(Math.tan, "\\tan", every(Math.PI, Math.PI / 2)),
+  asin: of(Math.asin, "\\arcsin", at(-1, 1)),
+  acos: of(Math.acos, "\\arccos", at(-1, 1)),
+  atan: of(Math.atan, "\\arctan"),
+  atan2: {
+    takes: [2, 2],
+    value: Math.atan2,
+    tex: upright("atan2"),
+    edges: (y, x) => [y, x].flatMap(at(0)),
   },
-  sinc: smooth((x) => (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x))),
-  gauss: smooth((x) => Math.exp(-Math.PI * x * x)),
-  rect: {
-    takes: [1, 1],
-    value: (x) => (Math.abs(x) === 0.5 ? 0.5 : truth(Math.abs(x) < 0.5)),
-    edges: at(-0.5, 0.5),
-  },
-  tri: { takes: [1, 1], value: (x) => Math.max(0, 1 - Math.abs(x)), edges: at(-1, 0, 1) },
-  u: step,
-  sigma: step,
-  min: { takes: [1, Infinity], value: Math.min, edges: wherePairsMeet },
-  max: { takes: [1, Infinity], value: Math.max, edges: wherePairsMeet },
+  sinh: of(Math.sinh, "\\sinh"),
+  cosh: of(Math.cosh, "\\cosh"),
+  tanh: of(Math.tanh, "\\tanh"),
+  exp: of(Math.exp, "\\exp"),
+  ln: of(Math.log, "\\ln", at(0)),
+  log10: of(Math.log10, "\\log_{10}", at(0)),
+  log2: of(Math.log2, "\\log_{2}", at(0)),
+  sqrt: of(Math.sqrt, ["\\sqrt{", "}"], at(0)),
+  cbrt: of(Math.cbrt, ["\\sqrt[3]{", "}"], at(0)),
+  abs: of(Math.abs, ["\\left|", "\\right|"], at(0)),
+  sign: of(Math.sign, upright("sgn"), at(0)),
+  floor: of(Math.floor, ["\\left\\lfloor ", "\\right\\rfloor "], every(1)),
+  ceil: of(Math.ceil, ["\\left\\lceil ", "\\right\\rceil "], every(1)),
+  round: of((x) => Math.sign(x) * Math.round(Math.abs(x)), upright("round"), every(1, 0.5)),
+  sinc: of((x) => (x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x)), upright("sinc")),
+  gauss: of((x) => Math.exp(-Math.PI * x * x), upright("gauss")),
+  rect: of(
+    (x) => (Math.abs(x) === 0.5 ? 0.5 : truth(Math.abs(x) < 0.5)),
+    upright("rect"),
+    at(-0.5, 0.5),
+  ),
+  tri: of((x) => Math.max(0, 1 - Math.abs(x)), upright("tri"), at(-1, 0, 1)),
+  u: of(step, "u", at(0)),
+  sigma: of(step, "\\sigma", at(0)),
+  min: { takes: [1, Infinity], value: Math.min, tex: "\\min", edges: wherePairsMeet },
+  max: { takes: [1, Infinity], value: Math.max, tex: "\\max", edges: wherePairsMeet },
   mod: {
     takes: [2, 2],
     value: (a, b) => (b === 0 ? a : a - b * Math.floor(a / b)),
@@ -88,11 +98,11 @@ const TABLE = {
         ? []
         : [{ of: base, at: [0] }],
   },
-  "%": smooth((x) => x / 100),
-  not: smooth((x) => truth(!x)),
-  and: { takes: [2, 2], value: (a, b) => truth(!!a && !!b) },
-  xor: { takes: [2, 2], value: (a, b) => truth(!a !== !b) },
-  or: { takes: [2, 2], value: (a, b) => truth(!!a || !!b) },
+  "%": of((x) => x / 100),
+  "¬": of((x) => truth(!x)),
+  "∧": { takes: [2, 2], value: (a, b) => truth(!!a && !!b) },
+  "⊻": { takes: [2, 2], value: (a, b) => truth(!a !== !b) },
+  "∨": { takes: [2, 2], value: (a, b) => truth(!!a || !!b) },
 } satisfies Record<string, Definition>;
 
 export type FunctionName = keyof typeof TABLE;
