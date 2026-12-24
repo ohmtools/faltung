@@ -1,5 +1,59 @@
+import { createEffect, lazy, Loading, Match, Switch } from "solid-js";
+
+import Animator from "~/components/animator/animator";
+import { Brand } from "~/components/brand";
+import { createGuide, GuideContext } from "~/components/guide/guide-state";
+import { HeaderActions } from "~/components/header-actions";
+import { AppShell } from "~/components/ohmtools/app-shell";
+import { Views } from "~/components/ohmtools/views";
+import { Settings } from "~/components/settings";
+import { followColorScheme } from "~/lib/ohmtools/color-scheme";
+import { AppContext, createApp, type Page } from "~/state/app";
+import { language, text } from "~/state/language";
+
 import "./index.css";
 
+const Guide = lazy(() => import("~/components/guide/guide"));
+const Properties = lazy(() => import("~/components/properties/properties"));
+
+followColorScheme();
+
 export default function App() {
-  return <main>Faltung</main>;
+  const app = createApp();
+  const { page, setPage, showInAnimator } = app;
+  createEffect(language, (language) => {
+    document.documentElement.lang = language;
+  });
+  return (
+    <AppContext value={app}>
+      <GuideContext value={createGuide()}>
+        <AppShell locale={language()} title="Faltung" brand={<Brand />} actions={<HeaderActions />}>
+          <Views
+            label={text("pagesLabel")}
+            views={[
+              { value: "animator", label: text("pageAnimator") },
+              { value: "guide", label: text("pageGuide") },
+              { value: "properties", label: text("pageProperties") },
+            ]}
+            value={page()}
+            onValueChange={(page) => setPage(page as Page)}
+          />
+          <Loading>
+            <Switch>
+              <Match when={page() === "animator"}>
+                <Animator />
+              </Match>
+              <Match when={page() === "guide"}>
+                <Guide onShowInAnimator={showInAnimator} />
+              </Match>
+              <Match when={page() === "properties"}>
+                <Properties onShowInAnimator={showInAnimator} />
+              </Match>
+            </Switch>
+          </Loading>
+          <Settings />
+        </AppShell>
+      </GuideContext>
+    </AppContext>
+  );
 }

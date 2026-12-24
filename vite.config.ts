@@ -32,7 +32,6 @@ export default defineConfig({
           name: "components",
           include: NEEDS_A_BROWSER,
           setupFiles: ["test/setup.ts"],
-          maxWorkers: 2,
           browser: {
             enabled: true,
             headless: true,
