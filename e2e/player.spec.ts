@@ -12,8 +12,6 @@ import {
   xOfT,
 } from "./app";
 
-const entry = (isPhone: boolean) => (isPhone ? "button" : "option");
-
 test("plays by itself, stands still when paused and plays on from there", async ({ app }) => {
   await app.open();
   await expectToMoveOn(app);
@@ -60,18 +58,18 @@ test("the focused timeline answers to the keys of a slider and says t", async ({
   await expect(app.t).toHaveText("t = −2,000 T");
 });
 
-test("the speed changes how fast t moves", async ({ app, page, isMobile }) => {
+test("the speed changes how fast t moves", async ({ app, page }) => {
   await app.open();
   const speed = page.getByRole("combobox", { name: m.speed });
   await expect(speed).toContainText("1×");
   await speed.click();
   for (const choice of ["0,25×", "0,5×", "1×", "2×", "4×"])
-    await expect(page.getByRole(entry(isMobile), { name: choice, exact: true })).toBeVisible();
+    await expect(page.getByRole("option", { name: choice, exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
 
   const distanceAt = async (chosen: string) => {
     await speed.click();
-    await page.getByRole(entry(isMobile), { name: chosen, exact: true }).click();
+    await page.getByRole("option", { name: chosen, exact: true }).click();
     await expect(speed).toContainText(chosen);
     return distanceIn30Frames(app.t);
   };
