@@ -14,17 +14,20 @@ export function randomFrom(seed: number) {
 
 export type Random = ReturnType<typeof randomFrom>;
 
-const VALUES = ["t", "t", "t", "x", "tau", "τ", "T", "T", "pi", "π", "e", "E"];
-const NUMBERS = ["0", "1", "2", "3", "10", "0.5", ".5", "2.", "0.25", "2e3", "1e-7", "3e21"];
+const words = (all: string) => all.split(" ");
+
+const VALUES = words("t t t x tau τ T T pi π e E");
+const NUMBERS = words("0 1 2 3 10 0.5 .5 2. 0.25 2e3 1e-7 3e21");
 const SIGNS = [
-  ..."+-*/%^+-*/^−–·×⋅<>≤≥≠",
-  ...["<=", ">=", "==", "!=", "&&", "||", " and ", " or ", " xor ", " mod "],
+  ...words("+ - * / % ^ + - * / ^ − – · × ⋅ < > ≤ ≥ ≠ <= >= == != && ||"),
+  " and ",
+  " or ",
+  " xor ",
+  " mod ",
 ];
-const FUNCTIONS = [
-  ...["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "log", "ln"],
-  ...["log10", "log2", "sqrt", "cbrt", "abs", "sign", "floor", "ceil", "round", "sinc", "gauss"],
-  ...["rect", "tri", "u", "sigma", "σ", "step", "heaviside"],
-];
+const FUNCTIONS = words(
+  "sin cos tan asin acos atan sinh cosh tanh exp log ln log10 log2 sqrt cbrt abs sign floor ceil round sinc gauss rect tri u sigma σ step heaviside",
+);
 
 /** Without a mistake in it, but for the places of impulses, if there are any */
 export function randomFormula({ below, oneOf }: Random, names = FUNCTIONS): string {
@@ -76,19 +79,8 @@ const FRAGMENTS = [
   ...SIGNS,
   ...FUNCTIONS,
   ..."()()()?:,;=!~&|'\"[]{}\\#$@_`²³√∗∞é 😀\n\t\0\u00a0\u200b\ud800",
-  ...[
-    "not",
-    "and",
-    "mod",
-    "min",
-    "delta",
-    "δ",
-    "constructor",
-    "__proto__",
-    "1e999",
-    "1.2.3",
-    "2 3",
-  ],
+  ...words("not and mod min delta δ constructor __proto__ 1e999 foo( rect()"),
+  "2 3",
 ];
 
 /** What someone's cat types, or a formula that lost, doubled or got something */

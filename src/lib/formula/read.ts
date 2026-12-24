@@ -39,6 +39,13 @@ const BINDS = new Map([
   ["^", 11],
 ]);
 
+const ARITHMETIC = new Map<string, "sum" | "difference" | "product" | "quotient">([
+  ["+", "sum"],
+  ["-", "difference"],
+  ["*", "product"],
+  ["/", "quotient"],
+]);
+
 const PI: Tree = { kind: "number", value: Math.PI, name: "pi" };
 const E: Tree = { kind: "number", value: Math.E, name: "e" };
 const TAU: Tree = { kind: "t", name: "tau" };
@@ -152,28 +159,21 @@ function read(tokens: Token[]): Tree {
       return { kind: "product", left, right: factor(), isWithoutSign: true };
     if (binds === COMPARISON) return comparison(left);
     const { text } = tokens[next++];
-    switch (text) {
-      case "?": {
-        const yes = expression(CONDITION);
-        skip(":");
-        return { kind: "condition", when: left, yes, no: expression(CONDITION) };
-      }
-      case "+":
-        return { kind: "sum", left, right: expression(binds + 1) };
-      case "-":
-        return { kind: "difference", left, right: expression(binds + 1) };
-      case "*":
-        return { kind: "product", left, right: expression(binds + 1) };
-      case "/":
-        return { kind: "quotient", left, right: expression(binds + 1) };
-      case "^":
-        return { kind: "call", name: "^", args: [left, expression(MINUS)] };
-      case "%":
-        if (binds === PERCENT) return { kind: "call", name: "%", args: [left] };
-        return { kind: "call", name: "mod", args: [left, expression(binds + 1)] };
-      default:
-        return { kind: "call", name: text as FunctionName, args: [left, expression(binds + 1)] };
+    if (binds === PERCENT) return { kind: "call", name: "%", args: [left] };
+    if (text === "^") return { kind: "call", name: "^", args: [left, expression(MINUS)] };
+    if (text === "?") {
+      const yes = expression(CONDITION);
+      skip(":");
+      return { kind: "condition", when: left, yes, no: expression(CONDITION) };
     }
+    const right = expression(binds + 1);
+    const kind = ARITHMETIC.get(text);
+    if (kind) return { kind, left, right };
+    return {
+      kind: "call",
+      name: text === "%" ? "mod" : (text as FunctionName),
+      args: [left, right],
+    };
   }
 
   function comparison(first: Tree): Tree {

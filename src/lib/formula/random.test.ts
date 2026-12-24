@@ -1,7 +1,7 @@
 import katex from "katex";
 import { describe, expect, it } from "vitest";
 
-import { edgesOf, hasImpulse, readFormula, texOf, valueOf, type Levels, type Tree } from ".";
+import { hasImpulse, readFormula, texOf, valueOf, type Tree } from ".";
 import { readLatex } from "./testing/read-latex";
 import { randomFormula, randomFrom, randomNonsense } from "./testing/random";
 
