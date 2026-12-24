@@ -51,7 +51,10 @@ function Title() {
     };
   });
   return (
-    <h2 class="relative overflow-x-auto text-base font-semibold whitespace-nowrap">
+    <h2
+      aria-label={functions.example() ? undefined : written().source}
+      class="relative overflow-x-auto text-base font-semibold whitespace-nowrap"
+    >
       <Show keyed when={functions.example()} fallback={<Formula {...written()} />}>
         {(example) => <>{inLanguage(example.name)}</>}
       </Show>

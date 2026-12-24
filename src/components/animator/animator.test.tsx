@@ -30,12 +30,15 @@ describe("on wide screens", () => {
     expect(widthOf(/^f\(t\)/)).toBeGreaterThan(200);
   });
 
-  it("the title follows from one example to the next", async () => {
+  it("the title follows from one example to the next and to functions without a name", async () => {
     const { change } = open();
     for (const example of EXAMPLES.slice(0, 3)) {
       change(({ show }) => show(example));
       await expect.element(page.getByRole("heading", { name: example.name.en })).toBeVisible();
     }
+    await field(/^f\(t\)/).fill("2 rect(t/T)");
+    const name = "f(t) = 2 rect(t/T), g(t) = u(t)*exp(-2t/T)";
+    await expect.element(page.getByRole("heading", { name })).toBeVisible();
   });
 });
 
