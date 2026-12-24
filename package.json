@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.21",
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.1",
     "@rolldown/plugin-babel": "^0.2.4",
     "@tailwindcss/vite": "^4.3.3",
     "@types/katex": "^0.16.8",

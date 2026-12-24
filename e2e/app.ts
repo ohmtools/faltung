@@ -103,7 +103,8 @@ export const test = base.extend<{ app: App; failOnErrors: void }>({
       const errors: string[] = []
       page.on('pageerror', (error) => errors.push(error.stack ?? error.message))
       page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text())
+        // WebKit does not know this part of the viewport yet
+        if (message.type() === 'error' && !/interactive-widget/.test(message.text())) errors.push(message.text())
       })
       await provide()
       expect(errors, 'errors in the console').toEqual([])
