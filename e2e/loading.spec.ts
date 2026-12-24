@@ -5,10 +5,10 @@ import type { Page } from '@playwright/test'
 import { expect, m, test } from './app'
 
 /** What the version in React took, compressed */
-const MOST_KB = 361
+const MOST_KB = 353
 
 const isKatex = (code: string) => code.includes('KaTeX parse error')
-const isItsStyle = (code: string) => /@font-face\s*{\s*font-family:\s*"?KaTeX/.test(code)
+const isItsStyle = (code: string) => /font-family:\s*"?KaTeX/.test(code) && !/Geist/.test(code)
 
 test('what the plot needs is small', async ({ app, page }) => {
   const sizes: Promise<[string, number]>[] = []

@@ -76,6 +76,14 @@ describe('the value of a formula', () => {
     ['t/2T', 3, 0.75, 2],
     ['exp(-2t/T)', 1, Math.exp(-1), 2],
     ['1/(2t)', 2, 0.25],
+    ['1/2 t^2', 2, 2],
+    ['6/2(t)', 3, 9],
+    ['2t/3T', 1, 1 / 3, 2],
+    ['t/2t', 2, 0.5],
+    ['2/T t', 3, 1 / 3, 2],
+    ['1/2*t', 3, 1.5],
+    ['8/4/2', 0, 1],
+    ['3-2-1', 0, 0],
     ['-t^2', 3, -9],
     ['(-t)^2', 3, 9],
     ['2^-t', 1, 0.5],
@@ -86,6 +94,7 @@ describe('the value of a formula', () => {
     ['+t', 3, 3],
     ['t%2', 3, 1],
     ['t mod 2', 3, 1],
+    ['t%-2', 3, -1],
     // Comparisons and conditions
     ['t>0', 1, 1],
     ['t>0', 0, 0],
@@ -102,6 +111,7 @@ describe('the value of a formula', () => {
     ['t<0 or t>1', 2, 1],
     ['t<0 || t>1', 0.5, 0],
     ['t>0 xor t>1', 2, 0],
+    ['1 or 0 and 0', 0, 1],
     ['not(t>0)', 1, 0],
     ['t > 0 ? t : -t', -3, 3],
     ['t > 1 ? 2 : t > 0 ? 1 : 0', 0.5, 1],
@@ -132,6 +142,11 @@ describe('the value of a formula', () => {
   ])('a variable before a bracket is a factor: %s', (formula, t, value) =>
     expect(valueOf(formula, t, 2)).toBeCloseTo(value, 10),
   )
+
+  rule('“not” takes only what stands right after it')('“not” holds for the whole comparison after it', () => {
+    expect(valueOf('not t>0', -1)).toBe(1)
+    expect(valueOf('not t>0', 1)).toBe(0)
+  })
 
   it('does without evaluating text, which the Content-Security-Policy forbids', () => {
     const forbidden = vi.fn(() => {
