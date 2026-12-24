@@ -84,7 +84,10 @@ for (const size of SIZES)
         await look(page, { covered: true });
       });
 
-      test("what opens over the page: the examples, the speeds and a message", async ({ page }) => {
+      test("what opens over the page: the examples, the speeds and a message", async ({
+        app,
+        page,
+      }) => {
         await page.goto("/");
         await page.getByRole("tab", { name: m.guide }).click();
         await page.getByRole("button", { name: m.example("") }).click();
@@ -105,7 +108,7 @@ for (const size of SIZES)
 
         await page.evaluate(() => (navigator.clipboard.writeText = async () => {}));
         await page.getByRole("button", { name: m.copyLink }).click();
-        await expect(page.getByText(m.linkCopied, { exact: true })).toBeVisible();
+        await expect(app.toast(m.linkCopied)).toBeVisible();
         await look(page, { covered: true });
       });
     });

@@ -56,10 +56,10 @@ test.describe("with a service worker", () => {
     await expect(app.plot).toBeVisible();
     isUpdated = true;
     await page.reload();
-    await expect(page.getByText(m.updateReady)).toBeVisible();
+    await expect(app.toast(m.updateReady)).toBeVisible();
     await app.field("f").fill("tri(t/T)");
     await expect.poll(() => page.url()).toContain("f=tri");
-    await expect(page.getByText(m.updateReady)).toBeVisible();
+    await expect(app.toast(m.updateReady)).toBeVisible();
 
     await Promise.all([
       page.waitForEvent("load"),
@@ -67,7 +67,7 @@ test.describe("with a service worker", () => {
     ]);
     await expect(app.field("f")).toHaveValue("tri(t/T)");
     await expect(app.t).toHaveText(/^t = \S+ T$/);
-    await expect(page.getByText(m.updateReady)).toHaveCount(0);
+    await expect(app.toast(m.updateReady)).toHaveCount(0);
     expect(await page.evaluate(async () => !(await navigator.serviceWorker.ready).waiting)).toBe(
       true,
     );

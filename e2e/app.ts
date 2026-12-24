@@ -62,6 +62,13 @@ export class App {
     await expect(tab).toHaveAttribute("aria-selected", "true");
   }
 
+  /** Without the hidden text in which UI SDK says the same to screen readers for some seconds */
+  toast(text: string) {
+    return this.page
+      .locator("body > :not([data-ui-sdk-announcer])")
+      .getByText(text, { exact: true });
+  }
+
   /** On a phone the fields are in a drawer, on a wide screen always on the page */
   async openEditor() {
     if (!this.isPhone) return;

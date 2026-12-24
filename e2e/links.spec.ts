@@ -87,7 +87,7 @@ test("the copied link opens what is in the fields", async ({ app, page, context,
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await app.open(OTHER);
   await page.getByRole("button", { name: m.copyLink }).click();
-  await expect(page.getByText(m.linkCopied, { exact: true })).toBeVisible();
+  await expect(app.toast(m.linkCopied)).toBeVisible();
   await app.field("f").fill("");
   await app.field("f").press("ControlOrMeta+v");
   const link = await app.field("f").inputValue();
