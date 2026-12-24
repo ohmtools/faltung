@@ -9,18 +9,18 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
       - run: npm ci
       - run: npm run lint
       - name: Check the OhmTools design and its copies
-        run: npx --yes github:ohmtools/design#1de0146 check src/index.css src/styles/ohmtools.css components.json index.html src/*.tsx src/components/*.tsx src/components/**/*.tsx src/lib/ohmtools/*.ts
+        run: npx --yes github:ohmtools/design#main check src/index.css src/styles/*.css components.json src/*.tsx src/components/*.tsx src/components/*/*.ts* src/lib/ohmtools/*.ts
+      - run: npx playwright install --with-deps --only-shell chromium webkit
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()

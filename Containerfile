@@ -1,4 +1,4 @@
-FROM docker.io/library/node:22-slim AS build
+FROM docker.io/library/node:26-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -8,7 +8,7 @@ RUN npm run build
 
 FROM docker.io/joseluisq/static-web-server:2
 COPY static-web-server.toml /etc/static-web-server.toml
-COPY --from=build /app/dist /public
+COPY --from=build /app/dist/client /public
 ENV SERVER_CONFIG_FILE=/etc/static-web-server.toml
 # nobody
 USER 65534:65534
