@@ -104,6 +104,7 @@ type Sample = { x: number; y: number; piece: Piece; spread: number };
 
 const PIECES_OF_THE_WHOLE_LINE = 400;
 const PIECES_OF_A_RANGE = 600;
+const A_LITTLE = 1e-6;
 const PLACES_WITHOUT_END = 100;
 
 const FURTHEST = 4 ** 22;
@@ -223,12 +224,14 @@ function placesOnCurve(tree: Tree, levels: Levels, T: number): Places {
     between: (from, to) => {
       if (from < found.from || found.to < to) {
         if (from <= tooWide.from && tooWide.to <= to) return [];
-        const places = search(within(inner.between(from, to), from, to), PIECES_OF_A_RANGE);
+        // A little more, so that what lies at an end is between two looks, too
+        const [start, end] = [from - A_LITTLE * (to - from), to + A_LITTLE * (to - from)];
+        const places = search(within(inner.between(start, end), start, end), PIECES_OF_A_RANGE);
         if (!places) {
           tooWide = { from, to };
           return [];
         }
-        found = { from, to, places };
+        found = { from: start, to: end, places };
       }
       return found.places.filter(isBetween(from, to));
     },

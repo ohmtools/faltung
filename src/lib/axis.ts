@@ -25,10 +25,11 @@ function writer(language: Language, decimals: number, largest: number, isPadded:
     useGrouping: false,
     signDisplay: "negative",
     ...(isLong
-      ? { notation: "scientific", maximumSignificantDigits: 3 }
+      ? { notation: "scientific", maximumSignificantDigits: 12 }
       : { maximumFractionDigits: decimals, minimumFractionDigits: isPadded ? decimals : 0 }),
   });
-  return (value: number) => format(value).replaceAll("-", "−").replace("E", "e");
+  return (value: number) =>
+    isLong && value === 0 ? "0" : format(value).replaceAll("-", "−").replace("E", "e");
 }
 
 /** Multiples of a round step from `min` to `max`, about `room` of them */
