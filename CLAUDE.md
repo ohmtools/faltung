@@ -7,8 +7,8 @@ more than one place there, not here.
 ## Rules
 
 - Interface texts stand in `src/messages.ts` (`en` has the type of `de`), lists with formulas in their
-  component as `{ de, en }`. `src/lib/` holds none.
-- t lives in `Playhead`, outside React: only canvas, timeline and values subscribe to it.
+  component as `{ de, en }`. `src/lib/` holds none, except the examples' names (`presets.ts`).
+- t lives in `Playhead`, outside React: subscribe only where t is shown, never above it.
 - Colours only through the design's tokens.
 
 ## Design

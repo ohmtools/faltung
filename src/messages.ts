@@ -20,11 +20,9 @@ export const de = {
   plotLabel:
     'Animation der Faltung: f(τ), gespiegeltes und verschobenes g(t−τ), Produktfläche und Faltungsergebnis',
   copyLink: 'Link kopieren',
-  copyLinkTip: 'Link zu dieser Ansicht kopieren',
   linkCopied: 'Link kopiert',
   linkCopiedText: 'Der Link öffnet genau diese Ansicht.',
   linkPrompt: 'Link zum Kopieren:',
-  savePng: 'Als Bild speichern',
   savePngTip: 'Plot als PNG speichern',
   ownFunctions: 'Eigene Funktionen',
 
@@ -114,7 +112,6 @@ export const de = {
   showInAnimator: 'Im Animator zeigen',
 
   language: 'Sprache',
-  install: 'Installieren',
   installApp: 'App installieren',
   installTitle: 'Als App installieren',
   installDescription: 'Installiert startet die App wie jede andere und funktioniert auch offline.',
@@ -147,11 +144,9 @@ export const en: Messages = {
   plotLabel:
     'Animation of the convolution: f(τ), mirrored and shifted g(t−τ), product area and result',
   copyLink: 'Copy link',
-  copyLinkTip: 'Copy a link to this view',
   linkCopied: 'Link copied',
   linkCopiedText: 'The link opens exactly this view.',
   linkPrompt: 'Link to copy:',
-  savePng: 'Save as image',
   savePngTip: 'Save the plot as PNG',
   ownFunctions: 'Own functions',
 
@@ -241,7 +236,6 @@ export const en: Messages = {
   showInAnimator: 'Show in the animator',
 
   language: 'Language',
-  install: 'Install',
   installApp: 'Install the app',
   installTitle: 'Install as an app',
   installDescription: 'Installed, the app starts like any other and works offline, too.',
