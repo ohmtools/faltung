@@ -51,8 +51,22 @@ export default function Guide(props: { onShowInAnimator: (example: Example) => v
   );
 
   return (
-    <div class="grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(min-content,1fr)_auto] gap-4 py-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] compact:gap-6 compact:pt-6 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pb-[max(1.5rem,env(safe-area-inset-bottom))] compact:pl-[max(1.5rem,env(safe-area-inset-left))] short:min-h-0 short:grid-cols-[min(22.5rem,40%)_minmax(0,1fr)] short:grid-rows-[minmax(0,1fr)_auto] short:gap-y-3 short:pt-4 short:pb-[max(1rem,env(safe-area-inset-bottom))] wide:min-h-0 wide:grid-cols-[min(22.5rem,40%)_minmax(0,1fr)] wide:grid-rows-[minmax(0,1fr)_auto]">
-      <div class="short:relative short:min-h-0 short:overflow-x-hidden short:overflow-y-auto wide:relative wide:min-h-0 wide:overflow-x-hidden wide:overflow-y-auto">
+    <div
+      class={[
+        "grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(min-content,1fr)_auto]",
+        "gap-4 py-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]",
+        "compact:gap-6 compact:pt-6 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pb-[max(1.5rem,env(safe-area-inset-bottom))] compact:pl-[max(1.5rem,env(safe-area-inset-left))]",
+        "short:min-h-0 short:grid-cols-[min(22.5rem,40%)_minmax(0,1fr)] short:grid-rows-[minmax(0,1fr)_auto] short:gap-y-3 short:pt-4 short:pb-[max(1rem,env(safe-area-inset-bottom))]",
+        "wide:min-h-0 wide:grid-cols-[min(22.5rem,40%)_minmax(0,1fr)] wide:grid-rows-[minmax(0,1fr)_auto]",
+      ]}
+    >
+      <div
+        class={[
+          // The room at the sides is for what is lit around a button.
+          "relative -mx-4 px-4",
+          "short:min-h-0 short:overflow-x-hidden short:overflow-y-auto wide:min-h-0 wide:overflow-x-hidden wide:overflow-y-auto",
+        ]}
+      >
         <Show when={isPhone()}>
           <ExamplesMenu
             class="mb-4 h-10 w-full justify-between"
