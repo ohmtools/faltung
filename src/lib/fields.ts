@@ -74,7 +74,7 @@ export function readFields(
   last?: Right,
 ): { right: Right; problems: readonly InputProblem[] } {
   const [T, range] = [readT(fields.T), readRange(fields)];
-  const rightT = T.value ?? last?.T ?? 1;
+  const rightT = T.value ?? last?.T ?? readT(START.T).value!;
   const [f, g] = (["f", "g"] as const).map((name) => {
     const { value, problem } = readFunction(name, fields[name], rightT);
     // Another T can make a mistake of the last one, too.
@@ -84,7 +84,7 @@ export function readFields(
       readFunction(name, START[name], rightT).value!;
     return { ...right, problem };
   });
-  const { from, to } = range.value ?? last ?? { from: -2, to: 2 };
+  const { from, to } = range.value ?? last ?? readRange(START).value!;
   return {
     right: {
       formulas: { f: f.formula, g: g.formula },
