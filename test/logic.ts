@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, vi } from "vitest";
 
+import * as axisNumbers from "~/lib/axis";
 import * as formula from "~/lib/formula";
 import * as inserting from "~/lib/insert";
 
@@ -59,8 +60,10 @@ export const convolve: (functions: Functions) => Convolution = notYet;
 /** What stands at an axis from `min` to `max` that has room for about `room` numbers */
 type AxisNumbers = (min: number, max: number, room: number, language: "de" | "en") => string[];
 
-export const amplitudes: AxisNumbers = notYet;
-export const multiplesOfT: AxisNumbers = notYet;
+export const amplitudes: AxisNumbers = (...axis) =>
+  axisNumbers.amplitudes(...axis).map(({ text }) => text);
+export const multiplesOfT: AxisNumbers = (...axis) =>
+  axisNumbers.multiplesOfT(...axis).map(({ text }) => text);
 
 /** What stands in the fields */
 export type Fields = { f: string; g: string; T: string; a: string; b: string };
