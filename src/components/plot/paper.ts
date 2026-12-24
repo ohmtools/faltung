@@ -1,4 +1,3 @@
-import { createEventListener } from "@solid-primitives/event-listener";
 import { makeMediaQueryListener, usePrefersDark } from "@solid-primitives/media";
 import { createResizeObserver } from "@solid-primitives/resize-observer";
 import { isServer } from "@solidjs/web";
@@ -28,19 +27,13 @@ export type Paper = {
   density: number;
   colours: Record<keyof typeof TOKENS, string>;
   font: string;
+  widthOf: (text: string) => number;
 };
 
-function lookOf(canvas: HTMLCanvasElement): Pick<Paper, "colours" | "font"> {
-  const style = getComputedStyle(canvas);
-  const colours = Object.entries(TOKENS).map(([name, token]) => [
-    name,
-    style.getPropertyValue(token).trim(),
-  ]);
-  return {
-    colours: Object.fromEntries(colours) as Paper["colours"],
-    font: `${style.fontSize} ${style.fontFamily}`,
-  };
-}
+const coloursOf = (style: CSSStyleDeclaration) =>
+  Object.fromEntries(
+    Object.entries(TOKENS).map(([name, token]) => [name, style.getPropertyValue(token)]),
+  ) as Paper["colours"];
 
 function createDensity() {
   const [density, setDensity] = createSignal(isServer ? 1 : devicePixelRatio);
@@ -59,28 +52,33 @@ export function createPaper(canvas: Accessor<HTMLCanvasElement | undefined>) {
   );
   const density = createDensity();
   const isDark = usePrefersDark();
-  // A canvas does not wait for a web font: what was drawn before it came stays in another one.
-  const [fonts, setFonts] = createSignal(0);
-  createEventListener(
-    () => document.fonts,
-    "loadingdone",
-    () => setFonts((count) => count + 1),
-  );
+  const [fontsLoaded, setFontsLoaded] = createSignal(0);
   const paper = createMemo((): Paper | undefined => {
     isDark();
-    fonts();
+    fontsLoaded();
     const { width, height } = size();
     const element = canvas();
     const context = element?.getContext("2d");
     // Without a size it may not be in the document yet, where it has no style either.
     if (!element || !context || !width || !height) return undefined;
-    return { canvas: element, context, width, height, density: density(), ...lookOf(element) };
+    const style = getComputedStyle(element);
+    const font = `${style.fontSize} ${style.fontFamily}`;
+    const widthOf = (text: string) => {
+      context.font = font;
+      return context.measureText(text).width;
+    };
+    const colours = coloursOf(style);
+    return { canvas: element, context, width, height, density: density(), colours, font, widthOf };
   });
-  createEffect(
-    () => paper()?.font,
-    // Not every browser loads a font because a canvas uses it. Without it another one is drawn.
-    (font) => void (font && document.fonts.load(font).catch(() => {})),
-  );
+  // A canvas neither waits for a web font nor is drawn anew with it, and WebKit does not tell when it is there.
+  const font = createMemo(() => paper()?.font);
+  createEffect(font, (font) => {
+    if (!font || document.fonts.check(font)) return;
+    document.fonts.load(font).then(
+      () => setFontsLoaded((count) => count + 1),
+      () => {},
+    );
+  });
   return paper;
 }
 
@@ -96,9 +94,4 @@ export function begin({ canvas, context, width, height, density }: Paper) {
   context.setTransform(density, 0, 0, density, 0, 0);
   context.clearRect(0, 0, width + 1, height + 1);
   context.lineJoin = "round";
-}
-
-export function widthOf({ context, font }: Paper, text: string) {
-  context.font = font;
-  return context.measureText(text).width;
 }

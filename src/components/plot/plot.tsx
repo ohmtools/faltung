@@ -1,13 +1,4 @@
-import {
-  type Accessor,
-  createContext,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  type ParentProps,
-  useContext,
-} from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
 
 import type { Language } from "~/lib/axis";
 import type { Range } from "~/lib/convolution";
@@ -15,40 +6,12 @@ import { cn } from "~/lib/utils";
 import { axesOf, sidesOf, type Wanted } from "./axes";
 import { Canvas } from "./canvas";
 import { curvesOf, drawPlot, drawResultPlot, resultCurveOf } from "./draw";
-import { createGlide } from "./glide";
-import { createPaper, widthOf } from "./paper";
+import { createGlidingScale } from "./scale";
+import { createPaper } from "./paper";
 import { dragHandlers } from "./pointer";
 import type { Functions, Layers } from "./types";
-import { type Sides, timeAt, viewOf } from "./view";
-
-const SidesContext = createContext<(own: Accessor<Sides>) => Accessor<Sides>>((own) => own);
-
-const isSame = (a: Sides, b: Sides) => a.left === b.left && a.right === b.right;
-const NO_SIDES: Sides = { left: 0, right: 0 };
-
-/** The room at the sides of a plot that needs `own`, or more if one beside it does */
-const useSides = (own: Accessor<Sides>) => useContext(SidesContext)(own);
-
-/** Plots within it keep the same room at their sides, so that t is at the same place in all */
-export function SameSides(props: ParentProps) {
-  const [all, setAll] = createSignal<Accessor<Sides>[]>([], { ownedWrite: true });
-  const widest = createMemo(
-    () =>
-      all()
-        .map((sides) => sides())
-        .reduce(
-          (a, b) => ({ left: Math.max(a.left, b.left), right: Math.max(a.right, b.right) }),
-          NO_SIDES,
-        ),
-    { equals: isSame },
-  );
-  const join = (own: Accessor<Sides>) => {
-    setAll((others) => [...others, own]);
-    onCleanup(() => setAll((others) => others.filter((other) => other !== own)));
-    return widest;
-  };
-  return <SidesContext value={join}>{props.children}</SidesContext>;
-}
+import { isSame, NO_SIDES, useSides } from "./sides";
+import { timeAt, viewOf } from "./view";
 
 type PictureProps = {
   functions: Functions;
@@ -69,22 +32,17 @@ function createGround(
   const paper = createPaper(canvas);
   const axes = createMemo(() => {
     const on = paper();
-    if (!on) return undefined;
-    return axesOf({ range: props.functions, ...scale() }, on, props.language, (text) =>
-      widthOf(on, text),
-    );
+    return on && axesOf({ range: props.functions, ...scale() }, on, props.language);
   });
   const own = createMemo(
     () => {
       const [on, numbers] = [paper(), axes()];
-      return on && numbers && props.label
-        ? sidesOf(numbers, (text) => widthOf(on, text))
-        : NO_SIDES;
+      return on && numbers && props.label ? sidesOf(numbers, on) : NO_SIDES;
     },
     { equals: isSame },
   );
   const sides = useSides(own);
-  const shown = createGlide(() => scale().shows);
+  const shown = createGlidingScale(() => scale().shows);
   const ground = createMemo(() => {
     const [on, numbers] = [paper(), axes()];
     if (!on || !numbers) return undefined;

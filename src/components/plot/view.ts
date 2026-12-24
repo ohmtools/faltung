@@ -1,6 +1,5 @@
 import type { Range } from "~/lib/convolution";
-
-export type Sides = { left: number; right: number };
+import type { Sides } from "./sides";
 
 /** Where times and values stand on the paper */
 export type View = Sides & {

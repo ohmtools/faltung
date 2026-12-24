@@ -1,6 +1,7 @@
 import { type AxisNumber, type Language, amplitudes, multiplesOfT } from "~/lib/axis";
 import type { Range } from "~/lib/convolution";
-import type { Sides } from "./view";
+import type { Paper } from "./paper";
+import type { Sides } from "./sides";
 
 /** The numbers at the axes, with a line of the grid for each of `across` and `left` */
 export type Axes = {
@@ -23,22 +24,23 @@ export type Wanted = {
 const [ACROSS, UP] = [110, 64];
 const GAP = 8;
 
-const widest = (numbers: AxisNumber[], widthOf: (text: string) => number) =>
+type Measured = Pick<Paper, "width" | "height" | "widthOf">;
+
+const widest = (numbers: AxisNumber[], { widthOf }: Measured) =>
   Math.max(0, ...numbers.map(({ text }) => widthOf(text)));
 
 export function axesOf(
   { range: { from, to, T }, shows: [low, high], left, right }: Wanted,
-  { width, height }: { width: number; height: number },
+  paper: Measured,
   language: Language,
-  widthOf: (text: string) => number,
 ): Axes {
-  let room = Math.max(4, Math.round(width / ACROSS));
+  let room = Math.max(4, Math.round(paper.width / ACROSS));
   let across = multiplesOfT(from / T, to / T, room, language);
   // Long numbers would run into each other
-  while (room > 1 && across.length * (widest(across, widthOf) + GAP) > width)
+  while (room > 1 && across.length * (widest(across, paper) + GAP) > paper.width)
     across = multiplesOfT(from / T, to / T, --room, language);
 
-  const up = Math.min(6, Math.max(2, Math.round(height / UP)));
+  const up = Math.min(6, Math.max(2, Math.round(paper.height / UP)));
   return {
     across: across.map(({ at, text }) => ({ at: at * T, text })),
     left: NUMBERS[left](low, high, up, language),
@@ -49,13 +51,13 @@ export function axesOf(
 const RADIUS_OF_THE_DOTS = 4;
 
 /** The room beside the plot in which no number is cut off, nor a dot at the ends of the range */
-export function sidesOf({ across, left, right }: Axes, widthOf: (text: string) => number): Sides {
+export function sidesOf({ across, left, right }: Axes, paper: Measured): Sides {
   const beside = (numbers: AxisNumber[], atTheCorner: AxisNumber | undefined) =>
     1 +
     Math.ceil(
       Math.max(
-        numbers.length && widest(numbers, widthOf) + GAP,
-        atTheCorner ? widthOf(atTheCorner.text) / 2 : 0,
+        numbers.length && widest(numbers, paper) + GAP,
+        atTheCorner ? paper.widthOf(atTheCorner.text) / 2 : 0,
         RADIUS_OF_THE_DOTS,
       ),
     );

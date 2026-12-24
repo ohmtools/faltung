@@ -99,7 +99,10 @@ export function Timeline(props: TimelineProps) {
         onKeyDown={onKeyDown}
         // How a screen reader moves it
         onInput={(event) => props.onScrub(event.currentTarget.valueAsNumber)}
-        {...drag}
+        onPointerDown={drag.onPointerDown}
+        onPointerMove={drag.onPointerMove}
+        onPointerUp={drag.onPointerUp}
+        onPointerCancel={drag.onPointerCancel}
       />
     </div>
   );
