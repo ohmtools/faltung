@@ -41,6 +41,10 @@ export function matchPreset(s: Settings): Preset | null {
   )
 }
 
+export function withPreset(s: Settings, p: Preset): Settings {
+  return { ...s, f: p.f, g: p.g, a: String(p.a), b: String(p.b) }
+}
+
 export function parseNumber(s: string): number {
   const v = s.trim().replace(',', '.').replace(/[−–]/g, '-')
   return v === '' ? NaN : Number(v)
