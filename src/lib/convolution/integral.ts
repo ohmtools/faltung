@@ -81,7 +81,8 @@ export function integralOf(f: Curve, g: Curve, span: Span): Integral | null {
       curve,
       [a, b],
       {
-        off: (largest, width) => PRECISION * Math.max(largest, T / ((largestOfOther || 1) * width)),
+        off: (largest, width, largestOfAll) =>
+          PRECISION * Math.max(largest, Math.min(largestOfAll, T / (largestOfOther * width))),
         most: MOST_PIECES,
       },
       bends,

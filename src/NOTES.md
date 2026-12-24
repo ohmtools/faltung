@@ -31,6 +31,18 @@ once (`AppContext`, `GuideContext`); the pages are mounted while they are shown.
 - **The first load** is what the plot needs. KaTeX comes after it, guide and properties when they are
   opened, the service worker once the page has loaded.
 
+## How f ∗ g is found
+
+1. `places.ts`, `impulses.ts`: where a formula jumps, bends or has an impulse, solved from its tree: exactly for
+   straight lines, by search for curves. What goes on without end (`sin`) is searched where it is asked for.
+2. `integral.ts`: f and g become polynomials between these breaks (`pieces.ts`); their product is integrated
+   exactly over each overlap (`overlap.ts`). An impulse only moves and weighs the other function.
+3. `tail.ts`: what has no end is cut where nothing is left to add. What fades slowly is faded out softly and the
+   rest added as a geometric series. If it does not settle, or at a pole like 1/t, there is no finite value.
+4. `convolve.ts`: the result is read from polynomials, too, or computed at the points of the line.
+
+Each step has a bound on its work. Beyond it (`sin(1000t)` over 200 T) the picture is coarse, not slow.
+
 ## Ours, although there are libraries
 
 - **The formulas**: mathjs was a quarter of the first load, and its mistakes had wrong places.
