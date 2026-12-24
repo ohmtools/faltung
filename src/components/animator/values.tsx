@@ -21,13 +21,9 @@ export function Values(props: { class: string }) {
       </p>
       <p>
         <MathText text="(<m>f</m>∗<m>g</m>)(<m>t</m>) = " />
-        <Show when={result()} fallback="–">
+        <Show keyed when={result()} fallback="–">
           {(result) => (
-            <Running
-              value={result().at(player.t())}
-              range={result().shows}
-              isInT={result().isInT}
-            />
+            <Running value={result.at(player.t())} range={result.shows} isInT={result.isInT} />
           )}
         </Show>
       </p>
@@ -42,9 +38,10 @@ function Running(props: { value: number; range: readonly [number, number]; isInT
   return (
     <span
       data-longest={longest()}
-      class="inline-block before:invisible before:block before:h-0 before:content-[attr(data-longest)]"
+      class="relative inline-block before:invisible before:content-[attr(data-longest)]"
     >
-      {write(props.value)}
+      {/* A text that could change the size of its box makes WebKit paint the whole page, for each frame. */}
+      <span class="absolute inset-0 contain-strict">{write(props.value)}</span>
     </span>
   );
 }

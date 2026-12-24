@@ -22,7 +22,7 @@ export function NumberFields(props: { isRow: boolean }) {
     return (
       <Field
         invalid={!!mistake(part())}
-        class="gap-2 wide:w-auto wide:flex-row wide:items-center wide:[&>*]:w-auto wide:[&>input]:w-16"
+        class="gap-2 wide:w-auto wide:flex-row wide:items-center wide:[&>input]:w-16 wide:[&>label]:w-auto"
       >
         <Show when={field.label}>
           <FieldLabel>{field.label}</FieldLabel>
@@ -63,8 +63,8 @@ export function NumberFields(props: { isRow: boolean }) {
       <div class="col-span-3 min-h-6 text-xs text-destructive wide:sr-only">
         <For each={["T", "range"] as const}>
           {(part) => (
-            <Show when={mistake(part)}>
-              {(mistake) => <p id={`${id}-${part}`}>{textOfProblem(mistake())}</p>}
+            <Show keyed when={mistake(part)}>
+              {(mistake) => <p id={`${id}-${part}`}>{textOfProblem(mistake)}</p>}
             </Show>
           )}
         </For>

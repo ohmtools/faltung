@@ -46,6 +46,7 @@ export function FunctionField(props: {
       <div class="relative min-h-6 overflow-x-auto pl-6 text-xs whitespace-nowrap wide:sr-only">
         {/* No `FieldError`, which would read it out as well: the headline does, also under a drawer. */}
         <Show
+          keyed
           when={problem()}
           fallback={
             <FieldDescription class="text-xs">
@@ -55,7 +56,7 @@ export function FunctionField(props: {
         >
           {(problem) => (
             <FieldDescription class="text-xs whitespace-normal text-destructive">
-              {textOfProblem(problem())}
+              {textOfProblem(problem)}
             </FieldDescription>
           )}
         </Show>

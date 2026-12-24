@@ -1,53 +1,15 @@
-import { render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { beforeEach, describe, expect, it } from "vitest";
 import { type Locator, page, userEvent } from "vitest/browser";
 
-import { AppShell } from "~/components/ohmtools/app-shell";
-import { Views } from "~/components/ohmtools/views";
 import { EXAMPLES } from "~/lib/examples";
-import { AppContext, type AppState, createApp } from "~/state/app";
-import { chooseLanguage } from "~/state/language";
 import { captureArtifact } from "../../../test/capture";
-import Animator from "./animator";
-
-const PHONE = [390, 844] as const;
-const WIDE = [1440, 900] as const;
-
-/** The page in its shell, paused in the middle */
-function open() {
-  history.replaceState(null, "", location.pathname + location.search);
-  let app!: AppState;
-  render(() => {
-    app = createApp();
-    return (
-      <AppContext value={app}>
-        <AppShell locale="en" title="Convolution" brand="Convolution">
-          <Views
-            label="Pages"
-            value="animator"
-            views={[{ value: "animator", label: "Animator" }]}
-            onValueChange={() => {}}
-          />
-          <Animator />
-        </AppShell>
-      </AppContext>
-    );
-  });
-  const change = (how: (app: AppState) => void) => {
-    how(app);
-    flush();
-  };
-  change(({ player }) => player.setT(0));
-  return { app, change };
-}
+import { field, open, PHONE, WIDE } from "./open";
 
 const t = page.getByText(/^t = \S+ T$/);
-const field = (name: RegExp | string) => page.getByRole("textbox", { name });
 
 beforeEach(async () => {
   await page.viewport(...WIDE);
-  chooseLanguage("en");
 });
 
 describe("on wide screens", () => {
@@ -59,6 +21,13 @@ describe("on wide screens", () => {
     await field("T").fill("0");
     await expect.element(field("T")).toHaveAccessibleDescription("T must be greater than 0.");
     await expect.element(field(/^From/)).not.toHaveAccessibleDescription();
+  });
+
+  it("the fields of numbers are small, the functions have the rest", () => {
+    open();
+    const widthOf = (name: RegExp | string) => field(name).element().getBoundingClientRect().width;
+    expect(["T", /^From/, /^To/].map(widthOf)).toEqual([64, 64, 64]);
+    expect(widthOf(/^f\(t\)/)).toBeGreaterThan(200);
   });
 
   it("the title follows from one example to the next", async () => {
@@ -94,6 +63,20 @@ it("the function reference hangs at its button, which has a tooltip, too", async
   const boxOf = (one: Locator) => one.element().getBoundingClientRect();
   await expect.poll(() => boxOf(page.getByRole("dialog")).top - boxOf(button).bottom).toBe(4);
   expect(boxOf(page.getByRole("dialog")).right).toBeCloseTo(boxOf(button).right, 0);
+});
+
+const [start] = EXAMPLES;
+it.each([
+  { from: start, to: { ...start, f: "tri(t/T)" } },
+  { from: start, to: { ...start, f: "1", g: "1" } },
+  { from: { ...start, f: "foo", from: 3 }, to: start },
+])("what goes while the next page loads is no mistake: $from.f to $to.f", async ({ from, to }) => {
+  const { change } = open();
+  change(({ functions }) => functions.setExample(from));
+  await expect.element(field(/^f\(t\)/)).toHaveValue(from.f);
+  change(({ setPage }) => setPage("guide"));
+  change(({ functions }) => functions.setExample(to));
+  await expect.element(page.getByText("The guide")).toBeVisible();
 });
 
 describe("keys", () => {
