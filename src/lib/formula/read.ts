@@ -73,7 +73,7 @@ function unexpected({ text, typed, at }: Token): Mistake {
   return new Mistake({ kind: "syntax", at });
 }
 
-/** What draws and sets a formula goes through it by recursion, and KaTeX has no room for 400 fractions in each other. */
+/** What draws and sets a formula goes through it by recursion, and KaTeX has no room for 700 fractions in each other. */
 const MOST_NESTED = 100;
 const MOST_IN_A_ROW = 1000;
 
