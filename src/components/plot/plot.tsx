@@ -107,7 +107,7 @@ export function Plot(props: PlotProps) {
         class={
           props.onScrub && "cursor-ew-resize touch-pan-y select-none [-webkit-touch-callout:none]"
         }
-        {...drag}
+        {...(props.onScrub && drag)}
       />
     </div>
   );
