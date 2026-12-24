@@ -55,6 +55,11 @@ it.each([
   expect(said).toHaveLength(1);
 });
 
+it("the values can be copied as they stand there", () => {
+  open();
+  expect((t.element() as HTMLElement).innerText).toBe("t = 0.000 T");
+});
+
 it("the function reference hangs at its button, which has a tooltip, too", async () => {
   open();
   const button = page.getByRole("button", { name: "Function reference" });

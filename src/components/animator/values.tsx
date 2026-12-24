@@ -38,10 +38,12 @@ function Running(props: { value: number; range: readonly [number, number]; isInT
   return (
     <span
       data-longest={longest()}
-      class="relative inline-block before:invisible before:content-[attr(data-longest)]"
+      class="inline-block before:invisible before:content-[attr(data-longest)]"
     >
       {/* A text that could change the size of its box makes WebKit paint the whole page, for each frame. */}
-      <span class="absolute inset-0 contain-strict">{write(props.value)}</span>
+      <span class="-ml-[100%] inline-block h-lh w-full align-bottom contain-strict">
+        {write(props.value)}
+      </span>
     </span>
   );
 }
