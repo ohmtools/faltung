@@ -1,5 +1,6 @@
-import { type Accessor, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { type Accessor, createEffect, createMemo, createSignal } from "solid-js";
 import { makeEventListener } from "@solid-primitives/event-listener";
+import { debounce } from "@solid-primitives/scheduled";
 
 import { type Example, exampleIn, fieldsOfExample } from "~/lib/examples";
 import {
@@ -39,11 +40,10 @@ export function createFunctions(): Functions {
   const start = fieldsInAddress();
   const [fields, setFields] = createSignal(start);
   const [counting, setCounting] = createSignal(start);
-  let waiting: ReturnType<typeof setTimeout> | undefined;
-  onCleanup(() => clearTimeout(waiting));
+  const countAfterPause = debounce(() => setCounting(fields()), PAUSE);
 
   const setAtOnce = (next: Fields) => {
-    clearTimeout(waiting);
+    countAfterPause.clear();
     setFields(next);
     setCounting(next);
   };
@@ -62,8 +62,7 @@ export function createFunctions(): Functions {
     fields,
     setField: (name, typed) => {
       setFields((fields) => ({ ...fields, [name]: typed }));
-      clearTimeout(waiting);
-      waiting = setTimeout(() => setCounting(fields()), PAUSE);
+      countAfterPause();
     },
     swap: () => setAtOnce({ ...fields(), f: fields().g, g: fields().f }),
     setExample: (example) => setAtOnce(fieldsOfExample(example, fields().T)),

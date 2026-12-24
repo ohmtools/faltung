@@ -1,4 +1,5 @@
 import { ImageDown, Link, Settings } from "@lucide/solid";
+import { writeClipboard } from "@solid-primitives/clipboard";
 import { Match, Show, Switch, useContext } from "solid-js";
 
 import { IconButton } from "~/components/animator/icon-button";
@@ -14,7 +15,7 @@ import { ExamplesMenu } from "./examples-menu";
 
 async function copy(link: string) {
   try {
-    await navigator.clipboard.writeText(link);
+    await writeClipboard(link);
   } catch {
     prompt(text("linkPrompt"), link);
     return;
