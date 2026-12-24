@@ -12,5 +12,23 @@ export default defineConfig({
     "src/lib/ohmtools",
   ],
   settings: solid.settings,
-  overrides: [{ files: ["src/**/*.{ts,tsx}"], rules: solid.rules }],
+  overrides: [
+    { files: ["src/**/*.{ts,tsx}"], rules: solid.rules },
+    {
+      files: ["src/lib/**/*.ts"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: ["solid-js", "@solidjs/*", "@ui-sdk/*", "~/components/*", "~/state/*"],
+                message: "src/lib computes without the interface.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  ],
 });
