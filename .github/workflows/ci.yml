@@ -17,6 +17,6 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - name: Check the OhmTools design and its copies
-        run: npx --yes github:ohmtools/design check src/index.css src/styles/ohmtools.css components.json index.html src/*.tsx src/components/*.tsx src/components/**/*.tsx src/lib/ohmtools/*.ts
+        run: npx --yes github:ohmtools/design#1de0146 check src/index.css src/styles/ohmtools.css components.json index.html src/*.tsx src/components/*.tsx src/components/**/*.tsx src/lib/ohmtools/*.ts
       - run: npm test
       - run: npm run build
