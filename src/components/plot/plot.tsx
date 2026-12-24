@@ -1,67 +1,177 @@
-import { createEffect, createSignal, type ParentProps } from "solid-js";
+import {
+  type Accessor,
+  createContext,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  type ParentProps,
+  useContext,
+} from "solid-js";
 
 import type { Language } from "~/lib/axis";
+import type { Range } from "~/lib/convolution";
 import { cn } from "~/lib/utils";
+import { axesOf, sidesOf, type Wanted } from "./axes";
+import { Canvas } from "./canvas";
+import { curvesOf, drawPlot, drawResultPlot, resultCurveOf } from "./draw";
+import { createGlide } from "./glide";
+import { createPaper, widthOf } from "./paper";
+import { dragHandlers } from "./pointer";
 import type { Functions, Layers } from "./types";
+import { type Sides, timeAt, viewOf } from "./view";
 
-type PlotProps = {
+const SidesContext = createContext<(own: Accessor<Sides>) => Accessor<Sides>>((own) => own);
+
+const isSame = (a: Sides, b: Sides) => a.left === b.left && a.right === b.right;
+const NO_SIDES: Sides = { left: 0, right: 0 };
+
+/** The room at the sides of a plot that needs `own`, or more if one beside it does */
+const useSides = (own: Accessor<Sides>) => useContext(SidesContext)(own);
+
+/** Plots within it keep the same room at their sides, so that t is at the same place in all */
+export function SameSides(props: ParentProps) {
+  const [all, setAll] = createSignal<Accessor<Sides>[]>([], { ownedWrite: true });
+  const widest = createMemo(
+    () =>
+      all()
+        .map((sides) => sides())
+        .reduce(
+          (a, b) => ({ left: Math.max(a.left, b.left), right: Math.max(a.right, b.right) }),
+          NO_SIDES,
+        ),
+    { equals: isSame },
+  );
+  const join = (own: Accessor<Sides>) => {
+    setAll((others) => [...others, own]);
+    onCleanup(() => setAll((others) => others.filter((other) => other !== own)));
+    return widest;
+  };
+  return <SidesContext value={join}>{props.children}</SidesContext>;
+}
+
+type PictureProps = {
   functions: Functions;
   t: number;
   language: Language;
-  /** Left out: a picture in a button that has a name of its own, without numbers */
   label?: string;
-  /** Left out: all of them, g mirrored and moved by t */
-  layers?: Layers;
-  /** Someone drags or taps: t is wanted there. Left out, the plot cannot be touched */
-  onScrub?: (t: number) => void;
   class?: string;
 };
 
-/** f, g(t − τ), their area and f∗g at t. Fills its box, which needs a height. */
-export function Plot(props: PlotProps) {
+const [ABOVE, BELOW] = [8, 24];
+
+/** The canvas of a plot, what stands on it whatever t is, and where it stands */
+function createGround(
+  props: PictureProps,
+  scale: () => { shows: Range } & Pick<Wanted, "left" | "right">,
+) {
   const [canvas, setCanvas] = createSignal<HTMLCanvasElement>();
+  const paper = createPaper(canvas);
+  const axes = createMemo(() => {
+    const on = paper();
+    if (!on) return undefined;
+    return axesOf({ range: props.functions, ...scale() }, on, props.language, (text) =>
+      widthOf(on, text),
+    );
+  });
+  const own = createMemo(
+    () => {
+      const [on, numbers] = [paper(), axes()];
+      return on && numbers && props.label
+        ? sidesOf(numbers, (text) => widthOf(on, text))
+        : NO_SIDES;
+    },
+    { equals: isSame },
+  );
+  const sides = useSides(own);
+  const shown = createGlide(() => scale().shows);
+  const ground = createMemo(() => {
+    const [on, numbers] = [paper(), axes()];
+    if (!on || !numbers) return undefined;
+    const margins = props.label ? { top: ABOVE, bottom: BELOW } : { top: 2, bottom: 2 };
+    const view = viewOf(on, { ...sides(), ...margins }, props.functions, shown());
+    return { paper: on, view, axes: numbers, result: resultCurveOf(view, props.functions) };
+  });
+  return { ground, setCanvas };
+}
+
+type PlotProps = PictureProps & {
+  /** Left out: all of them, g mirrored and moved by t */
+  layers?: Layers;
+  /** Dragged or tapped: t is wanted there. Left out, the plot cannot be touched */
+  onScrub?: (t: number) => void;
+};
+
+const everything = (t: number): Layers => ({
+  turn: -1,
+  shift: t,
+  hasOriginal: false,
+  hasLineOfT: true,
+  area: 1,
+  hasResult: true,
+});
+
+/** f, g(t − τ), their area and f∗g at t. Fills its box, which needs a height. Without a label it is a preview without numbers. */
+export function Plot(props: PlotProps) {
+  const { ground, setCanvas } = createGround(props, () => {
+    const { shows, result } = props.functions.convolution;
+    return { shows, left: "amplitudes", right: result?.isInT ? "inT" : undefined };
+  });
+  const curves = createMemo(() => {
+    const on = ground();
+    return on && curvesOf(on.paper, on.view, props.functions);
+  });
   createEffect(
-    () => ({ canvas: canvas(), t: props.t, ...props.functions }),
-    ({ canvas, t, f, g, from, to, convolution }) => {
-      const context = canvas?.getContext("2d");
-      if (!canvas || !context) return;
-      const { width, height } = canvas;
-      const [low, high] = convolution.shows;
-      const curve = (value: (x: number) => number, colour: string) => {
-        context.strokeStyle = colour;
-        context.beginPath();
-        for (let x = 0; x <= width; x++)
-          context.lineTo(
-            x,
-            (height * (high - value(from + (x / width) * (to - from)))) / (high - low),
-          );
-        context.stroke();
-      };
-      context.clearRect(0, 0, width, height);
-      curve(f.at, "#3b82f6");
-      curve((x) => g.at(t - x), "#ea580c");
-      if (convolution.result) curve(convolution.result.at, "#a3a3a3");
-      context.fillStyle = "#dc2626";
-      context.fillRect(((t - from) / (to - from)) * width - 1, 0, 2, height);
+    () => ({
+      ground: ground(),
+      curves: curves(),
+      functions: props.functions,
+      t: props.t,
+      layers: props.layers ?? everything(props.t),
+      isPreview: !props.label,
+    }),
+    ({ ground, curves, functions, t, layers, isPreview }) => {
+      if (ground && curves) drawPlot({ ...ground, curves }, functions, t, layers, isPreview);
     },
   );
+
+  const scrub = (x: number) => {
+    const on = ground();
+    if (on) props.onScrub?.(timeAt(on.view, x));
+  };
+  const drag = dragHandlers({ onPress: scrub, onDrag: scrub, letsFingersScroll: true });
   return (
     <div class={cn("relative min-h-0 min-w-0", props.class)}>
-      <canvas
+      <Canvas
         ref={setCanvas}
-        role={props.label ? "img" : undefined}
-        aria-label={props.label}
-        aria-hidden={props.label ? undefined : "true"}
-        class="absolute inset-0 size-full"
+        label={props.label}
+        data-slot="plot"
+        class={
+          props.onScrub && "cursor-ew-resize touch-pan-y select-none [-webkit-touch-callout:none]"
+        }
+        {...drag}
       />
     </div>
   );
 }
 
 /** f∗g alone on a scale of its own, as far as t has come */
-export function ResultPlot(props: Omit<PlotProps, "layers" | "onScrub">) {
-  return <Plot {...props} />;
+export function ResultPlot(props: PictureProps) {
+  const { ground, setCanvas } = createGround(props, () => {
+    const { result, shows } = props.functions.convolution;
+    return result
+      ? { shows: result.shows, left: result.isInT ? "inT" : "amplitudes" }
+      : { shows, left: "amplitudes" };
+  });
+  createEffect(
+    () => ({ ground: ground(), t: props.t }),
+    ({ ground, t }) => {
+      if (ground) drawResultPlot(ground, t);
+    },
+  );
+  return (
+    <div class={cn("relative min-h-0 min-w-0", props.class)}>
+      <Canvas ref={setCanvas} label={props.label} />
+    </div>
+  );
 }
-
-/** Plots within it keep the same room at their sides, so that t is at the same place in all */
-export const SameSides = (props: ParentProps) => <>{props.children}</>;
