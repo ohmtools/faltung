@@ -36,6 +36,7 @@ npm run dev       # Entwicklungsserver
 npm test          # Vitest
 npm run lint      # oxlint
 npm run build     # nach dist/ (Unterverzeichnis: BASE_PATH=/faltung/ npm run build)
+npm run test:e2e  # Playwright, prüft den Stand in dist/
 npm run icons     # App-Symbole (PNG) aus public/logo.svg
 ```
 

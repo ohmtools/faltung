@@ -36,6 +36,7 @@ npm run dev       # development server
 npm test          # Vitest
 npm run lint      # oxlint
 npm run build     # to dist/ (subdirectory: BASE_PATH=/faltung/ npm run build)
+npm run test:e2e  # Playwright, tests what is in dist/
 npm run icons     # app icons (PNG) from public/logo.svg
 ```
 
