@@ -1,4 +1,5 @@
-import { Errored, For, lazy, Loading } from "solid-js";
+import { richText } from "@solid-primitives/i18n";
+import { Errored, lazy, Loading } from "solid-js";
 
 const nextPicture = () => new Promise((shown) => requestAnimationFrame(() => setTimeout(shown)));
 
@@ -20,24 +21,12 @@ export function Formula(props: { tex: string; source: string }) {
   );
 }
 
-const STANDS_FOR: Record<string, string> = { fg: "f∗g", conv: "(f∗g)(t)" };
-
-const partsOf = (text: string) =>
-  text
-    .replace(/\{(\w+)\}/g, (_, name: string) => (STANDS_FOR[name] ?? name).replace(/\w/g, "\0$&\0"))
-    .split("\0");
-
-/** A text in which the letters of formulas look as they do there: `{t}`, `{f}`, `{fg}` for f∗g, `{conv}` for (f∗g)(t) */
-export function MathText(props: { text: string }) {
-  return (
-    <For each={partsOf(props.text)} keyed={false}>
-      {(part, place) =>
-        place % 2 ? (
-          <i class="font-[KaTeX_Math,'Times_New_Roman',serif]">{part()}</i>
-        ) : (
-          <>{part()}</>
-        )
-      }
-    </For>
-  );
-}
+/** A text in which `<m>t</m>` is a letter as formulas have it, and `<code>` is what one types */
+export const MathText = (props: { text: string }) => (
+  <>
+    {richText(props.text, {
+      m: (letter) => <i class="font-[KaTeX_Math,'Times_New_Roman',serif]">{letter}</i>,
+      code: (typed) => <code class="font-mono text-xs">{typed}</code>,
+    })}
+  </>
+);

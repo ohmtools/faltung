@@ -115,7 +115,7 @@ function Summary() {
           <div class="flex items-center gap-2">
             <CurveMark of={name} />
             <p class="relative overflow-x-auto whitespace-nowrap [scrollbar-width:none]">
-              <MathText text={`{${name}} = `} />
+              <MathText text={`<m>${name}</m> = `} />
               {functions.fields()[name]}
             </p>
           </div>

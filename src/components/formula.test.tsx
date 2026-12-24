@@ -17,13 +17,13 @@ test("a formula is set as it is written by hand and follows its source", async (
 });
 
 test("the letters of formulas in a text look as in a formula", async () => {
-  const [text, setText] = createSignal("{conv} for {t}");
+  const [text, setText] = createSignal("(<m>f</m>∗<m>g</m>)(<m>t</m>) for <m>t</m>");
   render(() => <p>{<MathText text={text()} />}</p>);
   const paragraph = page.getByRole("paragraph");
   const letters = () => [...paragraph.element().querySelectorAll("i")].map((i) => i.textContent);
   await expect.element(paragraph).toHaveTextContent("(f∗g)(t) for t");
   expect(letters()).toEqual(["f", "g", "t", "t"]);
-  setText("How {fg} grows");
+  setText("How <m>f</m>∗<m>g</m> grows");
   await expect.element(paragraph).toHaveTextContent("How f∗g grows");
   expect(letters()).toEqual(["f", "g"]);
 });

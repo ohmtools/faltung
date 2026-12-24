@@ -3,9 +3,8 @@ import { Formula, MathText } from "~/components/formula";
 import { Field, FieldDescription, FieldError, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { texOf } from "~/lib/formula";
-import { textOfProblem } from "~/lib/texts";
 import { AppContext } from "~/state/app";
-import { inLanguage } from "~/state/language";
+import { textOfProblem } from "~/state/language";
 import { TYPED_EXACTLY } from "./typed-exactly";
 
 /** The colour of a function's curve, before its name */
@@ -33,7 +32,7 @@ export function FunctionField(props: {
       <div class="flex items-center gap-2">
         <CurveMark of={props.name} />
         <FieldLabel class="shrink-0">
-          <MathText text={`{${props.name}}({t}) =`} />
+          <MathText text={`<m>${props.name}</m>(<m>t</m>) =`} />
         </FieldLabel>
         <Input
           ref={props.ref}
@@ -54,9 +53,7 @@ export function FunctionField(props: {
           }
         >
           {(problem) => (
-            <FieldError class="text-xs whitespace-normal">
-              {inLanguage(textOfProblem(problem()))}
-            </FieldError>
+            <FieldError class="text-xs whitespace-normal">{textOfProblem(problem())}</FieldError>
           )}
         </Show>
       </div>

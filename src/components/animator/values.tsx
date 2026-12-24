@@ -12,14 +12,14 @@ export function Values(props: { class: string }) {
   return (
     <div aria-live="off" class={["whitespace-nowrap tabular-nums", props.class]}>
       <p>
-        <MathText text="{t} = " />
+        <MathText text="<m>t</m> = " />
         <Running
           text={writeTime(player.t(), drawn().T, language())}
           longest={longest([drawn().from / drawn().T, drawn().to / drawn().T], language())}
         />
       </p>
       <p>
-        <MathText text="{conv} = " />
+        <MathText text="(<m>f</m>∗<m>g</m>)(<m>t</m>) = " />
         <Running
           text={writeResult(result(), player.t(), language())}
           longest={longest(result()?.shows ?? [0, 0], language())}

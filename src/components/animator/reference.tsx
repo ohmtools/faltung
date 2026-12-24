@@ -1,5 +1,5 @@
 import { For, Show } from "solid-js";
-import { Formula } from "~/components/formula";
+import { Formula, MathText } from "~/components/formula";
 import {
   Table,
   TableBody,
@@ -15,15 +15,7 @@ import { inLanguage, text } from "~/state/language";
 export const Reference = () => (
   <>
     <p class="text-muted-foreground">
-      <For each={text("referenceDescription").split("`")} keyed={false}>
-        {(part, place) =>
-          place % 2 ? (
-            <code class="font-mono text-xs text-foreground">{part()}</code>
-          ) : (
-            <>{part()}</>
-          )
-        }
-      </For>
+      <MathText text={text("referenceDescription")} />
     </p>
     <Table class="table-fixed">
       <TableHeader>

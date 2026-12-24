@@ -4,13 +4,11 @@ import { Formula } from "~/components/formula";
 import type { InputProblem } from "~/lib/fields";
 import { texOf } from "~/lib/formula";
 import { createStep, QUERIES } from "~/lib/ohmtools/steps";
-import { textOfProblem } from "~/lib/texts";
 import { AppContext } from "~/state/app";
-import { inLanguage, text } from "~/state/language";
+import { inLanguage, text, textOfProblem } from "~/state/language";
 
 const said = (problem: InputProblem) =>
-  (problem.in === "f" || problem.in === "g" ? `${problem.in}: ` : "") +
-  inLanguage(textOfProblem(problem));
+  (problem.in === "f" || problem.in === "g" ? `${problem.in}: ` : "") + textOfProblem(problem);
 
 /** What is drawn, where there is room for it, or in its place the one mistake */
 export function Headline() {

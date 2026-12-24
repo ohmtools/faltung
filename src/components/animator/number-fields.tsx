@@ -3,9 +3,8 @@ import { createUniqueId, For, Show, useContext } from "solid-js";
 import { MathText } from "~/components/formula";
 import { Field, FieldLabel } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
-import { textOfProblem } from "~/lib/texts";
 import { AppContext } from "~/state/app";
-import { inLanguage, text } from "~/state/language";
+import { text, textOfProblem } from "~/state/language";
 import { TYPED_EXACTLY } from "./typed-exactly";
 
 /** T and the range: in a row on wide screens, else in three columns with their mistakes below them */
@@ -36,7 +35,7 @@ export function NumberFields(props: { isRow: boolean }) {
 
   return (
     <div class="grid grid-cols-3 gap-x-3 gap-y-1 wide:flex wide:items-center wide:gap-2">
-      <NumberField name="T" label={<MathText text="{T}" />} />
+      <NumberField name="T" label={<MathText text="<m>T</m>" />} />
       <Show when={props.isRow}>
         <span class="ml-2">{text("range")}</span>
       </Show>
@@ -47,14 +46,14 @@ export function NumberFields(props: { isRow: boolean }) {
       <NumberField name="to" label={text(props.isRow ? "toLabel" : "to")} />
       <Show when={props.isRow}>
         <span>
-          <MathText text="× {T}" />
+          <MathText text="× <m>T</m>" />
         </span>
       </Show>
       <div class="col-span-3 min-h-6 text-xs text-destructive wide:sr-only">
         <For each={["T", "range"] as const}>
           {(part) => (
             <Show when={mistake(part)}>
-              {(mistake) => <p id={`${id}-${part}`}>{inLanguage(textOfProblem(mistake()))}</p>}
+              {(mistake) => <p id={`${id}-${part}`}>{textOfProblem(mistake())}</p>}
             </Show>
           )}
         </For>
