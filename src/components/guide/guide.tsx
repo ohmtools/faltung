@@ -20,9 +20,13 @@ export default function Guide(props: { onShowInAnimator: (example: Example) => v
   let explanation!: HTMLElement;
   const setExplanation = (element: HTMLElement) => (explanation = element);
 
-  onSettled(() => guide.open());
+  onSettled(() => {
+    guide.open();
+  });
   createEffect(guide.step, (step, before) => {
-    if (before !== undefined) slideIn(explanation, step > before ? 1 : -1);
+    if (before === undefined) return;
+    explanation.scrollIntoView({ block: "nearest" });
+    slideIn(explanation, step > before ? 1 : -1);
   });
 
   const showInAnimator = () => props.onShowInAnimator(guide.example());

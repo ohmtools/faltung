@@ -42,7 +42,7 @@ export function StepList(props: { explanation: Ref }) {
               <li>
                 <Button
                   variant="ghost"
-                  class="group h-auto w-full justify-start gap-3 py-2 text-left"
+                  class="group h-auto w-full justify-start gap-3 py-2 text-left short:py-1"
                   aria-current={isCurrent() ? "step" : undefined}
                   onClick={() => guide.goTo(i())}
                 >

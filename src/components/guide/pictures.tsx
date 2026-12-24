@@ -91,16 +91,18 @@ function TimeOfGuide(props: { functions: Functions }) {
   });
   return (
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <p class="tabular-nums">
-        <MathText text="<m>t</m> = " />
-        {shown(guide.scene().t)} T
-      </p>
-      <p class="tabular-nums">
-        {text("area")} = {area()}
-      </p>
-      <span class="narrow:hidden">
-        <MathText text={text("moveT")} />
-      </span>
+      <div class="flex items-baseline gap-x-4 tabular-nums">
+        <p>
+          <MathText text="<m>t</m> = " />
+          {shown(guide.scene().t)} T
+        </p>
+        <p>
+          {text("area")} = {area()}
+        </p>
+        <span class="hidden wide:inline">
+          <MathText text={text("moveT")} />
+        </span>
+      </div>
       <Slider
         class="min-w-48 flex-1 basis-full compact:basis-0"
         aria-label={text("time")}
