@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, vi } from "vitest";
 
 import * as axisNumbers from "~/lib/axis";
+import * as convolution from "~/lib/convolution";
 import * as formula from "~/lib/formula";
 import * as inserting from "~/lib/insert";
 
@@ -27,6 +28,12 @@ const treeOf = (text: string) => {
   return tree;
 };
 
+const signalOf = (text: string, T: number) => {
+  const { signal, problem } = convolution.analyse(treeOf(text), T);
+  if (problem) throw new Error(`${text}: ${problem.kind}`);
+  return signal;
+};
+
 export const problemOf = (text: string): Problem | null => formula.readFormula(text).problem;
 
 /** The formula's value at t, impulses left out */
@@ -39,7 +46,7 @@ export const texOf = (text: string): string => formula.texOf(treeOf(text));
 export type Impulse = { at: number; weight: number };
 
 /** The impulses in the formula between −10 and 10, from the left to the right */
-export const impulsesOf: (formula: string, T?: number) => Impulse[] = notYet;
+export const impulsesOf = (text: string, T = 1): Impulse[] => signalOf(text, T).impulsesIn(-10, 10);
 
 export type Functions = { f: string; g: string; T?: number; from?: number; to?: number };
 
@@ -55,7 +62,22 @@ export type Convolution = {
 };
 
 /** `from` and `to` in multiples of T, t in the unit of T */
-export const convolve: (functions: Functions) => Convolution = notYet;
+export function convolve({ f, g, T = 1, from = -2, to = 2 }: Functions): Convolution {
+  const { shows, result } = convolution.convolve(signalOf(f, T), signalOf(g, T), {
+    T,
+    from: from * T,
+    to: to * T,
+  });
+  if (!result) throw new Error(`${f} ∗ ${g} has no finite value`);
+  const { at, impulses, isInT } = result;
+  return {
+    at: (t) => (isInT ? T : 1) * at(t),
+    impulses,
+    isInT,
+    shows,
+    showsOfResult: result.shows,
+  };
+}
 
 /** What stands at an axis from `min` to `max` that has room for about `room` numbers */
 type AxisNumbers = (min: number, max: number, room: number, language: "de" | "en") => string[];
