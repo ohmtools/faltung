@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "src/components/ohmtools",
+    "src/components/ui",
+    "src/lib/ohmtools",
+    "src/styles",
+    "scripts/og/*.svg"
+  ]
+}
