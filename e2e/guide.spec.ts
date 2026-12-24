@@ -84,14 +84,13 @@ test.describe("without motion", () => {
   test("its example is its own: the animator and the address keep their functions", async ({
     app,
     page,
-    isMobile,
   }) => {
     await app.open({ f: "tri(t/T)", g: "rect(t/T)", T: "1", a: "-3", b: "3" });
     const address = page.url();
     await app.goTo(m.guide);
     await page.getByRole("slider", { name: m.time }).press("End");
     await page.getByRole("button", { name: m.example("Rechteck ∗ Exp-Abfall") }).click();
-    await page.getByRole(isMobile ? "button" : "menuitemradio", { name: "Gauß ∗ Gauß" }).click();
+    await page.getByRole("menuitemradio", { name: "Gauß ∗ Gauß" }).click();
     await expect(page.getByRole("button", { name: m.example("Gauß ∗ Gauß") })).toBeVisible();
     // 2.5 T lies outside of this example's range
     await expect(app.t).toHaveText("t = 0,400 T");
@@ -101,20 +100,14 @@ test.describe("without motion", () => {
   });
 });
 
-test("another example goes through the steps and on into the animator", async ({
-  app,
-  page,
-  isMobile,
-}) => {
+test("another example goes through the steps and on into the animator", async ({ app, page }) => {
   await app.open();
   await app.goTo(m.guide);
   const plot = page.getByRole("img", { name: m.stepPlot(m.stepNames[0]) });
   const drawn = await stillPictureOf(plot);
 
   await page.getByRole("button", { name: m.example("Rechteck ∗ Exp-Abfall") }).click();
-  await page
-    .getByRole(isMobile ? "button" : "menuitemradio", { name: "Exp-Abfall ∗ Rechteck" })
-    .click();
+  await page.getByRole("menuitemradio", { name: "Exp-Abfall ∗ Rechteck" }).click();
   await expect(
     page.getByRole("button", { name: m.example("Exp-Abfall ∗ Rechteck") }),
   ).toBeVisible();
