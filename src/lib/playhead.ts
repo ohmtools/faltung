@@ -45,7 +45,7 @@ export class Playhead {
     const from = this.t
     const start = performance.now()
     const frame = (now: number) => {
-      const k = Math.min(1, (now - start) / ms)
+      const k = Math.min(1, Math.max(0, (now - start) / ms))
       this.put(from + (t - from) * curve(k))
       if (k < 1) this.glideFrame = requestAnimationFrame(frame)
     }

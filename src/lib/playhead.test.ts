@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { easeInOut } from './ohmtools/motion'
 import { Playhead } from './playhead'
 
 describe('glideTo', () => {
@@ -29,6 +30,13 @@ describe('glideTo', () => {
     runFrame(performance.now() + 1000)
     expect(playhead.t).toBe(2)
     expect(scheduled.size).toBe(0)
+  })
+
+  it('starts where it is although the first frame can be older than the call', () => {
+    const playhead = new Playhead(0)
+    playhead.glideTo(2, 100, easeInOut)
+    runFrame(performance.now() - 10)
+    expect(playhead.t).toBe(0)
   })
 
   it('jumps at once when it takes 0 ms, as with reduced motion', () => {
