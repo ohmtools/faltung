@@ -20,78 +20,29 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useInstallPrompt } from '@/hooks/use-install-prompt'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
-import { formulaError, getLocale, localized, m } from '@/i18n'
-import { computeConvolution, type ConvolutionResult } from '@/lib/convolution'
-import { bind, compileFormula, FormulaError, type CompiledFormula } from '@/lib/formula'
+import { formulaError, getLocale, localized, m, problemText, rangeError } from '@/i18n'
+import type { ConvolutionResult } from '@/lib/convolution'
+import { convolve, DEFAULT_PARTS, firstProblem, rangeProblem, tryCompile, validPartsOr, type Parts } from '@/lib/input'
 import { GUTTER, LG_QUERY } from '@/lib/layout'
 import { transition } from '@/lib/ohmtools/motion'
 import { useMedia, useStep } from '@/lib/ohmtools/steps'
 import { toast } from '@/lib/ohmtools/toast'
 import { PAGES_IN_TAB_ORDER, type Page } from '@/lib/pages'
-import { GLIDE_MS, Playhead } from '@/lib/playhead'
+import { GLIDE_MS, keepMoving, Playhead, steer } from '@/lib/playhead'
 import {
   DEFAULT_SETTINGS,
   GUIDE_PRESET,
   matchPreset,
-  parseNumber,
   settingsFromHash,
   settingsToHash,
+  withPreset,
   type Preset,
   type Settings,
 } from '@/lib/presets'
+import { atShare, shareOf } from '@/lib/range'
 import { cn } from '@/lib/utils'
 
-const SWEEP_MS_AT_SPEED_1 = 12000
 const TYPING_DEBOUNCE_MS = 200
-
-type Compiled = { ok: true; c: CompiledFormula } | { ok: false; error: string }
-
-function tryCompile(src: string): Compiled {
-  try {
-    return { ok: true, c: compileFormula(src) }
-  } catch (e) {
-    return { ok: false, error: e instanceof FormulaError ? formulaError(e.problem) : m.formulaFailed }
-  }
-}
-
-type Parts = { f: CompiledFormula; g: CompiledFormula; Tp: number; a: number; b: number }
-
-function parseRange(s: Settings) {
-  const Tp = parseNumber(s.T)
-  const a = parseNumber(s.a)
-  const b = parseNumber(s.b)
-  const TpOk = Number.isFinite(Tp) && Tp > 0
-  let rangeError: string | null = null
-  if (!Number.isFinite(a) || !Number.isFinite(b)) rangeError = m.rangeNotNumbers
-  else if (b <= a) rangeError = m.rangeOrder
-  else if (b - a > 200) rangeError = m.rangeTooWide
-  return { Tp, a, b, TpOk, rangeError }
-}
-
-function validPartsOr(last: Parts, s: Settings): Parts {
-  const f = tryCompile(s.f)
-  const g = tryCompile(s.g)
-  const r = parseRange(s)
-  return {
-    f: f.ok ? f.c : last.f,
-    g: g.ok ? g.c : last.g,
-    Tp: r.TpOk ? r.Tp : last.Tp,
-    a: r.rangeError ? last.a : r.a,
-    b: r.rangeError ? last.b : r.b,
-  }
-}
-
-function compute(p: Parts): ConvolutionResult {
-  return computeConvolution(bind(p.f, p.Tp), bind(p.g, p.Tp), p.Tp, p.a * p.Tp, p.b * p.Tp)
-}
-
-const DEFAULT_PARTS: Parts = {
-  f: compileFormula(DEFAULT_SETTINGS.f),
-  g: compileFormula(DEFAULT_SETTINGS.g),
-  Tp: 1,
-  a: -2,
-  b: 2,
-}
 
 function isTypingTarget(el: EventTarget | null) {
   if (!(el instanceof HTMLElement)) return false
@@ -101,13 +52,6 @@ function isTypingTarget(el: EventTarget | null) {
       'input, textarea, select, button, a, [role="slider"], [role="combobox"], [role="menu"], [role="dialog"]',
     ) !== null
   )
-}
-
-function firstProblem({ settings, fError, gError, rangeError }: ControlsProps): string | null {
-  if (fError) return `f: ${fError}`
-  if (gError) return `g: ${gError}`
-  if (!(parseNumber(settings.T) > 0)) return m.periodPositive
-  return rangeError
 }
 
 function HeaderButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
@@ -147,7 +91,7 @@ export default function App() {
   const [boot] = useState(() => {
     const initial = settingsFromHash(window.location.hash) ?? DEFAULT_SETTINGS
     const parts = validPartsOr(DEFAULT_PARTS, initial)
-    const result = compute(parts)
+    const result = convolve(parts)
     const t = reduce ? Math.max(result.xmin, -0.3 * result.Tp) : result.xmin
     return { initial, parts, result, playhead: new Playhead(t, !reduce) }
   })
@@ -167,7 +111,6 @@ export default function App() {
 
   const fState = useMemo(() => tryCompile(applied.f), [applied.f])
   const gState = useMemo(() => tryCompile(applied.g), [applied.g])
-  const rangeState = useMemo(() => parseRange(applied), [applied])
   const activePreset = useMemo(() => matchPreset(applied), [applied])
 
   const computedFor = useRef<Settings>(initial)
@@ -176,7 +119,7 @@ export default function App() {
     computedFor.current = applied
     const p = validPartsOr(lastParts.current, applied)
     lastParts.current = p
-    setResult(compute(p))
+    setResult(convolve(p))
   }, [applied])
 
   useEffect(() => {
@@ -189,42 +132,10 @@ export default function App() {
       return
     }
     if (prev === result) return
-    const relativeT = (playhead.t - prev.xmin) / (prev.xmax - prev.xmin)
-    playhead.setT(result.xmin + Math.min(1, Math.max(0, relativeT)) * (result.xmax - result.xmin))
+    playhead.setT(atShare(result, shareOf(prev, playhead.t)))
   }, [result, playhead, reduce])
 
-  useEffect(() => {
-    let raf = 0
-    let last = 0
-    const frame = (ts: number) => {
-      if (!playhead.playing) {
-        raf = 0
-        last = 0
-        return
-      }
-      const r = resultRef.current
-      if (last) {
-        const dt = Math.min(64, ts - last)
-        let t = playhead.t + ((r.xmax - r.xmin) * dt * playhead.speed) / SWEEP_MS_AT_SPEED_1
-        if (t > r.xmax) t = r.xmin
-        playhead.setT(t)
-      }
-      last = ts
-      raf = requestAnimationFrame(frame)
-    }
-    const kick = () => {
-      if (playhead.playing && !raf) {
-        last = 0
-        raf = requestAnimationFrame(frame)
-      }
-    }
-    const unsub = playhead.subscribe(kick)
-    kick()
-    return () => {
-      unsub()
-      cancelAnimationFrame(raf)
-    }
-  }, [playhead])
+  useEffect(() => keepMoving(playhead, () => resultRef.current), [playhead])
 
   useEffect(() => {
     const hash = settingsToHash(applied)
@@ -278,28 +189,7 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!keysActive.current || e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return
-      const r = resultRef.current
-      switch (e.key) {
-        case ' ':
-        case 'k':
-          playhead.setPlaying(!playhead.playing)
-          break
-        case 'ArrowLeft':
-          playhead.step(e.shiftKey ? -0.05 : -0.01, r.xmin, r.xmax)
-          break
-        case 'ArrowRight':
-          playhead.step(e.shiftKey ? 0.05 : 0.01, r.xmin, r.xmax)
-          break
-        case 'Home':
-          playhead.glideTo(r.xmin, reduce ? 0 : GLIDE_MS)
-          break
-        case 'End':
-          playhead.glideTo(r.xmax, reduce ? 0 : GLIDE_MS)
-          break
-        default:
-          return
-      }
-      e.preventDefault()
+      if (steer(playhead, e, resultRef.current, reduce ? 0 : GLIDE_MS)) e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -322,7 +212,7 @@ export default function App() {
     (p: Preset) => {
       restartWithNextResult.current = true
       resumeOnReturn.current = false
-      applyNow({ ...settings, f: p.f, g: p.g, a: String(p.a), b: String(p.b) })
+      applyNow(withPreset(settings, p))
     },
     [settings, applyNow],
   )
@@ -370,13 +260,13 @@ export default function App() {
     settings,
     onChange: change,
     onSwap: swap,
-    fError: fState.ok ? null : fState.error,
-    gError: gState.ok ? null : gState.error,
+    fError: fState.ok ? null : formulaError(fState.problem),
+    gError: gState.ok ? null : formulaError(gState.problem),
     fTex: fState.ok ? fState.c.tex : null,
     gTex: gState.ok ? gState.c.tex : null,
-    rangeError: rangeState.rangeError,
+    rangeError: rangeError(rangeProblem(applied)),
   }
-  const problem = firstProblem({ ...controls, settings: applied })
+  const problem = problemText(firstProblem(fState, gState, applied))
 
   const sections = useMemo<AreaSection[]>(
     () => [

@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
-import { fmt, fmtMultipleOfT, toCanvasColor } from './plot'
+import { convolve, DEFAULT_PARTS } from './input'
+import {
+  ANIMATOR_LAYERS,
+  between,
+  dragMeans,
+  fmt,
+  fmtMultipleOfT,
+  plotMargins,
+  tFromX,
+  TIMELINE,
+  timelinePaths,
+  toCanvasColor,
+} from './plot'
 
 const rgba = (s: string) => s.match(/[\d.]+/g)!.map(Number)
 
@@ -46,5 +58,49 @@ describe('numbers on the axes', () => {
     expect(fmtMultipleOfT(-1.5, ',')).toBe('−3T/2')
     expect(fmtMultipleOfT(0.2, ',')).toBe('0,2T')
     expect(fmtMultipleOfT(0.2)).toBe('0.2T')
+  })
+})
+
+describe('tFromX', () => {
+  const r = convolve(DEFAULT_PARTS)
+  const margins = plotMargins(r, ANIMATOR_LAYERS)
+
+  it('is the t drawn at x, and the nearest end beside the axes', () => {
+    const width = 400 + margins.L + margins.R
+    expect(tFromX(r, margins, width, margins.L + 100)).toBeCloseTo(-1)
+    expect(tFromX(r, margins, width, 0)).toBe(-2)
+    expect(tFromX(r, margins, width, width)).toBe(2)
+  })
+})
+
+describe('between', () => {
+  it('glides from one range to the other', () => {
+    expect([0, 0.5, 1].map((share) => between([0, 1], [-2, 5], share))).toEqual([[0, 1], [-1, 3], [-2, 5]])
+  })
+})
+
+describe('dragMeans', () => {
+  it('moves t only when the finger goes sideways', () => {
+    expect(dragMeans(-7, 3)).toBe('move t')
+    expect(dragMeans(7, 8)).toBeUndefined()
+    expect(dragMeans(8, -11)).toBe('scroll')
+  })
+
+  it('waits until the finger has gone a little', () => {
+    expect(dragMeans(6, 0)).toBeUndefined()
+    expect(dragMeans(0, 10)).toBeUndefined()
+  })
+})
+
+describe('timelinePaths', () => {
+  it('draw the triangle of rectangle ∗ rectangle over the whole width', () => {
+    const { line, fill } = timelinePaths(convolve(DEFAULT_PARTS))
+    const points = [...line.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)])
+    expect(points[0]).toEqual([0, 40])
+    expect(points.at(-1)).toEqual([TIMELINE.width, 40])
+    const [xOfTop, top] = points.reduce((a, b) => (b[1] < a[1] ? b : a))
+    expect(xOfTop).toBe(TIMELINE.width / 2)
+    expect(top).toBeGreaterThan(0)
+    expect(fill).toBe(`${line}L1000 40L0 40Z`)
   })
 })

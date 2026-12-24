@@ -9,10 +9,10 @@ import { formatNumber, formatValue, m } from '@/i18n'
 import { convAt, type ConvolutionResult } from '@/lib/convolution'
 import { useStep } from '@/lib/ohmtools/steps'
 import { GLIDE_MS, type Playhead } from '@/lib/playhead'
+import { TIMELINE, timelinePaths } from '@/lib/plot'
+import { atShare, shareOf } from '@/lib/range'
 import { cn } from '@/lib/utils'
 
-const SLIDER_STEPS = 1000
-const TIMELINE_HEIGHT = 44
 const SPEEDS = [0.25, 0.5, 1, 2, 4]
 
 type Props = { result: ConvolutionResult; playhead: Playhead; className?: string }
@@ -63,22 +63,9 @@ export function Timeline({ result, playhead, className }: Props) {
   const reduce = useReducedMotion()
   const clip = useId()
   const t = useSyncExternalStore(playhead.subscribe, playhead.getT)
-  const span = result.xmax - result.xmin
-  const pos = Math.min(1, Math.max(0, (t - result.xmin) / span))
+  const pos = shareOf(result, t)
 
-  const { line, fill } = useMemo(() => {
-    const n = 200
-    const lo = result.cmin
-    const hi = result.cmax
-    const y = (v: number) => 40 - ((v - lo) / (hi - lo)) * 34
-    const y0 = y(0)
-    let d = ''
-    for (let i = 0; i <= n; i++) {
-      const k = Math.round((i / n) * result.intervals)
-      d += `${i ? 'L' : 'M'}${((i / n) * SLIDER_STEPS).toFixed(1)} ${y(result.conv[k] / result.cScale).toFixed(2)}`
-    }
-    return { line: d, fill: `${d}L${SLIDER_STEPS} ${y0}L0 ${y0}Z` }
-  }, [result])
+  const { line, fill } = useMemo(() => timelinePaths(result), [result])
 
   return (
     <div
@@ -87,10 +74,10 @@ export function Timeline({ result, playhead, className }: Props) {
         className,
       )}
     >
-      <svg viewBox={`0 0 ${SLIDER_STEPS} ${TIMELINE_HEIGHT}`} preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full">
+      <svg viewBox={`0 0 ${TIMELINE.width} ${TIMELINE.height}`} preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full">
         <defs>
           <clipPath id={clip}>
-            <rect x="0" y="0" width={pos * SLIDER_STEPS} height={TIMELINE_HEIGHT} />
+            <rect x="0" y="0" width={pos * TIMELINE.width} height={TIMELINE.height} />
           </clipPath>
         </defs>
         <path d={fill} className="fill-muted" />
@@ -107,21 +94,18 @@ export function Timeline({ result, playhead, className }: Props) {
       <input
         type="range"
         min={0}
-        max={SLIDER_STEPS}
+        max={TIMELINE.width}
         step={1}
-        value={Math.round(pos * SLIDER_STEPS)}
+        value={Math.round(pos * TIMELINE.width)}
         aria-label={m.time}
         aria-valuetext={`t = ${formatValue(t / result.Tp)} T`}
         className="absolute inset-0 m-0 size-full cursor-ew-resize touch-none opacity-0"
         onPointerDown={(e) => {
           const rect = e.currentTarget.getBoundingClientRect()
-          const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
-          playhead.glideTo(result.xmin + span * x, reduce ? 0 : GLIDE_MS)
+          const shareAt = (clientX: number) => shareOf({ xmin: rect.left, xmax: rect.right }, clientX)
+          playhead.glideTo(atShare(result, shareAt(e.clientX)), reduce ? 0 : GLIDE_MS)
           e.preventDefault()
-          const followDrag = (ev: PointerEvent) => {
-            const xx = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width))
-            playhead.setT(result.xmin + span * xx)
-          }
+          const followDrag = (ev: PointerEvent) => playhead.setT(atShare(result, shareAt(ev.clientX)))
           const endDrag = () => {
             window.removeEventListener('pointermove', followDrag)
             window.removeEventListener('pointerup', endDrag)
@@ -133,7 +117,7 @@ export function Timeline({ result, playhead, className }: Props) {
         }}
         onChange={(e) => {
           playhead.setPlaying(false)
-          playhead.setT(result.xmin + (span * Number(e.target.value)) / SLIDER_STEPS)
+          playhead.setT(atShare(result, Number(e.target.value) / TIMELINE.width))
         }}
       />
     </div>

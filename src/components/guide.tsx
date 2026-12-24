@@ -11,14 +11,26 @@ import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { formatValue, localized, m } from '@/i18n'
-import { computeConvolution, type ConvolutionResult } from '@/lib/convolution'
-import { bind, compileFormula } from '@/lib/formula'
+import type { ConvolutionResult } from '@/lib/convolution'
+import {
+  ALREADY_BUILT,
+  BUILD_UP_MS,
+  buildUpProgress,
+  convolvePreset,
+  FIRST_T,
+  INTEGRATE,
+  stepLayers,
+  tWithin,
+  WITH_NEXT_FRAME,
+  type BuildUp,
+} from '@/lib/guide'
 import { GUTTER } from '@/lib/layout'
 import { easeInOut, slideIn } from '@/lib/ohmtools/motion'
 import { useStep } from '@/lib/ohmtools/steps'
 import { Playhead } from '@/lib/playhead'
-import { ANIMATOR_LAYERS, type PlotLayers } from '@/lib/plot'
+import { ANIMATOR_LAYERS } from '@/lib/plot'
 import type { Localized, Preset } from '@/lib/presets'
+import { atShare, shareOf } from '@/lib/range'
 import { cn } from '@/lib/utils'
 
 const STEPS: { title: Localized; tex: string; short: string; text: Localized; hint: Localized }[] = [
@@ -76,45 +88,6 @@ const STEPS: { title: Localized; tex: string; short: string; text: Localized; hi
   },
 ]
 
-const [MIRROR, SHIFT, MULTIPLY, INTEGRATE] = [0, 1, 2, 3]
-// They explain something: slower than all other movement and gentle at both ends (`easeInOut`)
-const BUILD_UP_MS = [1800, 1400, 1200, 2400]
-
-function stepLayers(step: number, builtUp: number, t: number, tickLabels = true): PlotLayers {
-  const base: PlotLayers = {
-    ...ANIMATOR_LAYERS,
-    areaOpacity: 0,
-    convUntilT: false,
-    convAfterT: false,
-    playhead: false,
-    tickLabels,
-  }
-  switch (step) {
-    case MIRROR:
-      return { ...base, flip: builtUp, shift: 0, gBeforeMirroring: true }
-    case SHIFT:
-      return { ...base, shift: builtUp * t, playhead: true }
-    case MULTIPLY:
-      return { ...base, areaOpacity: builtUp, playhead: true }
-    default:
-      return { ...base, areaOpacity: 1, convUntilT: true, convAfterT: true, playhead: true }
-  }
-}
-
-const ALREADY_BUILT = 0
-const WITH_NEXT_FRAME = -1
-type BuildUp = { step: number; preset: Preset; start: number }
-
-function buildUpProgress({ step, start }: BuildUp, now: number) {
-  if (start === ALREADY_BUILT) return 1
-  if (start === WITH_NEXT_FRAME) return 0
-  return easeInOut(Math.min(1, Math.max(0, (now - start) / BUILD_UP_MS[step])))
-}
-
-function computeGuide(p: Preset): ConvolutionResult {
-  return computeConvolution(bind(compileFormula(p.f), 1), bind(compileFormula(p.g), 1), 1, p.a, p.b)
-}
-
 function StepOf({ step, className }: { step: number; className?: string }) {
   return (
     <p className={cn('text-xs text-muted-foreground', className)}>
@@ -126,19 +99,18 @@ function StepOf({ step, className }: { step: number; className?: string }) {
 
 function TSlider({ result, playhead, wide }: { result: ConvolutionResult; playhead: Playhead; wide: boolean }) {
   const t = useSyncExternalStore(playhead.subscribe, playhead.getT)
-  const span = result.xmax - result.xmin
   const slider = (
     <Slider
       className={cn('min-w-0', wide && 'flex-1')}
       min={0}
       max={1000}
       step={1}
-      value={[Math.round(((t - result.xmin) / span) * 1000)]}
+      value={[Math.round(shareOf(result, t) * 1000)]}
       aria-label={m.time}
       aria-valuetext={`t = ${formatValue(t / result.Tp)} T`}
       onValueChange={(v) => {
         const x = Array.isArray(v) ? v[0] : v
-        playhead.setT(result.xmin + (span * x) / 1000)
+        playhead.setT(atShare(result, x / 1000))
       }}
     />
   )
@@ -173,8 +145,8 @@ export function GuidePage({
   const screen = useStep()
   const wide = screen === 'wide'
   const reduce = useReducedMotion()
-  const result = useMemo(() => computeGuide(preset), [preset])
-  const [playhead] = useState(() => new Playhead(0.4))
+  const result = useMemo(() => convolvePreset(preset), [preset])
+  const [playhead] = useState(() => new Playhead(FIRST_T))
   const [step, setStep] = useState(0)
   const [buildUp, setBuildUp] = useState<BuildUp>({ step, preset, start: ALREADY_BUILT })
   const [now, setNow] = useState(0)
@@ -189,7 +161,8 @@ export function GuidePage({
   }
 
   useEffect(() => {
-    if (t < result.xmin || t > result.xmax) playhead.setT(Math.min(result.xmax, Math.max(result.xmin, 0.4)))
+    const shown = tWithin(result, t)
+    if (shown !== t) playhead.setT(shown)
   }, [result, playhead, t])
 
   useEffect(() => {

@@ -8,6 +8,7 @@ more than one place there, not here.
 
 - Interface texts stand in `src/messages.ts` (`en` has the type of `de`), lists with formulas in their
   component as `{ de, en }`. `src/lib/` holds none, except the examples' names (`presets.ts`).
+- `src/lib/` is plain TypeScript without React; logic belongs there, with a test. oxlint enforces it.
 - t lives in `Playhead`, outside React: subscribe only where t is shown, never above it.
 - Colours only through the design's tokens.
 
@@ -27,8 +28,10 @@ decided here, in `DESIGN.md`. Read both before a visible change.
 ## Checks
 
 ```sh
-npm run lint && npm test && npm run build
+npm run lint && npm test && npm run build && npm run test:e2e
 ```
+
+`npm run test:e2e` runs the main flows (`e2e/`) in a browser against the build in `dist/`.
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
 English, light and dark.
@@ -54,4 +57,3 @@ User decisions, in Ultracode, too:
 - Look at the machine first (`nproc`, `free -g`): with a browser or a build, about one agent per core.
 - Fix findings, small ones too, one commit each. "Braucht eine Entscheidung" is only for large things,
   real doubt and what breaks a rule of the user.
-- Known, not to be solved now: browser checks take the most time, every agent scripts its own.

@@ -1,4 +1,5 @@
 import type { FormulaProblem } from '@/lib/formula'
+import type { InputProblem, RangeProblem } from '@/lib/input'
 import type { Localized } from '@/lib/presets'
 import { de, en, type Messages } from '@/messages'
 
@@ -64,6 +65,30 @@ export function formatValue(v: number): string {
   return fixed3.format(Math.abs(v) < 5e-4 ? 0 : v).replace('-', '−')
 }
 
-export function formulaError(p: FormulaProblem): string {
-  return m.formulaError(p)
+export function formulaError(p: FormulaProblem | null): string {
+  return p ? m.formulaError(p) : m.formulaFailed
+}
+
+const RANGE_ERROR: Record<RangeProblem, string> = {
+  'not-numbers': m.rangeNotNumbers,
+  order: m.rangeOrder,
+  'too-wide': m.rangeTooWide,
+}
+
+export function rangeError(p: RangeProblem | null): string | null {
+  return p && RANGE_ERROR[p]
+}
+
+export function problemText(p: InputProblem | null): string | null {
+  switch (p?.in) {
+    case 'f':
+    case 'g':
+      return `${p.in}: ${formulaError(p.problem)}`
+    case 'T':
+      return m.periodPositive
+    case 'range':
+      return rangeError(p.problem)
+    default:
+      return null
+  }
 }

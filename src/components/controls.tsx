@@ -12,7 +12,9 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { localized, m } from '@/i18n'
-import { parseNumber, PRESETS, type Preset, type Settings } from '@/lib/presets'
+import { isPositive } from '@/lib/input'
+import { insertBlock } from '@/lib/insert'
+import { PRESETS, type Preset, type Settings } from '@/lib/presets'
 import { cn } from '@/lib/utils'
 
 export type ControlsProps = {
@@ -65,7 +67,7 @@ function NumberInput({
 
 export function FormulaBar(props: ControlsProps) {
   const { settings, onChange, onSwap, fError, gError, rangeError } = props
-  const Tbad = !(parseNumber(settings.T) > 0)
+  const Tbad = !isPositive(settings.T)
   return (
     <div className="flex items-center gap-3">
       <FunctionInput
@@ -198,20 +200,19 @@ export function FormulaEditor(props: ControlsProps & { onPreset: (p: Preset) => 
   const fRef = useRef<HTMLInputElement>(null)
   const gRef = useRef<HTMLInputElement>(null)
   const lastFocused = useRef<'f' | 'g'>('f')
-  const Tbad = !(parseNumber(settings.T) > 0)
+  const Tbad = !isPositive(settings.T)
 
   const keepFocusInInput = (e: React.PointerEvent) => e.preventDefault()
   const insert = (block: string) => {
     const name = lastFocused.current
     const el = (name === 'f' ? fRef : gRef).current
     if (!el) return
-    const v = settings[name]
-    const a = el.selectionStart ?? v.length
-    const b = el.selectionEnd ?? v.length
-    const next = v.slice(0, a) + block + v.slice(b)
-    const caretInsideBrackets = a + block.length - 1
-    const caret = block.endsWith('()') ? caretInsideBrackets : a + block.length
-    onChange({ [name]: next })
+    const typed = settings[name]
+    const { value, caret } = insertBlock(typed, block, {
+      from: el.selectionStart ?? typed.length,
+      to: el.selectionEnd ?? typed.length,
+    })
+    onChange({ [name]: value })
     requestAnimationFrame(() => {
       el.focus()
       el.setSelectionRange(caret, caret)

@@ -1,26 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 
+import { loadedKatex, loadKatex } from '@/lib/load-katex'
 import { cn } from '@/lib/utils'
 
-type Katex = typeof import('katex').default
 type TexProps = { math: string; display?: boolean; className?: string }
 
-let katex: Katex | undefined
-let loading: Promise<Katex> | undefined
-
-function loadKatex(): Promise<Katex> {
-  loading ??= import('@/lib/katex').then(
-    (m) => (katex = m.default),
-    (e: unknown) => {
-      loading = undefined
-      throw e
-    },
-  )
-  return loading
-}
-
 export function Tex({ math, display = false, className }: TexProps) {
-  const [lib, setLib] = useState(katex)
+  const [lib, setLib] = useState(loadedKatex)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (lib) return
