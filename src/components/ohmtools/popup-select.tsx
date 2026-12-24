@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { scrollToPicked } from "./popup-focus";
-import { DrawerTitle, LIST, PopupFrame } from "./popup-frame";
+import { DrawerTitle, LIST, PopupFrame, PopupPlace } from "./popup-frame";
 import { createOpenState, createPopup } from "./popup-root";
 
 export type SelectOption = {
@@ -66,26 +66,28 @@ export function PopupSelect(props: {
           {picked() ? labelOf(picked()!) : props.placeholder}
         </SelectValue>
       </SelectTrigger>
-      <SelectContent
-        {...popup.content}
-        align="start"
-        sideOffset={4}
-        initialFocus={() => list && scrollToPicked(list)}
-        class="compact:min-w-[max(9rem,var(--anchor-width))]"
-      >
-        <PopupFrame popup={popup} list class={LIST}>
-          <DrawerTitle>{props.title}</DrawerTitle>
-          <SelectList
-            ref={(element) => (list = element)}
-            aria-label={props.title}
-            class="flex flex-col narrow:-mx-2"
-          >
-            <For each={props.options} keyed={(option) => option.value}>
-              {(option) => <SelectItem value={option().value}>{labelOf(option())}</SelectItem>}
-            </For>
-          </SelectList>
-        </PopupFrame>
-      </SelectContent>
+      <PopupPlace popup={popup}>
+        <SelectContent
+          {...popup.content}
+          align="start"
+          sideOffset={4}
+          initialFocus={() => list && scrollToPicked(list)}
+          class="compact:min-w-[max(9rem,var(--anchor-width))]"
+        >
+          <PopupFrame popup={popup} list class={LIST}>
+            <DrawerTitle>{props.title}</DrawerTitle>
+            <SelectList
+              ref={(element) => (list = element)}
+              aria-label={props.title}
+              class="flex flex-col narrow:-mx-2"
+            >
+              <For each={props.options} keyed={(option) => option.value}>
+                {(option) => <SelectItem value={option().value}>{labelOf(option())}</SelectItem>}
+              </For>
+            </SelectList>
+          </PopupFrame>
+        </SelectContent>
+      </PopupPlace>
     </Select>
   );
 }

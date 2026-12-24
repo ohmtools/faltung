@@ -10,8 +10,7 @@ import {
   flush,
   onCleanup,
 } from "solid-js";
-import { ignoreDoublePress } from "~/lib/ohmtools/double-press";
-import { focusQuietly } from "~/lib/ohmtools/last-used";
+import { focusQuietly, homeIn, topmost } from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
 import { createOpening, type Opening } from "~/lib/ohmtools/opening";
 import { createStep } from "~/lib/ohmtools/steps";
@@ -95,6 +94,10 @@ export function createPopup(options: PopupOptions) {
     }),
   );
 
+  /** What the app does as it closes may take the popup away, too. */
+  let isGone = false;
+  onCleanup(() => (isGone = true));
+
   /** Asks to close; `true` if it is closed then */
   const leave = (event?: Event) => {
     if (options.open() && leavable() && !isSpent(event)) {
@@ -106,6 +109,8 @@ export function createPopup(options: PopupOptions) {
   };
 
   const onOpenChange = (open: boolean, { reason, event, cancel }: Change) => {
+    // The dialog it is declared in closes: it goes along, and nobody has left it.
+    if (reason === "parent-close") return;
     if (reason === "focus-out") {
       // An effect may have moved the focus, and there is no `flush` in one: `open` follows later.
       cancel();
@@ -116,7 +121,7 @@ export function createPopup(options: PopupOptions) {
       options.onOpenChange(true, event);
       flush();
     } else leave(event);
-    if (options.open() !== open) cancel();
+    if (isGone || options.open() !== open) cancel();
   };
 
   let surface: HTMLElement | undefined;
@@ -124,7 +129,8 @@ export function createPopup(options: PopupOptions) {
     const now = opening();
     return (
       now && {
-        layer: page() && narrow() ? "dialog" : "popup",
+        layer: "popup",
+        isPage: page() && narrow(),
         opening: now,
         back: (shownByBrowser) => {
           if (surface && shownByBrowser) surface.dataset.still = "";
@@ -137,11 +143,10 @@ export function createPopup(options: PopupOptions) {
   });
 
   createEffect(opening, (now) => {
-    if (!now) return undefined;
+    if (!now) return;
     // An editor's element stays, with the way the last opening went out.
     delete surface?.dataset.still;
     surface?.style.removeProperty("--sheet-exit");
-    return () => surface && ignoreDoublePress(surface);
   });
 
   createEffect(
@@ -182,9 +187,9 @@ export function createPopup(options: PopupOptions) {
         return under();
       },
       finalFocus: () => {
-        const opener = lastOpening()?.opener();
-        if (opener) focusQuietly(opener);
-        return opener;
+        const next = homeIn(topmost(), lastOpening()?.opener());
+        if (next) focusQuietly(next);
+        return next;
       },
     },
     /** For the time the content is there */

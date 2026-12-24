@@ -4,7 +4,7 @@ import { sourceOf } from "@ui-sdk/core";
 import { createSignal, Loading, Show } from "solid-js";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
-import { PopupFrame } from "./popup-frame";
+import { PopupFrame, PopupPlace } from "./popup-frame";
 import { createOpenState, createPopup, type OpenState, type PopupTrigger } from "./popup-root";
 
 type Point = { x: number; y: number; width?: number; height?: number };
@@ -46,19 +46,21 @@ export function PopupPopover(props: PopupPopoverProps) {
       <Show when={props.trigger}>
         {(render) => <PopoverTrigger ref={setTrigger} render={render()} />}
       </Show>
-      <PopoverContent
-        {...popup.content}
-        anchor={props.anchor}
-        align={props.align ?? "center"}
-        side={props.side ?? "bottom"}
-        sideOffset={props.trigger ? 4 : 8}
-        initialFocus={staysOutside() ? "none" : () => popup.firstFocus()}
-      >
-        <PopupFrame popup={popup} class={cn("flex flex-col gap-4 p-4 compact:w-72", props.class)}>
-          <PopoverTitle class={props.titleHidden ? "sr-only" : ""}>{props.title}</PopoverTitle>
-          <Loading>{props.children}</Loading>
-        </PopupFrame>
-      </PopoverContent>
+      <PopupPlace popup={popup}>
+        <PopoverContent
+          {...popup.content}
+          anchor={props.anchor}
+          align={props.align ?? "center"}
+          side={props.side ?? "bottom"}
+          sideOffset={props.trigger ? 4 : 8}
+          initialFocus={staysOutside() ? "none" : () => popup.firstFocus()}
+        >
+          <PopupFrame popup={popup} class={cn("flex flex-col gap-4 p-4 compact:w-72", props.class)}>
+            <PopoverTitle class={props.titleHidden ? "sr-only" : ""}>{props.title}</PopoverTitle>
+            <Loading>{props.children}</Loading>
+          </PopupFrame>
+        </PopoverContent>
+      </PopupPlace>
     </Popover>
   );
 }

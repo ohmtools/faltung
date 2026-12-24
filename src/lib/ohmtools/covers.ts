@@ -10,10 +10,6 @@ export type Covering = {
 export const topmost = (covers: readonly Covering[]): Covering | undefined =>
   covers.toSorted((one, other) => one.order - other.order).at(-1);
 
-/** Is it hidden by a page opened after it? */
-export const isUnderPage = (order: number, covers: readonly Covering[]) =>
-  covers.some((one) => one.as === "page" && one.order > order);
-
 /** The sheet that came as another one went: the two must not slide past each other. */
 export const inPlaceOfSheet = (before: readonly Covering[], now: readonly Covering[]) => {
   const sheetsWithout = (some: readonly Covering[], others: readonly Covering[]) =>

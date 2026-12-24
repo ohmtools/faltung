@@ -131,6 +131,10 @@
       border-radius: 10px 10px 0 0;
       transition: translate var(--duration-in) cubic-bezier(0.22, 1, 0.36, 1);
     }
+    /* Toasts stand on it. A page has a bar of its own for them. */
+    [data-popup]:not([data-page], [inert]) {
+      anchor-name: --bottom-bar;
+    }
     [data-popup]::backdrop {
       transition: opacity var(--duration-in) cubic-bezier(0.32, 0.72, 0, 1);
     }

@@ -1,6 +1,6 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-frame.tsx (copied by `ohmtools-design add`, do not edit)
 import type { JSX } from "@solidjs/web";
-import { onSettled, Show } from "solid-js";
+import { type Accessor, createEffect, createSignal, Errored, onSettled, Show } from "solid-js";
 import { cn } from "~/lib/utils";
 import type { PopupState } from "./popup-root";
 
@@ -12,6 +12,61 @@ export const DrawerHandle = (props: { hidden?: boolean }) => (
     </Show>
   </div>
 );
+
+/**
+ * Tells of an open popup whether its place in the app is in the document. Behind a view for errors Solid keeps
+ * what it stands for, with all effects held: an open popup would keep that view `inert`.
+ */
+export function watchPlace(options: {
+  isOpen: Accessor<boolean>;
+  place: () => Node;
+  onChange: (isThere: boolean) => void;
+}) {
+  createEffect(options.isOpen, (isOpen) => {
+    if (!isOpen) return;
+    const changes = new MutationObserver(() => options.onChange(options.place().isConnected));
+    changes.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      changes.disconnect();
+      options.onChange(true);
+    };
+  });
+}
+
+/** Around UI SDK's content of every popup, which is there only while its place in the app is. */
+export function PopupPlace(props: { popup: PopupState; children: JSX.Element }) {
+  const place = document.createTextNode("");
+  const [isThere, setThere] = createSignal(true, { ownedWrite: true });
+  watchPlace({
+    isOpen: () => props.popup.opening() !== undefined,
+    place: () => place,
+    onChange: setThere,
+  });
+  // Taking away what has failed mends a boundary, so the app's gets the error from here, once.
+  let failure: { error: unknown } | undefined;
+  const PassOn = () => {
+    const passed = failure;
+    failure = undefined;
+    if (passed) throw passed.error;
+    return null;
+  };
+  return (
+    <>
+      {place}
+      <Show when={isThere()} fallback={<PassOn />}>
+        <Errored
+          fallback={(error) => {
+            failure = { error: error() };
+            setThere(false);
+            return null;
+          }}
+        >
+          {props.children}
+        </Errored>
+      </Show>
+    </>
+  );
+}
 
 /**
  * The inside of every popup: a drawer's handle and the one part that scrolls, which carries the app's

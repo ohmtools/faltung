@@ -40,7 +40,7 @@ const TabsList = (props: TabsListProps) => {
       <TabsPrimitive.TabsList
         {...props}
         class={cn(
-          "isolate rounded-lg p-[3px] h-9 inline-flex w-fit items-center justify-center bg-muted text-muted-foreground",
+          "isolate rounded-lg p-[3px] h-9 min-h-9 inline-flex w-fit items-center justify-center bg-muted text-muted-foreground",
           props.class,
         )}
       />

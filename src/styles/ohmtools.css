@@ -216,6 +216,12 @@
   }
 }
 
+@layer base {
+  body {
+    @apply wrap-break-word;
+  }
+}
+
 @utility popup-glass {
   background-color: color-mix(in oklab, var(--popover) 72%, transparent);
   -webkit-backdrop-filter: blur(24px) saturate(1.5);

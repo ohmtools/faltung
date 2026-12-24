@@ -15,7 +15,7 @@ import {
 import type { Opening } from "~/lib/ohmtools/opening";
 import { cn } from "~/lib/utils";
 import { scrollToPicked } from "./popup-focus";
-import { DrawerTitle, LIST, PopupFrame } from "./popup-frame";
+import { DrawerTitle, LIST, PopupFrame, PopupPlace } from "./popup-frame";
 import { createOpenState, createPopup, type OpenState, type PopupTrigger } from "./popup-root";
 
 /** What can be done with something. Choosing an entry runs it and closes the menu. */
@@ -46,20 +46,22 @@ export function PopupMenu(
   return (
     <DropdownMenu {...popup.root} modal={popup.narrow() || "pointer"}>
       <DropdownMenuTrigger ref={setTrigger} render={props.trigger} />
-      <DropdownMenuContent
-        {...popup.content}
-        onFocusIn={focusPickedOnce}
-        aria-label={props.title}
-        align={props.align ?? "start"}
-        class="compact:min-w-[max(8rem,var(--anchor-width))]"
-      >
-        <PopupFrame popup={popup} list class={cn(LIST, props.class)}>
-          <DrawerTitle hidden={props.titleHidden}>{props.title}</DrawerTitle>
-          <div class="flex flex-col narrow:-mx-2">
-            <Loading>{props.children}</Loading>
-          </div>
-        </PopupFrame>
-      </DropdownMenuContent>
+      <PopupPlace popup={popup}>
+        <DropdownMenuContent
+          {...popup.content}
+          onFocusIn={focusPickedOnce}
+          aria-label={props.title}
+          align={props.align ?? "start"}
+          class="compact:min-w-[max(8rem,var(--anchor-width))]"
+        >
+          <PopupFrame popup={popup} list class={cn(LIST, props.class)}>
+            <DrawerTitle hidden={props.titleHidden}>{props.title}</DrawerTitle>
+            <div class="flex flex-col narrow:-mx-2">
+              <Loading>{props.children}</Loading>
+            </div>
+          </PopupFrame>
+        </DropdownMenuContent>
+      </PopupPlace>
     </DropdownMenu>
   );
 }

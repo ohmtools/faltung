@@ -27,7 +27,7 @@ const FieldLabel = (props: FieldLabelProps) => (
   <FieldPrimitive.FieldLabel
     {...props}
     class={cn(
-      "gap-2 text-sm leading-snug font-medium data-disabled:pointer-events-none data-disabled:opacity-50 flex w-fit items-center select-none",
+      "gap-2 text-sm leading-snug font-medium wrap-anywhere data-disabled:pointer-events-none data-disabled:opacity-50 flex w-fit items-center select-none",
       props.class,
     )}
   />

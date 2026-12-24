@@ -4,7 +4,14 @@ import { type JSX, Portal } from "@solidjs/web";
 import { createEffect, createMemo, createSignal, flush, Show, useContext } from "solid-js";
 import { controlsIn, opensKeyboard } from "~/lib/ohmtools/controls";
 import { goesBack } from "~/lib/ohmtools/escape";
-import { focusIsLost, focusQuietly, pressedButtons, takesFocus } from "~/lib/ohmtools/last-used";
+import {
+  focusIsLost,
+  focusQuietly,
+  lastUsedIn,
+  pressedButtons,
+  takesFocus,
+  topmost,
+} from "~/lib/ohmtools/last-used";
 import { createLevel } from "~/lib/ohmtools/level";
 import type { Opening } from "~/lib/ohmtools/opening";
 import { cn } from "~/lib/utils";
@@ -59,7 +66,8 @@ export function Cover(props: CoverProps) {
     const opening = covering();
     return (
       opening && {
-        layer: isPage() || place.isUnderPage() ? "page" : "popup",
+        layer: "cover",
+        isPage: isPage(),
         opening,
         back: (shown) => {
           shownByBrowser = shown;
@@ -75,7 +83,8 @@ export function Cover(props: CoverProps) {
     const opening = covering();
     return opening && isPage() && props.onBack
       ? {
-          layer: "sub",
+          layer: "view",
+          isPage: true,
           opening,
           back: (shown) => {
             props.onBack?.(shown);
@@ -137,36 +146,32 @@ function Region(
   });
   const look = () => (props.as === "column" ? undefined : props.as);
 
-  let focusedFor: number | undefined;
-  let coveredAs: CoverProps["as"] | undefined;
+  const isOnTop = createMemo(
+    () => props.opening !== undefined && look() !== undefined && !covered(),
+  );
+  let shownAs: CoverProps["as"] | undefined;
   createEffect(
-    () => ({
-      order: props.opening?.order,
-      as: props.as,
-      covered: covered(),
-    }),
-    ({ order, as, covered }, before) => {
-      if (covered) coveredAs ??= as;
-      if (order === undefined || covered) return;
-      const turned = coveredAs !== undefined && coveredAs !== as;
-      coveredAs = undefined;
-      const isNew = focusedFor !== order;
-      focusedFor = order;
-      const staysBeside = as === "column" && (isNew || before?.as === "column");
+    () => ({ isOnTop: isOnTop(), as: props.as }),
+    ({ isOnTop, as }, before) => {
+      if (!isOnTop) return;
+      const isTurned = shownAs !== undefined && shownAs !== as;
+      shownAs = as;
+      if (before?.isOnTop) return;
       // Later than what gives the focus back and what focuses itself.
       queueMicrotask(() => {
-        const isInside = element.contains(document.activeElement);
-        // In its new form the control that is focused again may be out of sight.
-        if (turned && isInside) document.activeElement?.scrollIntoView({ block: "nearest" });
-        if (staysBeside || !element.isConnected || (!focusIsLost() && (isInside || !isNew))) return;
-        const first =
-          as === "page" || as === "column"
-            ? undefined
-            : controlsIn(element).find((one) => !opensKeyboard(one));
-        focusQuietly(props.firstFocus?.() ?? first ?? element);
+        if (topmost() !== element) return;
+        if (focusIsLost() || !element.contains(document.activeElement))
+          focusQuietly(lastUsedIn(element) ?? firstFocus());
+        // In its new form what was used last may be out of sight.
+        if (isTurned) document.activeElement?.scrollIntoView({ block: "nearest" });
       });
     },
   );
+  const firstFocus = () =>
+    props.firstFocus?.() ??
+    (props.as === "page"
+      ? element
+      : (controlsIn(element).find((one) => !opensKeyboard(one)) ?? element));
 
   // After a popup's own listener, which is the document's.
   createEventListener(
@@ -193,7 +198,7 @@ function Region(
       const isNew = left !== before?.left;
       if (isNew && (element.contains(document.activeElement) || (covers && focusIsLost()))) {
         const wasPressed = (one: HTMLElement) => one.ariaPressed === "false" && takesFocus(one);
-        const next = left.opener() ?? pressed.find(wasPressed);
+        const next = lastUsedIn(topmost(), left.opener() ?? pressed.find(wasPressed));
         if (next) focusQuietly(next);
       }
       const moving = covers && !covered && !props.leavesAtOnce() ? element.getAnimations() : [];
@@ -213,6 +218,7 @@ function Region(
     <>
       <Show when={props.as === "sheet" || props.as === "dialog"}>
         <div
+          data-surface=""
           inert={covered() || !props.opening}
           data-closing={closing()}
           data-still={still()}
@@ -227,6 +233,8 @@ function Region(
       </Show>
       <div
         ref={element}
+        data-surface=""
+        data-cover={props.as}
         role={props.as === "sheet" || props.as === "dialog" ? "dialog" : "region"}
         aria-label={props.title}
         tabindex={-1}

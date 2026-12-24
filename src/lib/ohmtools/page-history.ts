@@ -1,10 +1,10 @@
 // ohmtools/design: solid/src/lib/ohmtools/page-history.ts (copied by `ohmtools-design add`, do not edit)
-/** What covers the app: a page, a view on it, a dialog shown as a page, a popup */
-export type Layer = "page" | "sub" | "dialog" | "popup";
-
 export type Level = {
-  layer: Layer;
-  /** The number of its opening, for a view that of its page: of the same layer the later one lies on top. */
+  /** Popups lie over all else, a view over its page. */
+  layer: "cover" | "view" | "popup";
+  /** Does it fill the screen? Unless something open does, back means the app again. */
+  isPage: boolean;
+  /** The number of its opening, for a view that of its page: the later one lies on top. */
   order: number;
   /** Runs when back has left it. `false`: it stays open. */
   back: (shownByBrowser: boolean) => boolean;
@@ -33,15 +33,14 @@ const WAITING: Doing = { kind: "waitingForPress" };
 const MARK = "ohmtools-level";
 const isOurs = (entry: Entry) => entry.getState() === MARK;
 
-const HEIGHT = { page: 0, sub: 0, dialog: 1, popup: 2 };
-
 function levelsWithEntry(open: readonly Level[]): readonly Level[] {
-  if (open.every((one) => one.layer === "popup")) return [];
+  if (!open.some(({ isPage }) => isPage)) return [];
+  const isIn = (layer: Level["layer"], one: Level) => Number(one.layer === layer);
   return open.toSorted(
     (one, other) =>
-      HEIGHT[one.layer] - HEIGHT[other.layer] ||
+      isIn("popup", one) - isIn("popup", other) ||
       one.order - other.order ||
-      Number(one.layer === "sub") - Number(other.layer === "sub"),
+      isIn("view", one) - isIn("view", other),
   );
 }
 

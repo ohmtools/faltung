@@ -3,7 +3,6 @@ import type { JSX } from "@solidjs/web";
 import { ChevronLeft } from "@lucide/solid";
 import { createEffect, createMemo, Loading, Show, useContext } from "solid-js";
 import { Button } from "~/components/ui/button";
-import { focusIsLost, focusQuietly, lastUsed, takesFocus } from "~/lib/ohmtools/last-used";
 import { createOpening } from "~/lib/ohmtools/opening";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { Cover } from "./cover";
@@ -36,9 +35,7 @@ export function Page(props: {
         onBack={() => (props.onBack ?? props.onClose)()}
         actions={props.actions}
       />
-      <PageContent title={props.title} inSubView={props.onBack !== undefined}>
-        {props.children}
-      </PageContent>
+      <PageContent inSubView={props.onBack !== undefined}>{props.children}</PageContent>
     </Cover>
   );
 }
@@ -77,12 +74,10 @@ export function PageHeader(props: {
   );
 }
 
-type Main = { of: string | undefined; top: number; ledIn?: HTMLElement | undefined };
+type Main = { of: string | undefined; top: number };
 
-/** What scrolls in a page and in a panel, and what has the focus if a view takes the focused control along */
+/** What scrolls in a page and in a panel, and has the focus if a view takes the focused control along */
 export function PageContent(props: {
-  /** Another title means another view. */
-  title: string;
   /** What is shown in turn: each begins at its beginning, as a sub view does. */
   of?: string;
   inSubView: boolean;
@@ -94,24 +89,20 @@ export function PageContent(props: {
   const main = createMemo<Main>((before) => {
     const [of, isSubNow] = [props.of, isSub()];
     if (!before || before.of !== of) return { of, top: 0 };
-    return isSubNow ? { of, top: element?.scrollTop ?? 0, ledIn: lastUsed()[0] } : before;
+    return isSubNow ? { of, top: element?.scrollTop ?? 0 } : before;
   });
   createEffect(
-    () => ({ isSub: isSub(), main: main(), title: props.title, hadFocus: !focusIsLost() }),
-    ({ isSub, main, hadFocus }, before) => {
-      if (!element || !before) return;
-      const comesBack = before.isSub && !isSub;
-      if (isSub !== before.isSub || main.of !== before.main.of)
+    () => ({ isSub: isSub(), main: main() }),
+    ({ isSub, main }, before) => {
+      if (element && before && (isSub !== before.isSub || main.of !== before.main.of))
         element.scrollTop = isSub ? 0 : main.top;
-      if (!hadFocus || !focusIsLost()) return;
-      const { ledIn } = main;
-      const canReturn = comesBack && ledIn && element.contains(ledIn) && takesFocus(ledIn);
-      focusQuietly(canReturn ? ledIn : element);
     },
   );
   return (
     <div
       ref={element}
+      data-surface={props.inSubView ? "" : undefined}
+      data-cover-scroller=""
       tabindex={-1}
       class="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] outline-none compact:px-6"
     >

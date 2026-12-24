@@ -18,7 +18,7 @@ import { Button } from "~/components/ui/button";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
 import { WordsContext } from "~/lib/ohmtools/words-context";
-import { DrawerHandle } from "./popup-frame";
+import { DrawerHandle, watchPlace } from "./popup-frame";
 import { createPopup } from "./popup-root";
 
 /**
@@ -38,10 +38,16 @@ export function PageEditor(props: {
   const fits = createMemo(() => props.fits ?? step() === "wide");
   let surface!: HTMLDivElement;
   let closeButton: HTMLButtonElement | undefined;
+  const [isThere, setThere] = createSignal(true, { ownedWrite: true });
   // What is closed by the content coming to fit is not opened by its not fitting any more.
   const sheet = createMemo(() =>
-    fits() ? undefined : untrack(() => createSheet(() => closeButton)),
+    fits() || !isThere() ? undefined : untrack(() => createSheet(() => closeButton)),
   );
+  watchPlace({
+    isOpen: () => sheet()?.isOpen() ?? false,
+    place: () => surface,
+    onChange: setThere,
+  });
 
   createEffect(fits, (fits) => {
     if (!fits) return;
@@ -125,6 +131,7 @@ function createSheet(closeButton: () => HTMLElement | undefined) {
       },
     }),
     leave: popup.leave,
+    isOpen,
     isDrawer: () => isOpen() && popup.narrow(),
     content: root.slot(
       "content",

@@ -129,11 +129,11 @@ export function Area<Key extends string>(props: {
                   class="size-5 shrink-0 text-muted-foreground wide:size-4"
                 />
                 <span class="flex h-full min-w-0 flex-1 items-center gap-2 border-b text-left group-last:border-b-0 wide:border-b-0">
-                  <span class="flex-1 truncate">{section().label}</span>
-                  <span class="truncate text-xs font-normal text-muted-foreground empty:hidden wide:hidden">
+                  <span class="truncate">{section().label}</span>
+                  <span class="min-w-0 flex-1 truncate text-end text-xs font-normal text-muted-foreground empty:hidden wide:hidden">
                     {section().note}
                   </span>
-                  <ChevronRight class="size-4 shrink-0 text-muted-foreground wide:hidden" />
+                  <ChevronRight class="ms-auto size-4 shrink-0 text-muted-foreground wide:hidden" />
                 </span>
               </button>
             )}
@@ -159,6 +159,7 @@ export function Area<Key extends string>(props: {
             return (
               <div
                 data-section
+                data-surface=""
                 class="relative row-start-2 divide-y overflow-y-auto px-4 pb-[env(safe-area-inset-bottom)] [grid-column:1] compact:px-6 wide:pb-0 wide:[grid-column:2] wide:short:px-5"
                 onFocusIn={() => workIn(value)}
                 onPointerDown={() => workIn(value)}
