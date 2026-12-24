@@ -91,7 +91,7 @@ test.describe("without motion", () => {
     await app.goTo(m.guide);
     await page.getByRole("slider", { name: m.time }).press("End");
     await page.getByRole("button", { name: m.example("Rechteck ∗ Exp-Abfall") }).click();
-    await page.getByRole(isMobile ? "button" : "menuitem", { name: "Gauß ∗ Gauß" }).click();
+    await page.getByRole(isMobile ? "button" : "menuitemradio", { name: "Gauß ∗ Gauß" }).click();
     await expect(page.getByRole("button", { name: m.example("Gauß ∗ Gauß") })).toBeVisible();
     // 2.5 T lies outside of this example's range
     await expect(app.t).toHaveText("t = 0,400 T");
@@ -112,7 +112,9 @@ test("another example goes through the steps and on into the animator", async ({
   const drawn = await stillPictureOf(plot);
 
   await page.getByRole("button", { name: m.example("Rechteck ∗ Exp-Abfall") }).click();
-  await page.getByRole(isMobile ? "button" : "menuitem", { name: "Exp-Abfall ∗ Rechteck" }).click();
+  await page
+    .getByRole(isMobile ? "button" : "menuitemradio", { name: "Exp-Abfall ∗ Rechteck" })
+    .click();
   await expect(
     page.getByRole("button", { name: m.example("Exp-Abfall ∗ Rechteck") }),
   ).toBeVisible();

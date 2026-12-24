@@ -102,7 +102,7 @@ export class App {
       await this.closeEditor();
     } else {
       await this.page.getByRole("button", { name: m.examples }).click();
-      await this.page.getByRole("menuitem", { name }).click();
+      await this.page.getByRole("menuitemradio", { name }).click();
     }
   }
 }

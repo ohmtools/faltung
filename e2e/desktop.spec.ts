@@ -166,7 +166,7 @@ test("light and dark follow the device at once, in the plot, too", async ({ app,
 test("the menu of examples stands in the header, and an example keeps T", async ({ app, page }) => {
   await app.open({ f: "t", g: "t", T: "2", a: "-1", b: "1" });
   await page.getByRole("button", { name: m.examples }).click();
-  await expect(page.getByRole("menuitem")).toHaveText([
+  await expect(page.getByRole("menuitemradio")).toHaveText([
     "Rechteck ∗ Rechteck",
     "Rechteck ∗ Dreieck",
     "Rechteck ∗ Exp-Abfall",
@@ -179,8 +179,12 @@ test("the menu of examples stands in the header, and an example keeps T", async 
     "RC-Glied ∗ Sprung",
     "Rechteck ∗ Dirac-Kamm",
   ]);
-  await page.getByRole("menuitem", { name: "Rechteck ∗ Dreieck" }).click();
+  const checked = page.getByRole("menuitemradio", { checked: true });
+  await expect(checked).toHaveCount(0);
+  await page.getByRole("menuitemradio", { name: "Rechteck ∗ Dreieck" }).click();
   await app.expectFields({ f: "rect(t/T)", g: "tri(t/T)", T: "2", a: "-2.5", b: "2.5" });
+  await page.getByRole("button", { name: m.examples }).click();
+  await expect(checked).toHaveText("Rechteck ∗ Dreieck");
 });
 
 test("the reference of the functions opens beside the fields", async ({ app, page }) => {
