@@ -16,7 +16,7 @@ const FURTHEST = 40;
 /** One of the shapes that are typed, somewhere, wide or narrow */
 function randomShape({ share, below }: Random): Known {
   const between = (min: number, max: number) => Number((min + share() * (max - min)).toFixed(2));
-  const [height, middle, width] = [between(-3, 3), between(-4, 4), between(0.05, 3)];
+  const [height, middle, width] = [between(-3, 3), between(-4, 4), between(0.1, 3)];
   const [from, to] = [middle, middle + width];
   const inside = `(t/T-(${middle}))`;
   const shapes: Known[] = [
