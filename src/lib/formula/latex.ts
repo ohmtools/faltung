@@ -32,23 +32,23 @@ const inBrackets = (tex: string) => `\\left(${tex}\\right)`;
 
 const within = ({ tex, binds }: Written, least: number) => (binds < least ? inBrackets(tex) : tex);
 
-/** Two signs in a row are hard to read: 2·(−t) */
-const afterSign = (written: Written, least: number) =>
+/** Beside another sign a minus is hard to read: 2·(−t), (−t) mod 2 */
+const besideSign = (written: Written, least: number) =>
   written.tex.startsWith("-") ? inBrackets(written.tex) : within(written, least);
 
 const inARow = (left: Tree, sign: string, right: Tree, binds: number): Written => ({
-  tex: `${within(write(left), binds)} ${sign} ${afterSign(write(right), binds + 1)}`,
+  tex: `${within(write(left), binds)} ${sign} ${besideSign(write(right), binds + 1)}`,
   binds,
 });
 
-/** Two numbers beside each other would be another number, or a mixed one: 2·½ */
-function besideEachOther(left: Tree, right: Tree): Written {
-  const [before, after] = [
-    within(write(left), PRODUCT_WITHOUT_SIGN),
-    afterSign(write(right), PREFIX),
-  ];
+function product(left: Tree, right: Tree): Written {
+  const before = within(write(left), PRODUCT_WITHOUT_SIGN);
+  const after = besideSign(write(right), PREFIX);
+  /** Two numbers beside each other would be another number, or a mixed one: 2·½ */
   const needsSign = /^(\\frac{)*\d/.test(after) && !before.endsWith("\\right)");
-  return { tex: `${before} ${needsSign ? "\\cdot " : ""}${after}`, binds: PRODUCT_WITHOUT_SIGN };
+  return needsSign
+    ? inARow(left, "\\cdot", right, PRODUCT)
+    : { tex: `${before} ${after}`, binds: PRODUCT_WITHOUT_SIGN };
 }
 
 function number(value: number): Written {
@@ -70,12 +70,14 @@ function call({ name, args }: Call): Written {
     case "^":
       return { tex: `${within(first, WHOLE)}^{${second.tex}}`, binds: POWER };
     case "%":
+      if (args[0].kind === "negative")
+        return write({ kind: "negative", of: { kind: "call", name, args: [args[0].of] } });
       return { tex: `${within(first, WHOLE)}\\,\\%`, binds: POWER };
     case "¬":
-      return { tex: `\\lnot ${afterSign(first, PREFIX)}`, binds: PREFIX };
+      return { tex: `\\lnot ${besideSign(first, PREFIX)}`, binds: PREFIX };
     case "mod":
       return {
-        tex: `${within(first, PRODUCT_WITHOUT_SIGN)} \\bmod ${afterSign(second, PRODUCT_WITHOUT_SIGN)}`,
+        tex: `${besideSign(first, PRODUCT_WITHOUT_SIGN)} \\bmod ${besideSign(second, PRODUCT_WITHOUT_SIGN)}`,
         binds: MOD,
       };
     case "∧":
@@ -110,7 +112,7 @@ function write(tree: Tree): Written {
       return { tex: `\\delta${inBrackets(write(tree.of).tex)}`, binds: WHOLE };
     case "negative":
       return {
-        tex: `-${afterSign(write(tree.of), PRODUCT_WITHOUT_SIGN)}`,
+        tex: `-${besideSign(write(tree.of), PRODUCT_WITHOUT_SIGN)}`,
         binds: PRODUCT_WITHOUT_SIGN,
       };
     case "sum":
@@ -119,7 +121,7 @@ function write(tree: Tree): Written {
       return inARow(tree.left, "-", tree.right, SUM);
     case "product":
       return tree.isWithoutSign
-        ? besideEachOther(tree.left, tree.right)
+        ? product(tree.left, tree.right)
         : inARow(tree.left, "\\cdot", tree.right, PRODUCT);
     case "quotient":
       return {

@@ -1,6 +1,6 @@
 import type { Tree } from "./tree";
 
-/** All of `at`, or those that lie `every` apart, one of them at `from` */
+/** Each by itself, or those that lie `every` apart, one of them at `from` */
 export type Levels = readonly number[] | { from: number; every: number };
 
 /** The value may jump or bend where `of` reaches one of the levels. */
@@ -52,7 +52,8 @@ const TABLE = {
   atan: of(Math.atan, "\\arctan"),
   atan2: {
     takes: [2, 2],
-    value: Math.atan2,
+    // For JavaScript −0 is not 0: the angle would be −π instead of π.
+    value: (y, x) => Math.atan2(y + 0, x + 0),
     tex: upright("atan2"),
     edges: (y, x) => [y, x].flatMap(at(0)),
   },
@@ -93,10 +94,12 @@ const TABLE = {
   "^": {
     takes: [2, 2],
     value: (base, exponent) => base ** exponent,
-    edges: (base, exponent) =>
-      exponent.kind === "number" && Number.isInteger(exponent.value) && exponent.value >= 0
-        ? []
-        : [{ of: base, at: [0] }],
+    edges(base, exponent) {
+      const isPolynomial =
+        exponent.kind === "number" && Number.isInteger(exponent.value) && exponent.value >= 0;
+      const isNeverZero = base.kind === "number" && base.value !== 0;
+      return isPolynomial || isNeverZero ? [] : [base, exponent].flatMap(at(0));
+    },
   },
   "%": of((x) => x / 100),
   "¬": of((x) => truth(!x)),

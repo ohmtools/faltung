@@ -52,3 +52,24 @@ export const dependsOnT = (tree: Tree): boolean =>
 
 export const hasImpulse = (tree: Tree): boolean =>
   tree.kind === "impulse" || partsOf(tree).some(hasImpulse);
+
+function partsWithoutImpulse(tree: Tree): Tree[] {
+  switch (tree.kind) {
+    case "negative":
+    case "sum":
+    case "difference":
+      return [];
+    case "product":
+      return hasImpulse(tree.left) ? [tree.right] : [];
+    case "quotient":
+      return [tree.right];
+    case "condition":
+      return [tree.when];
+    default:
+      return partsOf(tree);
+  }
+}
+
+/** Whether an impulse that is a part of the tree itself, not of its parts, means nothing there */
+export const hasImpulseOutOfPlace = (tree: Tree): boolean =>
+  partsWithoutImpulse(tree).some(hasImpulse) || (tree.kind === "impulse" && !dependsOnT(tree.of));
