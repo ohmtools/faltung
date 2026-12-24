@@ -1,0 +1,52 @@
+// ohmtools/design: solid/src/components/ui/toast.tsx (copied by `ohmtools-design add`, do not edit)
+import { CircleCheck, Info, LoaderCircle, OctagonX, TriangleAlert, X } from "@lucide/solid";
+import { type ComponentProps, Dynamic } from "@solidjs/web";
+import * as ToastPrimitive from "@ui-sdk/solid/toast";
+import { useContext } from "solid-js";
+import { Button } from "~/components/ui/button";
+import { WordsContext } from "~/lib/ohmtools/words-context";
+
+const ICONS = {
+  default: undefined,
+  success: CircleCheck,
+  info: Info,
+  warning: TriangleAlert,
+  error: OctagonX,
+  loading: LoaderCircle,
+};
+
+/** Shows the toasts of one queue at one place. */
+export function Toaster(
+  props: Pick<ComponentProps<typeof ToastPrimitive.ToastRegion>, "toaster" | "side" | "align">,
+) {
+  const words = useContext(WordsContext);
+  return (
+    <ToastPrimitive.ToastRegion
+      toaster={props.toaster}
+      side={props.side}
+      align={props.align}
+      aria-label={words().notifications}
+      expanded
+      class="group/toaster fixed h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.75rem)] w-89 outline-none [--margin:1rem] data-[align=end]:right-[max(var(--margin),env(safe-area-inset-right))] data-[side=bottom]:bottom-[calc(max(var(--keyboard-inset,0px),env(safe-area-inset-bottom)-var(--margin),anchor(--bottom-bar_top,0px))+var(--margin))] data-[side=top]:top-[max(var(--margin),env(safe-area-inset-top))] narrow:w-[calc(100vw-2rem)] compact:[--margin:1.5rem]"
+    >
+      {(item) => (
+        <ToastPrimitive.Toast class="absolute inset-x-0 flex h-(--toast-height) popup-glass [translate:var(--toast-swipe-x,0px)_calc(var(--y)+var(--toast-swipe-y,0px))] items-center gap-1.5 rounded-lg border border-foreground/30 p-4 text-sm text-popover-foreground transition-[translate,opacity] duration-(--duration-out) ease-move outline-none select-none [--offset:calc(var(--toast-offset)+var(--toast-index)*0.75rem)] group-data-[side=bottom]/toaster:bottom-0 group-data-[side=bottom]/toaster:[--y:calc(-1*var(--offset))] group-data-[side=top]/toaster:top-0 group-data-[side=top]/toaster:[--y:var(--offset)] focus-visible:ring-3 focus-visible:ring-ring/50 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:opacity-0 group-data-[side=bottom]/toaster:data-starting-style:[--y:100%] group-data-[side=top]/toaster:data-starting-style:[--y:-100%] data-swiping:transition-none">
+          <Dynamic component={ICONS[item.type]} class="size-4 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <ToastPrimitive.ToastTitle class="font-medium" />
+            <ToastPrimitive.ToastDescription class="text-xs text-muted-foreground" />
+          </div>
+          <ToastPrimitive.ToastAction render={(part) => <Button {...part} size="xs" />} />
+          {item.duration === Infinity && (
+            <ToastPrimitive.ToastClose
+              aria-label={words().close}
+              class="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border border-foreground/30 bg-popover outline-none after:absolute after:-inset-2.5 focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <X class="size-3" />
+            </ToastPrimitive.ToastClose>
+          )}
+        </ToastPrimitive.Toast>
+      )}
+    </ToastPrimitive.ToastRegion>
+  );
+}

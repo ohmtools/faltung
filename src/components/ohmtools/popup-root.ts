@@ -1,0 +1,200 @@
+// ohmtools/design: solid/src/components/ohmtools/popup-root.ts (copied by `ohmtools-design add`, do not edit)
+import { bindViewport } from "@ui-sdk/core";
+import type { ComponentProps, JSX } from "@solidjs/web";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createRoot,
+  createSignal,
+  flush,
+  onCleanup,
+} from "solid-js";
+import { ignoreDoublePress } from "~/lib/ohmtools/double-press";
+import { focusQuietly } from "~/lib/ohmtools/last-used";
+import { createLevel } from "~/lib/ohmtools/level";
+import { createOpening, type Opening } from "~/lib/ohmtools/opening";
+import { createStep } from "~/lib/ohmtools/steps";
+import { swipeAway } from "~/lib/ohmtools/swipe";
+import { type FirstFocus, firstFocus } from "./popup-focus";
+
+/** Gets what makes a control the trigger, to spread on it: `(trigger) => <Button {...trigger}>…</Button>` */
+export type PopupTrigger = (trigger: ComponentProps<"button">) => JSX.Element;
+
+export type PopupOptions = {
+  /** Where it is from compact on: at its trigger, in the middle of the window or at its right edge */
+  place: "anchored" | "centred" | "side";
+  open: Accessor<boolean>;
+  /** A wish: the popup stays as it is if `open` does not follow at once. */
+  onOpenChange: (open: boolean, event?: Event) => void;
+  /** `false`: only its own buttons leave it. */
+  leavable?: Accessor<boolean>;
+  /** On phones a page of its own instead of a drawer */
+  page?: Accessor<boolean>;
+  /** What it hangs on, scrolled into sight when a phone is turned */
+  anchor?: Accessor<Element | undefined>;
+};
+
+/** The state an app may hold itself: with `open` it does, without it the popup holds its own. */
+export type OpenState = {
+  open?: boolean | undefined;
+  onOpenChange?: ((open: boolean, event?: Event) => void) | undefined;
+};
+
+export function createOpenState(props: OpenState): Pick<PopupOptions, "open" | "onOpenChange"> {
+  const [own, setOwn] = createSignal(false);
+  return {
+    open: () => props.open ?? own(),
+    onOpenChange: (open, event) => {
+      setOwn(open);
+      props.onOpenChange?.(open, event);
+    },
+  };
+}
+
+/** What UI SDK says about a change */
+type Change = { reason: string; event?: Event | undefined; cancel: () => void };
+
+/** The press that has left a popup. It leaves no second one, neither one beside both nor a held Esc. */
+let spent: Event | undefined;
+const isSpent = (event: Event | undefined) =>
+  event !== undefined && (event === spent || (event instanceof KeyboardEvent && event.repeat));
+
+type Shown = { order: number; place: PopupOptions["place"] };
+/** One for all, as the browser's top layer is */
+const [popups, setPopups] = createRoot(() =>
+  createSignal<readonly Accessor<Shown | undefined>[]>([], { ownedWrite: true }),
+);
+
+/** What lies under an open popup, also while that moves out: something dark or only what hangs at a trigger */
+function createUnder(popup: Accessor<Shown | undefined>) {
+  setPopups((others) => [...others, popup]);
+  onCleanup(() => setPopups((others) => others.filter((one) => one !== popup)));
+  return createMemo<"dark" | "anchored" | undefined>((before) => {
+    const own = popup();
+    if (!own) return before;
+    const under = popups().flatMap((other) => other() ?? []);
+    const places = under.filter(({ order }) => order < own.order).map(({ place }) => place);
+    if (places.length === 0) return undefined;
+    return places.every((place) => place === "anchored") ? "anchored" : "dark";
+  });
+}
+
+/** What every popup does: spread `root` and `content` on UI SDK's parts and put a `PopupFrame` in. */
+export function createPopup(options: PopupOptions) {
+  const step = createStep();
+  const narrow = createMemo(() => step() === "narrow");
+  const leavable = () => options.leavable?.() ?? true;
+  const page = () => options.page?.() ?? false;
+  const opening = createOpening(options.open);
+  const lastOpening = createMemo<Opening | undefined>((before) => opening() ?? before);
+  const under = createUnder(
+    createMemo(() => {
+      const now = opening();
+      return now && { order: now.order, place: options.place };
+    }),
+  );
+
+  /** Asks to close; `true` if it is closed then */
+  const leave = (event?: Event) => {
+    if (options.open() && leavable() && !isSpent(event)) {
+      options.onOpenChange(false, event);
+      flush();
+      if (!options.open()) spent = event;
+    }
+    return !options.open();
+  };
+
+  const onOpenChange = (open: boolean, { reason, event, cancel }: Change) => {
+    if (reason === "focus-out") {
+      // An effect may have moved the focus, and there is no `flush` in one: `open` follows later.
+      cancel();
+      if (leavable()) options.onOpenChange(false, event);
+      return;
+    }
+    if (open) {
+      options.onOpenChange(true, event);
+      flush();
+    } else leave(event);
+    if (options.open() !== open) cancel();
+  };
+
+  let surface: HTMLElement | undefined;
+  createLevel(() => {
+    const now = opening();
+    return (
+      now && {
+        layer: page() && narrow() ? "dialog" : "popup",
+        opening: now,
+        back: (shownByBrowser) => {
+          if (surface && shownByBrowser) surface.dataset.still = "";
+          const left = leave();
+          if (!left) delete surface?.dataset.still;
+          return left;
+        },
+      }
+    );
+  });
+
+  createEffect(opening, (now) => {
+    if (!now) return undefined;
+    // An editor's element stays, with the way the last opening went out.
+    delete surface?.dataset.still;
+    surface?.style.removeProperty("--sheet-exit");
+    return () => surface && ignoreDoublePress(surface);
+  });
+
+  createEffect(
+    () => ({ narrow: narrow(), anchor: options.open() ? options.anchor?.() : undefined }),
+    ({ narrow, anchor }, before) => {
+      if (before?.narrow && !narrow) anchor?.scrollIntoView({ block: "nearest" });
+    },
+  );
+
+  return {
+    opening,
+    narrow,
+    page,
+    leavable,
+    leave,
+    firstFocus: (options: Omit<FirstFocus, "narrow"> = {}) =>
+      surface && firstFocus(surface, { ...options, narrow: narrow() }),
+    root: {
+      // In its place a covered part of the shell would make it `inert`.
+      container: document.body,
+      get open() {
+        return options.open();
+      },
+      onOpenChange,
+      get dismissible() {
+        return leavable();
+      },
+    },
+    content: {
+      ref: (element: HTMLElement) => {
+        surface = element;
+      },
+      "data-popup": options.place,
+      get "data-page"() {
+        return page() ? "" : undefined;
+      },
+      get "data-over"() {
+        return under();
+      },
+      finalFocus: () => {
+        const opener = lastOpening()?.opener();
+        if (opener) focusQuietly(opener);
+        return opener;
+      },
+    },
+    /** For the time the content is there */
+    attach() {
+      if (!surface) return undefined;
+      swipeAway(surface, { may: () => narrow() && !page() && leavable(), leave });
+      // A dialog's part does this itself.
+      return options.place === "anchored" ? bindViewport(surface) : undefined;
+    },
+  };
+}
+
+export type PopupState = ReturnType<typeof createPopup>;
