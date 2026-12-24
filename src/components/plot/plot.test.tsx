@@ -61,6 +61,7 @@ async function settled() {
 const DECAY = functionsOf("rect(t/T)", "u(t)*exp(-2t/T)", { from: -2, to: 2 });
 const SHOWN = { language: "de", class: "h-60 w-100" } as const;
 const nothing = () => {};
+const LIVE = window.matchMedia.bind(window);
 
 afterEach(() => void vi.unstubAllGlobals());
 
@@ -117,6 +118,46 @@ it("draws what t changes without running anything else again", async () => {
   expect(artifact).toHaveNoDiagnostics();
   // One effect each, and what the slider says
   expect(artifact).toStayWithinRerunBudget(3);
+});
+
+describe("the scale when the functions change", () => {
+  const HIGH = functionsOf("3 rect(t/T)", "u(t)*exp(-2t/T)", { from: -2, to: 2 });
+
+  /** The pictures of all frames from the change of the functions until the last one stands */
+  async function picturesOfTheChange() {
+    const [functions, setFunctions] = createSignal(DECAY);
+    const { container } = render(() => <Plot {...SHOWN} functions={functions()} t={0} label="P" />);
+    await settled();
+    const [canvas] = canvases(container);
+    const pictures = [canvas.toDataURL()];
+    setFunctions(HIGH);
+    flush();
+    for (let since = performance.now(); performance.now() - since < 300;) {
+      await new Promise(requestAnimationFrame);
+      const now = canvas.toDataURL();
+      if (now === pictures.at(-1)) continue;
+      pictures.push(now);
+      since = performance.now();
+    }
+    const { container: after } = render(() => <Plot {...SHOWN} functions={HIGH} t={0} label="P" />);
+    await settled();
+    return { pictures, after: canvases(after)[0].toDataURL() };
+  }
+
+  it("glides there in many steps", async () => {
+    const { pictures, after } = await picturesOfTheChange();
+    expect(pictures.length).toBeGreaterThan(5);
+    expect(pictures.at(-1) === after).toBe(true);
+  });
+
+  it("is there at once with less motion", async () => {
+    vi.stubGlobal("matchMedia", (query: string) =>
+      query.includes("reduced-motion") ? { matches: true } : LIVE(query),
+    );
+    const { pictures, after } = await picturesOfTheChange();
+    expect(pictures.length).toBe(2);
+    expect(pictures[1] === after).toBe(true);
+  });
 });
 
 describe("the layers of the guide", () => {
