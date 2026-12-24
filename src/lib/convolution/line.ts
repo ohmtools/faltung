@@ -21,45 +21,56 @@ const isPole = (value: Value, x: number, side: 1 | -1, scale: number) =>
 
 const POINTS = 800;
 const MOST_BREAKS = 2000;
+/** A look at both sides of it for a pole, and two points */
+const VALUES_AT_A_BREAK = 6;
 
-/** The value between `from` and `to`, upright where it jumps. Exactly at a break it can be anything: sin(t)/t is 0 at 0. */
-export function lineOf(value: Value, breaks: number[], from: number, to: number): Point[] {
+/**
+ * The value between `from` and `to`, upright where it jumps, for about `values` looks at it.
+ * Exactly at a break it can be anything: sin(t)/t is 0 at 0.
+ */
+export function drawn(
+  value: Value,
+  breaks: number[],
+  from: number,
+  to: number,
+  values = Infinity,
+): { line: Point[]; heights: number[] } {
   const width = to - from;
+  const points = Math.min(POINTS, Math.ceil(values));
   const inner = breaks.filter((x) => from < x && x < to);
-  const ends = inOrder([from, ...(inner.length < MOST_BREAKS ? inner : []), to]);
+  const areFew = inner.length < Math.min(MOST_BREAKS, values / VALUES_AT_A_BREAK);
+  const ends = inOrder([from, ...(areFew ? inner : []), to]);
   const near = NEAR * Math.max(Math.abs(from), Math.abs(to));
-  return ends.slice(1).flatMap((end, i) => {
+  const poles: number[] = [];
+  const line = ends.slice(1).flatMap((end, i) => {
     const start = ends[i];
     const line: Point[] = [];
-    if (!isPole(value, start, 1, width)) line.push({ x: start, y: value(start + near) });
-    const first = Math.floor(((start - from) / width) * POINTS) + 1;
-    for (let j = first; from + (j / POINTS) * width < end - near; j++) {
-      const x = from + (j / POINTS) * width;
+    if (isPole(value, start, 1, width)) poles.push(start);
+    else line.push({ x: start, y: value(start + near) });
+    const first = Math.floor(((start - from) / width) * points) + 1;
+    for (let j = first; from + (j / points) * width < end - near; j++) {
+      const x = from + (j / points) * width;
       line.push({ x, y: value(x) });
     }
-    if (!isPole(value, end, -1, width)) line.push({ x: end, y: value(end - near) });
+    if (isPole(value, end, -1, width)) poles.push(end);
+    else line.push({ x: end, y: value(end - near) });
     return line;
   });
+  return { line, heights: heightsOf(line, poles, 0.01 * width) };
 }
+
+/** What a line reaches, but for its last bit before a pole, which has no end */
+const heightsOf = (line: Point[], poles: number[], near: number) =>
+  line.filter(({ x }) => !poles.some((pole) => Math.abs(x - pole) < near)).map(({ y }) => y);
 
 /** f(τ)·g(t − τ) from τ = `from` to `to`: the area that f∗g at t is */
 export const lineOfProduct = (f: Signal, g: Signal, t: number, from: number, to: number) =>
-  lineOf(
+  drawn(
     (x) => f.at(x) * g.at(t - x),
     [...f.breaksIn(from, to), ...g.breaksIn(t - to, t - from).map((x) => t - x)],
     from,
     to,
-  );
-
-/** What a line reaches, but for its last bit before a pole, which has no end */
-export function heightsOf(value: Value, breaks: number[], line: Point[]): number[] {
-  const [from, to] = [line[0].x, line.at(-1)!.x];
-  const width = to - from;
-  const poles = breaks.filter((x) => isPole(value, x, 1, width) || isPole(value, x, -1, width));
-  return line
-    .filter(({ x }) => !poles.some((pole) => Math.abs(x - pole) < 0.01 * width))
-    .map(({ y }) => y);
-}
+  ).line;
 
 /** An axis from 0 to the smallest and the largest, with a little room */
 export function rangeOf(heights: number[], impulses: Impulse[]): Range {

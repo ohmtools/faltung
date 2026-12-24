@@ -1,7 +1,7 @@
 import { valueOf, type Tree } from "~/lib/formula";
 
 import { impulsesOf } from "./impulses";
-import { lineOf } from "./line";
+import { drawn } from "./line";
 import { breaksOf } from "./places";
 import type { Signal } from "./types";
 
@@ -20,7 +20,7 @@ export function analyse(tree: Tree, T: number): Analysis {
     breaks,
     impulsesIn: impulses.between,
     breaksIn: breaks.between,
-    line: (from, to) => lineOf(at, breaks.between(from, to), from, to),
+    line: (from, to) => drawn(at, breaks.between(from, to), from, to).line,
   };
   return { signal, problem: null };
 }

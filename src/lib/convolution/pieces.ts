@@ -29,7 +29,8 @@ function seriesThrough(values: Float64Array): Float64Array {
 
 /** The series at x between −1 and 1, by Clenshaw's recurrence */
 export function valueOfSeries(series: Float64Array, x: number): number {
-  let [next, afterNext] = [0, 0];
+  let next = 0;
+  let afterNext = 0;
   for (let k = series.length - 1; k > 0; k--) {
     const here = series[k] + 2 * x * next - afterNext;
     afterNext = next;

@@ -1,4 +1,4 @@
-import { valueInPiece, type Piece } from "./pieces";
+import { valueOfSeries, type Piece } from "./pieces";
 
 /** Nodes and weights of Gauss and Legendre between −1 and 1: n of them are exact up to the degree 2n − 1. */
 const GAUSS = Array.from({ length: 18 }, (_, n) => {
@@ -23,12 +23,16 @@ const GAUSS = Array.from({ length: 18 }, (_, n) => {
 /** ∫ p(τ)·q(t − τ) dτ, exactly */
 export function areaOfProduct(p: Piece, q: Piece, t: number, from: number, to: number): number {
   const { nodes, weights } = GAUSS[(p.series.length + q.series.length) >> 1];
-  const [middle, half] = [(from + to) / 2, (to - from) / 2];
+  const middle = (from + to) / 2;
+  const half = (to - from) / 2;
+  const [inP, stepInP] = [(middle - p.middle) / p.half, half / p.half];
+  const [inQ, stepInQ] = [(t - middle - q.middle) / q.half, -half / q.half];
   let sum = 0;
-  for (let i = 0; i < nodes.length; i++) {
-    const x = middle + half * nodes[i];
-    sum += weights[i] * valueInPiece(p, x) * valueInPiece(q, t - x);
-  }
+  for (let i = 0; i < nodes.length; i++)
+    sum +=
+      weights[i] *
+      valueOfSeries(p.series, inP + stepInP * nodes[i]) *
+      valueOfSeries(q.series, inQ + stepInQ * nodes[i]);
   return sum * half;
 }
 

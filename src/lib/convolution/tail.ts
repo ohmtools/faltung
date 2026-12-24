@@ -3,6 +3,7 @@ import {
   irregular,
   largestBetween,
   piecesOf,
+  PRECISION,
   placesToLook,
   type Curve,
   type Span,
@@ -68,7 +69,7 @@ function slowTail(
   if (swings.some(({ second, settling }) => second > VISIBLE * usual && settling < SETTLES))
     return null;
 
-  const tiny = 1e-3 * VISIBLE * usual;
+  const tiny = 0.1 * VISIBLE * usual;
   const { second, settling } = swings.reduce((a, b) => (b.second > a.second ? b : a));
   const beyond = second > tiny ? 1 / (2 ** Math.max(SETTLES, settling) - 1) : 0;
   const fadeWithin = (reach: number) => (distance: number) =>
@@ -91,8 +92,7 @@ function slowTail(
   };
 }
 
-const PRECISION = 1e-8;
-const MOST_PIECES = 600;
+const MOST_PIECES = 400;
 
 /** How ∫ f(τ)·g(t − τ) dτ goes on; null without a finite value */
 export function tailOfArea(f: Curve, g: Curve, span: Span, begin: number): Tail | null {
@@ -117,24 +117,25 @@ export function tailOfArea(f: Curve, g: Curve, span: Span, begin: number): Tail 
   const last = areas.findLastIndex((area) => area > PRECISION);
   if (last < 0) return cutAt(start);
 
-  const precision = { off: (largest: number) => 10 * PRECISION * largest, most: MOST_PIECES };
-  let count = 0;
-  const tooFar = DISTANCES.slice(0, last + 1).findIndex((distance) => {
-    const [near, far] = [start + (distance * T) / 2, start + distance * T];
-    count += piecesOf(f, [near, far], precision).pieces.length;
-    count += piecesOf(g, [middle - far, middle - near], precision).pieces.length;
-    return count > MOST_PIECES;
-  });
-  const affordable = tooFar < 0 ? last : Math.max(0, tooFar - 1);
-  const reach = DISTANCES[affordable] * T;
-  if (tooFar < 0 && last < DISTANCES.length - 1) return cutAt(start + reach);
+  const precision = { off: (largest: number) => PRECISION * largest, most: MOST_PIECES };
+  const layOut = (curve: Curve, from: number, to: number) =>
+    piecesOf(curve, [from, to], precision).pieces;
+  const ofF: Piece[] = [];
+  const ofG = layOut(g, from - start, to - start);
+  let reach = 0;
+  for (const distance of DISTANCES.slice(0, last + 1)) {
+    const next = distance * T;
+    ofF.push(...layOut(f, start + reach, start + next));
+    ofG.unshift(...layOut(g, from - start - next, from - start - reach));
+    if (reach && ofF.length + ofG.length > MOST_PIECES) break;
+    reach = next;
+  }
+  const isAllThere = reach === DISTANCES[last] * T && last < DISTANCES.length - 1;
+  if (isAllThere) return cutAt(start + reach);
 
-  const wide = { ...precision, most: 4 * MOST_PIECES };
-  const ofF = piecesOf(f, [start, start + reach], wide).pieces;
-  const ofG = piecesOf(g, [from - start - reach, to - start], wide).pieces;
   const sharesAt = (t: number) => {
     const shares: Share[] = [];
-    forEachOverlap(ofF, ofG, t, (p: Piece, q: Piece, a, b) =>
+    forEachOverlap(ofF, ofG, t, (p, q, a, b) =>
       shares.push([(a + b) / 2 - start, areaOfProduct(p, q, t, a, b)]),
     );
     return shares;
@@ -156,13 +157,16 @@ const MOST_IMPULSES = 150;
 export function tailOfTrain(f: Curve, impulses: Places<Impulse>, span: Span): Tail | null {
   const { T, to } = span;
   const start = to - f.breaks.finite[0];
-  const trains = DISTANCES.map((distance) => impulses.between(start, start + distance * T));
-  const tooFar = trains.findIndex(({ length }) => length > MOST_IMPULSES);
-  const last = tooFar < 0 ? trains.findLastIndex(({ length }) => length > 0) : tooFar - 1;
-  const train = trains[last] ?? [];
+  let reach = DISTANCES[0] * T;
+  let train: Impulse[] = [];
+  for (const distance of DISTANCES) {
+    const next = impulses.between(start, start + distance * T);
+    if (next.length > MOST_IMPULSES) break;
+    if (next.length > train.length) [reach, train] = [distance * T, next];
+  }
   const sharesAt = (t: number) =>
     train.map(({ at, weight }): Share => [at - start, weight * f.at(t - at)]);
   const usual =
     largestAround(f, span) * Math.max(0, ...train.map(({ weight }) => Math.abs(weight)));
-  return slowTail(sharesAt, span, { start, reach: DISTANCES[Math.max(0, last)] * T, usual });
+  return slowTail(sharesAt, span, { start, reach, usual });
 }

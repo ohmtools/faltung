@@ -6,6 +6,9 @@ export type Curve = { at: (t: number) => number; breaks: Breaks };
 /** What is asked for: f∗g between `from` and `to`, all in the unit of t */
 export type Span = { T: number; from: number; to: number };
 
+/** How far polynomials may be off, in relation to the largest value */
+export const PRECISION = 1e-7;
+
 /** Places between two ends that keep no step which a periodic function could have */
 export const irregular = (from: number, to: number, count: number) =>
   Array.from({ length: count }, (_, i) => from + (to - from) * (((i + 0.5) * 0.6180339887) % 1));
@@ -13,15 +16,16 @@ export const irregular = (from: number, to: number, count: number) =>
 /** In multiples of T: over more, breaks without end are too many to look at each. */
 const CLOSE_ENOUGH = 16;
 
-/** Where to look at a function without missing what lies at a break or between two */
+/** Where to look at a function without missing what lies beside a break or between two; never at a break */
 export function placesToLook({ breaks }: Curve, from: number, to: number, T: number): number[] {
   const isClose = !breaks.isEndless || to - from <= CLOSE_ENOUGH * T;
-  const inner = isClose ? breaks.between(from, to).slice(0, 100) : [];
+  const inner = isClose ? breaks.between(from, to).filter((x) => from < x && x < to) : [];
+  const ends = [from, ...inner.slice(0, 100), to];
   const beside = 1e-9 * (to - from);
   return [
     ...irregular(from, to, 9),
-    ...middlesOf([from, ...inner, to]),
-    ...inner.flatMap((x) => [x - beside, x + beside]),
+    ...middlesOf(ends),
+    ...ends.slice(1).flatMap((x, i) => [ends[i] + beside, x - beside]),
   ];
 }
 
@@ -37,8 +41,9 @@ export function supportOf(curve: Curve, T: number): [from: number, to: number] {
   const [first, last] = [finite[0], finite.at(-1)!];
   const isThere = (from: number, to: number) => largestBetween(curve, from, to, T) > 0;
   const isThereBetween = finite.slice(1).map((x, i) => isThere(finite[i], x));
-  const goesLeft = DISTANCES.some((d) => isThere(first - d * T, first - (d * T) / 2));
-  const goesRight = DISTANCES.some((d) => isThere(last + (d * T) / 2, last + d * T));
+  const beyond = [0, ...DISTANCES].map((distance) => distance * T);
+  const goesLeft = DISTANCES.some((d, i) => isThere(first - d * T, first - beyond[i]));
+  const goesRight = DISTANCES.some((d, i) => isThere(last + beyond[i], last + d * T));
   const begin = isThereBetween.indexOf(true);
   const end = isThereBetween.lastIndexOf(true) + 1;
   return [

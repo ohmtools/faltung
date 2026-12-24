@@ -4,6 +4,7 @@ import {
   mirrored,
   irregular,
   piecesOf,
+  PRECISION,
   supportOf,
   type Curve,
   type Span,
@@ -25,8 +26,7 @@ export type Integral = {
 
 const NOTHING: Integral = { at: () => 0, cost: 0, breaks: [] };
 
-const PRECISION = 1e-8;
-const MOST_PIECES = 2000;
+const MOST_PIECES = 1000;
 const MOST_MEETINGS = 20000;
 /** The area below 1/tᵃ has no end from a = 1 on; what comes close to that is not told apart. */
 const ENDLESS = 0.95;
