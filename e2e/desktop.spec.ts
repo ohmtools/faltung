@@ -139,7 +139,8 @@ test.describe('with the service worker', () => {
   test('works offline after the first visit', async ({ app, page, context }) => {
     await app.open()
     await page.evaluate(() => navigator.serviceWorker.ready)
-    await page.reload()
+    // The fonts of the formulas are kept only when they are used, so all of them have to arrive
+    await page.reload({ waitUntil: 'networkidle' })
     await expect(app.plot).toBeVisible()
     await context.setOffline(true)
     await page.reload()
