@@ -26,8 +26,8 @@ once (`AppContext`, `GuideContext`); the pages are mounted while they are shown.
 - **Texts** stand in `lib/texts/`, one dictionary for each language, read by `text()`; lists with formulas
   and the examples' names are `{ de, en }`, read by `inLanguage()`. `<m>t</m>` in them is a letter of a formula and
   `<code>` something to type: `MathText` sets both.
-- **`<Show keyed>` where the value can go while KaTeX loads.** Solid holds what is in sight until the
-  formula is there and may run the old branch again, whose accessor then throws.
+- **`<Show keyed>` where the value can go while something loads** (KaTeX, the next page). Solid holds what is
+  in sight until it is there and may run the old branch again, whose accessor then throws.
 - **The first load** is what the plot needs. KaTeX comes after it, guide and properties when they are
   opened, the service worker once the page has loaded.
 
