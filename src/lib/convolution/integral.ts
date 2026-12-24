@@ -31,15 +31,18 @@ const MOST_MEETINGS = 20000;
 /** The area below 1/tᵃ has no end from a = 1 on; what comes close to that is not told apart. */
 const ENDLESS = 0.95;
 
-/** The parts of τ that count between `from` and `to`, with how they end on both sides; null without a finite value */
+/**
+ * The τ that count between two ends, with how they end on both sides; null without a finite value.
+ * Only an end that is infinite asks for its tail: the left one as the right one of the mirror image.
+ */
 function endsOf(
   [begin, end]: [begin: number, end: number],
   span: Span,
-  tailOf: (isMirrored: boolean, span: Span) => Tail | null,
+  tails: { right: (span: Span) => Tail | null; leftMirrored: (span: Span) => Tail | null },
 ) {
-  const back = { ...span, from: -span.to, to: -span.from };
-  const right = end === Infinity ? tailOf(false, span) : cutAt(end);
-  const left = begin === -Infinity ? tailOf(true, back) : cutAt(-begin);
+  const mirroredSpan = { ...span, from: -span.to, to: -span.from };
+  const right = end === Infinity ? tails.right(span) : cutAt(end);
+  const left = begin === -Infinity ? tails.leftMirrored(mirroredSpan) : cutAt(-begin);
   return (
     right &&
     left && {
@@ -55,14 +58,13 @@ function endsOf(
 export function integralOf(f: Curve, g: Curve, span: Span): Integral | null {
   const { T, from, to } = span;
   const [ofF, ofG] = [supportOf(f, T), supportOf(g, T)];
-  const overlap = [Math.max(ofF[0], from - ofG[1]), Math.min(ofF[1], to - ofG[0])] as const;
-  if (!(overlap[0] < overlap[1])) return NOTHING;
+  const [first, last] = [Math.max(ofF[0], from - ofG[1]), Math.min(ofF[1], to - ofG[0])];
+  if (!(first < last)) return NOTHING;
 
-  const ends = endsOf([...overlap], span, (isMirrored, span) =>
-    isMirrored
-      ? tailOfArea(mirrored(f), mirrored(g), span, -overlap[1])
-      : tailOfArea(f, g, span, overlap[0]),
-  );
+  const ends = endsOf([first, last], span, {
+    right: (span) => tailOfArea(f, g, span, first),
+    leftMirrored: (span) => tailOfArea(mirrored(f), mirrored(g), span, -last),
+  });
   if (!ends) return null;
   const { begin, end, fade, bends } = ends;
 
@@ -130,11 +132,10 @@ export function impulsesFor(f: Curve, impulses: Places<Impulse>, span: Span): Im
   if (impulses.all) return impulses.all;
   const [first, last] = supportOf(f, span.T);
   if (!(first < last)) return [];
-  const ends = endsOf([span.from - last, span.to - first], span, (isMirrored, span) =>
-    isMirrored
-      ? tailOfTrain(mirrored(f), mirroredTrain(impulses), span)
-      : tailOfTrain(f, impulses, span),
-  );
+  const ends = endsOf([span.from - last, span.to - first], span, {
+    right: (span) => tailOfTrain(f, impulses, span),
+    leftMirrored: (span) => tailOfTrain(mirrored(f), mirroredTrain(impulses), span),
+  });
   return (
     ends &&
     impulses

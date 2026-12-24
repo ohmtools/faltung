@@ -5,7 +5,7 @@ import { drawn } from "./line";
 import { breaksOf } from "./places";
 import type { Signal } from "./types";
 
-export type Analysis =
+type Analysis =
   | { signal: Signal; problem: null }
   | { signal: null; problem: { kind: "impulse-out-of-place" } };
 
