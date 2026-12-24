@@ -1,11 +1,19 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
 import { defineConfig, type PlaywrightTestProject, type ViewportSize } from '@playwright/test'
+
+// The version in React breaks some of the rules: those tests have to fail as long as the app is built with it
+const { dependencies } = JSON.parse(readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8'))
+process.env.DEMO ??= 'react' in dependencies ? 'react' : 'solid'
 
 const PORT = Number(process.env.PORT ?? 4172)
 const DESKTOP: ViewportSize = { width: 1440, height: 900 }
 const PHONE: ViewportSize = { width: 390, height: 844 }
 
 const PHONE_ONLY = '**/phone.spec.ts'
-const DESKTOP_ONLY = '**/desktop.spec.ts'
+// What is the same on every device needs only one of them
+const DESKTOP_ONLY = '**/{desktop,installing,links,loading,plot,stored,values}.spec.ts'
 const SETS_ITS_OWN_SIZES = '**/sizes.spec.ts'
 
 const chromium = process.env.CHROME_BIN ? { launchOptions: { executablePath: process.env.CHROME_BIN } } : {}
