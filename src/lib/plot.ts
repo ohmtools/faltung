@@ -138,6 +138,32 @@ export function yRange(r: ConvolutionResult, layers: PlotLayers): [number, numbe
   return layers.convOnly ? [r.cmin, r.cmax] : [r.ymin, r.ymax]
 }
 
+export function between(from: [number, number], to: [number, number], share: number): [number, number] {
+  return [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]
+}
+
+/** A finger on the plot moves t sideways and scrolls the page up and down */
+export function dragMeans(dx: number, dy: number): 'move t' | 'scroll' | undefined {
+  const [x, y] = [Math.abs(dx), Math.abs(dy)]
+  if (x > 6 && x > y) return 'move t'
+  return y > 10 ? 'scroll' : undefined
+}
+
+export const TIMELINE = { width: 1000, height: 44 }
+
+/** The curve of f∗g behind the timeline, and the area between it and 0 */
+export function timelinePaths(r: ConvolutionResult): { line: string; fill: string } {
+  const points = 200
+  const y = (v: number) => 40 - ((v - r.cmin) / (r.cmax - r.cmin)) * 34
+  let line = ''
+  for (let i = 0; i <= points; i++) {
+    const k = Math.round((i / points) * r.intervals)
+    line += `${i ? 'L' : 'M'}${((i / points) * TIMELINE.width).toFixed(1)} ${y(r.conv[k] / r.cScale).toFixed(2)}`
+  }
+  const y0 = y(0)
+  return { line, fill: `${line}L${TIMELINE.width} ${y0}L0 ${y0}Z` }
+}
+
 export function tFromX(r: ConvolutionResult, margins: PlotMargins, width: number, x: number): number {
   const pw = width - margins.L - margins.R
   return Math.min(r.xmax, Math.max(r.xmin, r.xmin + ((x - margins.L) / pw) * (r.xmax - r.xmin)))

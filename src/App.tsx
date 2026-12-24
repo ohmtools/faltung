@@ -28,7 +28,7 @@ import { transition } from '@/lib/ohmtools/motion'
 import { useMedia, useStep } from '@/lib/ohmtools/steps'
 import { toast } from '@/lib/ohmtools/toast'
 import { PAGES_IN_TAB_ORDER, type Page } from '@/lib/pages'
-import { GLIDE_MS, Playhead } from '@/lib/playhead'
+import { GLIDE_MS, keepMoving, Playhead, steer } from '@/lib/playhead'
 import {
   DEFAULT_SETTINGS,
   GUIDE_PRESET,
@@ -39,9 +39,9 @@ import {
   type Preset,
   type Settings,
 } from '@/lib/presets'
+import { atShare, shareOf } from '@/lib/range'
 import { cn } from '@/lib/utils'
 
-const SWEEP_MS_AT_SPEED_1 = 12000
 const TYPING_DEBOUNCE_MS = 200
 
 function isTypingTarget(el: EventTarget | null) {
@@ -132,42 +132,10 @@ export default function App() {
       return
     }
     if (prev === result) return
-    const relativeT = (playhead.t - prev.xmin) / (prev.xmax - prev.xmin)
-    playhead.setT(result.xmin + Math.min(1, Math.max(0, relativeT)) * (result.xmax - result.xmin))
+    playhead.setT(atShare(result, shareOf(prev, playhead.t)))
   }, [result, playhead, reduce])
 
-  useEffect(() => {
-    let raf = 0
-    let last = 0
-    const frame = (ts: number) => {
-      if (!playhead.playing) {
-        raf = 0
-        last = 0
-        return
-      }
-      const r = resultRef.current
-      if (last) {
-        const dt = Math.min(64, ts - last)
-        let t = playhead.t + ((r.xmax - r.xmin) * dt * playhead.speed) / SWEEP_MS_AT_SPEED_1
-        if (t > r.xmax) t = r.xmin
-        playhead.setT(t)
-      }
-      last = ts
-      raf = requestAnimationFrame(frame)
-    }
-    const kick = () => {
-      if (playhead.playing && !raf) {
-        last = 0
-        raf = requestAnimationFrame(frame)
-      }
-    }
-    const unsub = playhead.subscribe(kick)
-    kick()
-    return () => {
-      unsub()
-      cancelAnimationFrame(raf)
-    }
-  }, [playhead])
+  useEffect(() => keepMoving(playhead, () => resultRef.current), [playhead])
 
   useEffect(() => {
     const hash = settingsToHash(applied)
@@ -221,28 +189,7 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!keysActive.current || e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return
-      const r = resultRef.current
-      switch (e.key) {
-        case ' ':
-        case 'k':
-          playhead.setPlaying(!playhead.playing)
-          break
-        case 'ArrowLeft':
-          playhead.step(e.shiftKey ? -0.05 : -0.01, r.xmin, r.xmax)
-          break
-        case 'ArrowRight':
-          playhead.step(e.shiftKey ? 0.05 : 0.01, r.xmin, r.xmax)
-          break
-        case 'Home':
-          playhead.glideTo(r.xmin, reduce ? 0 : GLIDE_MS)
-          break
-        case 'End':
-          playhead.glideTo(r.xmax, reduce ? 0 : GLIDE_MS)
-          break
-        default:
-          return
-      }
-      e.preventDefault()
+      if (steer(playhead, e, resultRef.current, reduce ? 0 : GLIDE_MS)) e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

@@ -6,6 +6,8 @@ import { ease } from '@/lib/ohmtools/motion'
 import type { Playhead } from '@/lib/playhead'
 import {
   ANIMATOR_LAYERS,
+  between,
+  dragMeans,
   drawPlot,
   plotMargins,
   readPlotColors,
@@ -97,7 +99,7 @@ export const ConvolutionPlot = forwardRef<ConvolutionPlotHandle, Props>(function
     const start = performance.now()
     const frame = (now: number) => {
       const k = ease(Math.min(1, (now - start) / Y_RANGE_GLIDE_MS))
-      shownYRange.current = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k]
+      shownYRange.current = between(from, to, k)
       drawRef.current()
       if (k < 1) raf = requestAnimationFrame(frame)
     }
@@ -160,18 +162,15 @@ export const ConvolutionPlot = forwardRef<ConvolutionPlotHandle, Props>(function
         setFromX(ev.clientX)
         return
       }
-      const dx = Math.abs(ev.clientX - x0)
-      const dy = Math.abs(ev.clientY - y0)
-      const swipesSideways = dx > 6 && dx > dy
-      const scrollsPage = !swipesSideways && dy > 10
-      if (swipesSideways) {
+      const meant = dragMeans(ev.clientX - x0, ev.clientY - y0)
+      if (meant === 'move t') {
         try {
           cv.setPointerCapture(ev.pointerId)
         } catch {
           /* the pointer is already gone */
         }
         startScrub(ev)
-      } else if (scrollsPage) active = false
+      } else if (meant === 'scroll') active = false
     }
     const up = (ev: PointerEvent) => {
       const tapped = active && !scrubbing && ev.type === 'pointerup'
