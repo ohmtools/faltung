@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 
+import { isIOS } from '@/lib/platform'
+
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
-}
-
-function detectIOS() {
-  // iPadOS reports itself as a Mac, but one with touch
-  const ua = navigator.userAgent
-  return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
 }
 
 function isStandalone() {
@@ -23,7 +19,7 @@ export type InstallPrompt = { canInstall: boolean; install: () => void; iosHint:
 export function useInstallPrompt(): InstallPrompt {
   const [evt, setEvt] = useState<BeforeInstallPromptEvent | null>(null)
   // iOS and iPadOS never fire beforeinstallprompt, people have to install by hand
-  const [iosHint] = useState(() => detectIOS() && !isStandalone())
+  const [iosHint] = useState(() => isIOS(navigator) && !isStandalone())
 
   useEffect(() => {
     const onPrompt = (e: Event) => {
