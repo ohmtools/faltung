@@ -6,7 +6,10 @@ const SWEEP_MS_AT_SPEED_1 = 12000
 /** After a break, as in a hidden tab, t goes on from where it was */
 const LONGEST_FRAME_MS = 64
 
-/** A store outside React: t changes with every frame, and the app must not render 60 times a second */
+/**
+ * A store outside React: t changes with every frame, and the app must not render 60 times a second.
+ * Rendering reads it only through `useSyncExternalStore`: the React Compiler may cache another read.
+ */
 export class Playhead {
   t: number
   playing: boolean

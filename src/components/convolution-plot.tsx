@@ -51,10 +51,11 @@ export const ConvolutionPlot = forwardRef<ConvolutionPlotHandle, Props>(function
       const cv = canvasRef.current
       const ctx = cv?.getContext('2d')
       if (!cv || !ctx) return
-      colors.current ??= readPlotColors()
+      const drawnColors = colors.current ?? readPlotColors()
+      colors.current = drawnColors
       const { W, H, dpr } = size.current
       const l = { ...layersRef.current, yRange: shownYRange.current }
-      drawPlot(ctx, resultRef.current, playhead.t, W, H, dpr, colors.current, l)
+      drawPlot(ctx, resultRef.current, playhead.t, W, H, dpr, drawnColors, l)
     }
   }, [playhead])
 
