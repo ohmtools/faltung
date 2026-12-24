@@ -37,9 +37,10 @@ test('its slider moves t, the area and the plot', async ({ app, page }) => {
   const area = page.getByText(/^Fläche = \S+ T$/)
   const [drawn, value] = [await picture(plot, 'still'), await numberIn(area)]
 
-  const slider = page.getByRole('group', { name: m.time }).getByRole('slider')
+  const slider = page.getByRole('slider', { name: m.time })
   await slider.press('Home')
   await expect(app.t).toHaveText('t = −1,500 T')
+  await expect(slider).toHaveAttribute('aria-valuetext', 't = −1,500 T')
   await expect(area).toHaveText('Fläche = 0,000 T')
   await eventually(() => picture(plot)).not.toBe(drawn)
   await slider.press('End')
