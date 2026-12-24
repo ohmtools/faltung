@@ -7,14 +7,15 @@ import { cn } from "~/lib/utils";
 
 type SliderProps = Omit<
   ComponentProps<typeof SliderPrimitive.Slider<number>>,
-  "class" | "children" | "format"
+  "class" | "children" | "format" | "aria-label"
 > & {
+  "aria-label": string;
   class?: string;
   /** What a value means, spoken: "t = 0.5 T", never a bare number */
   format: (value: number) => string;
 };
 
-/** Its name comes from `aria-label` or from the label of its field */
+/** Not in a `Field`: there UI SDK (beta.26) makes it anew with every value, and the focus is lost. */
 const Slider = (props: SliderProps) => {
   const rest = omit(props, "aria-label");
   return (
@@ -25,7 +26,7 @@ const Slider = (props: SliderProps) => {
     >
       <SliderPrimitive.SliderControl class="relative flex w-full touch-none items-center select-none data-disabled:opacity-50">
         <SliderPrimitive.SliderTrack class="rounded-full bg-muted h-1.5 w-full relative grow select-none">
-          <SliderPrimitive.SliderIndicator class="bg-primary h-full" />
+          <SliderPrimitive.SliderIndicator class="bg-primary h-full rounded-full" />
           <SliderPrimitive.SliderThumb
             aria-label={props["aria-label"]}
             class="size-4 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] hover:ring-4 has-[:focus-visible]:ring-4 has-[:focus-visible]:outline-hidden block shrink-0 select-none"
