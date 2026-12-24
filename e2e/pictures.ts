@@ -93,17 +93,37 @@ export async function stillPictureOf(region: Locator): Promise<Picture> {
   return last;
 }
 
-/** How many different pictures come after `action` until the region stands still, and the last one */
+/**
+ * How many different pictures come after `action` until the region stands still, and the last one.
+ * Counted in the page, frame by frame: on a busy machine a glide is over before two screenshots are taken.
+ */
 export async function movementOf(region: Locator, action: () => Promise<void>) {
-  const before = await pictureOf(region);
+  const watch = await region.evaluateHandle((element) => {
+    const canvases = element.matches("canvas")
+      ? [element]
+      : [...element.querySelectorAll("canvas")];
+    const drawn = () =>
+      (canvases as HTMLCanvasElement[]).map((canvas) => canvas.toDataURL()).join();
+    const seen = { last: drawn(), since: performance.now(), changes: 0, stopped: false };
+    const look = () => {
+      const now = drawn();
+      if (now !== seen.last)
+        Object.assign(seen, { last: now, since: performance.now(), changes: seen.changes + 1 });
+      if (!seen.stopped) requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+    return seen;
+  });
   await action();
-  let last = before;
-  let changes = 0;
-  for (let since = Date.now(); Date.now() - since < STANDS_STILL_MS;) {
-    const now = await pictureOf(region);
-    if (!now.equals(last)) [last, since, changes] = [now, Date.now(), changes + 1];
-  }
-  return { last, changes };
+  const changes = await watch.evaluate(async (seen, still) => {
+    const start = performance.now();
+    while (performance.now() - Math.max(start, seen.since) < still)
+      await new Promise(requestAnimationFrame);
+    seen.stopped = true;
+    return seen.changes;
+  }, STANDS_STILL_MS);
+  await watch.dispose();
+  return { last: await pictureOf(region), changes };
 }
 
 /** How far from the region's left edge the red line of t stands */
