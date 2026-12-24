@@ -1,9 +1,14 @@
+import { createRoot, flush } from "solid-js";
 import { afterEach, beforeEach, vi } from "vitest";
 
 import * as axisNumbers from "~/lib/axis";
 import * as convolution from "~/lib/convolution";
+import * as examples from "~/lib/examples";
+import * as reading from "~/lib/fields";
 import * as formula from "~/lib/formula";
 import * as inserting from "~/lib/insert";
+import * as links from "~/lib/link";
+import { createPlayer } from "~/state/player";
 
 /**
  * The logic as the tests need it: this file is the only one that knows what the source calls it.
@@ -17,10 +22,6 @@ export type Problem =
   | { kind: "arity"; name: string; min: number; max: number }
   | { kind: "operator"; op: string }
   | { kind: "impulse-out-of-place" };
-
-const notYet = (): never => {
-  throw new Error("not written yet");
-};
 
 const treeOf = (text: string) => {
   const { tree, problem } = formula.readFormula(text);
@@ -90,27 +91,38 @@ export const multiplesOfT: AxisNumbers = (...axis) =>
 /** What stands in the fields */
 export type Fields = { f: string; g: string; T: string; a: string; b: string };
 
-export const readNumber: (text: string) => number = notYet;
+const { readNumber } = reading;
+export { readNumber };
 
 export type InputProblem =
   | { in: "f" | "g"; problem: Problem | null }
   | { in: "T" }
   | { in: "range"; problem: "not-numbers" | "order" | "too-wide" };
 
+const sourceFields = ({ a: from, b: to, ...others }: Fields) => ({ ...others, from, to });
+
 /** The one mistake that is said */
-export const problemIn: (fields: Fields) => InputProblem | null = notYet;
+export const problemIn = (fields: Fields): InputProblem | null =>
+  reading.readFields(sourceFields(fields)).problems[0] ?? null;
 
 /** What is drawn after the fields have held all of `typed`, one after the other: the last that was right */
-export const drawnAfter: (typed: Fields[]) => {
-  f: string;
-  g: string;
-  T: number;
-  a: number;
-  b: number;
-} = notYet;
+export function drawnAfter(typed: Fields[]) {
+  const last = typed.reduce<reading.Right | undefined>(
+    (before, fields) => reading.readFields(sourceFields(fields), before).right,
+    undefined,
+  )!;
+  const { formulas, T, from: a, to: b } = last;
+  return { f: formulas.f.text, g: formulas.g.text, T, a, b };
+}
 
-export const linkOf: (fields: Fields) => string = notYet;
-export const fieldsOf: (hash: string) => Fields | null = notYet;
+export const linkOf = (fields: Fields): string => links.linkOf(sourceFields(fields));
+
+export function fieldsOf(hash: string): Fields | null {
+  const fields = links.fieldsOf(hash);
+  if (!fields) return null;
+  const { from: a, to: b, ...others } = fields;
+  return { ...others, a, b };
+}
 
 export type Example = {
   name: { de: string; en: string };
@@ -120,8 +132,16 @@ export type Example = {
   b: number;
 };
 
-export const EXAMPLES: Example[] = [];
-export const exampleIn: (fields: Fields) => Example | null = notYet;
+export const EXAMPLES: Example[] = examples.EXAMPLES.map(({ from: a, to: b, ...others }) => ({
+  ...others,
+  a,
+  b,
+}));
+
+export function exampleIn(fields: Fields): Example | null {
+  const example = examples.exampleIn(sourceFields(fields));
+  return example && EXAMPLES[examples.EXAMPLES.indexOf(example)];
+}
 
 export const insert: (
   value: string,
@@ -142,12 +162,44 @@ export type Player = {
   end: () => void;
 };
 
-export const player: (start: {
-  t: number;
-  isPlaying: boolean;
-  from: number;
-  to: number;
-}) => Player = notYet;
+const disposers: (() => void)[] = [];
+afterEach(() => disposers.splice(0).forEach((dispose) => dispose()));
+
+export function player(start: { t: number; isPlaying: boolean; from: number; to: number }): Player {
+  const { t, isPlaying, from, to } = start;
+  const range = { from, to };
+  const { one, end } = createRoot((end) => ({
+    one: createPlayer({
+      range: () => range,
+      start: { t, in: range, isPlaying },
+      isInSight: () => true,
+    }),
+    end,
+  }));
+  disposers.push(end);
+  const now =
+    <Args extends unknown[], Result>(run: (...args: Args) => Result) =>
+    (...args: Args) => {
+      const result = run(...args);
+      flush();
+      return result;
+    };
+  flush();
+  return {
+    t: () => {
+      flush();
+      return one.t();
+    },
+    isPlaying: one.isPlaying,
+    play: now(one.play),
+    pause: now(one.pause),
+    setSpeed: now(one.setSpeed),
+    setT: now(one.setT),
+    glideTo: now(one.glideTo),
+    press: now((key, { shiftKey, ms = 0 } = {}) => one.press(key, { shiftKey, ms })),
+    end,
+  };
+}
 
 /** Frames that come only when the test says so, at the time it says */
 export function framesByHand() {
