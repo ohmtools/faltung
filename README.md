@@ -20,23 +20,25 @@ Deutsch und Englisch (nach der Sprache des Browsers). Drei Seiten: der Animator,
 Anleitung, die die vier Schritte einer Faltung an einem Beispiel zeigt, und die wichtigsten
 Eigenschaften der Faltung.
 
-Vite + React 19 + TypeScript, shadcn/ui (`base-vega`, Base UI), Tailwind v4, mathjs (Parser),
-KaTeX. Das Erscheinungsbild folgt dem [OhmTools-Design](https://github.com/ohmtools/design)
-(`components.json`, das Stylesheet `src/styles/ohmtools.css` und die Komponenten in
-`src/components/ohmtools/`, `src/components/ui/` (bis auf `slider` und `table`) und
-`src/lib/ohmtools/` kommen von dort, geholt mit `npx --yes github:ohmtools/design add …`; die CI
-prüft, dass sie unverändert sind). Texte der Oberfläche: `src/messages.ts`.
-Kern: `src/lib/formula.ts` (Formel → JS-Funktion), `src/lib/convolution.ts`, `src/lib/plot.ts`.
+SolidJS 2 + TypeScript mit Vite, [Solid UI](https://solid-ui.com) (Stil `vega`) auf
+[UI SDK](https://ui-sdk.dev), Tailwind v4, KaTeX. Das Erscheinungsbild folgt dem
+[OhmTools-Design](https://github.com/ohmtools/design): `components.json`, `src/styles/`,
+`src/components/ohmtools/`, `src/components/ui/` und `src/lib/ohmtools/` kommen von dort, geholt mit
+`npx --yes github:ohmtools/design add …`; die CI prüft, dass sie unverändert sind.
+Texte der Oberfläche: `src/lib/texts/`. Kern: `src/lib/formula/` (Formeln lesen, auswerten und
+setzen), `src/lib/convolution/` (die Faltung), `src/components/plot/`. Wie der Code aufgebaut ist:
+`src/NOTES.md`.
 
 ## Entwicklung
 
 ```bash
 npm install
+npx playwright install chromium webkit   # einmalig, für die Tests
 npm run dev       # Entwicklungsserver
-npm test          # Vitest
-npm run lint      # oxlint
-npm run build     # nach dist/ (Unterverzeichnis: BASE_PATH=/faltung/ npm run build)
-npm run test:e2e  # Playwright, prüft den Stand in dist/
+npm test          # Vitest, in Node und in den Browsern
+npm run lint      # oxlint und oxfmt
+npm run build     # nach dist/client/ (Unterverzeichnis: BASE_PATH=/faltung/ npm run build)
+npm run test:e2e  # Playwright; baut dafür selbst, zum Ausliefern danach neu bauen
 npm run icons     # App-Symbole (PNG) aus public/logo.svg
 ```
 
@@ -64,7 +66,7 @@ Zeilenumbrüche, GitHub zeigt sie an). Nie mit „Draft a new release“ auf der
 Releases sind unveränderlich, das ZIP ließe sich nicht mehr anhängen. Das Image ist schon vor dem
 Veröffentlichen da. Für ein Unterverzeichnis die Repository-Variable `BASE_PATH` setzen.
 
-Das Image enthält nur `dist/` und [static-web-server](https://static-web-server.net) auf Port
+Das Image enthält nur `dist/client/` und [static-web-server](https://static-web-server.net) auf Port
 8080, läuft als `nobody` und sendet alle Header selbst (CSP, COOP/COEP/CORP,
 Permissions-Policy, Caching; siehe `static-web-server.toml`). Der Proxy ergänzt TLS, HSTS und
 Komprimierung.

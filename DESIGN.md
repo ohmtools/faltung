@@ -9,25 +9,25 @@ What every OhmTools project shares (the colour scheme, the app shell's
 element groups, spacing, the logo) is in
 [ohmtools/design](https://github.com/ohmtools/design): its `DESIGN.md`, and the shared components
 at length in its `specs/app-shell.md`. "App shell", "Motion" and
-"Components" below refer to those files; the hand-edits to shadcn's
-components are its `shadcn/NOTES.md`.
+"Components" below refer to those files; how the components are built and the
+hand-edits to Solid UI's are its `solid/NOTES.md`.
 
 ## Basis
 
-- [shadcn/ui](https://ui.shadcn.com) with style `base-vega` (Base UI
-  primitives, not Radix), base colour Neutral, icons lucide, fonts Geist and
-  Geist Mono. Config: [`shadcn/components.json`](https://github.com/ohmtools/design/blob/main/shadcn/components.json),
-  stylesheet: [`shadcn/src/styles/ohmtools.css`](https://github.com/ohmtools/design/blob/main/shadcn/src/styles/ohmtools.css),
-  imported by the app's `src/index.css` ([`shadcn/index.css`](https://github.com/ohmtools/design/blob/main/shadcn/index.css)).
-- **The design's own theme on shadcn's components**: OLED black and white
+- [Solid UI](https://solid-ui.com) with style `vega` on
+  [UI SDK](https://ui-sdk.dev), base colour Neutral, icons lucide, fonts Geist
+  and Geist Mono. Config: `components.json`, stylesheet:
+  `src/styles/ohmtools.css`, imported by `src/index.css`; both are the
+  design's.
+- **The design's own theme on Solid UI's components**: OLED black and white
   grounds, a neutral `primary`, red (`accent-red`) as the brand colour, data
   coloured by kind. The theme lives in the design's stylesheet only; components keep
-  shadcn's classes apart from the hand-edits listed under "Components".
+  Solid UI's classes apart from the design's hand-edits.
   Components that more than one app needs are shared from
-  [`shadcn/src/`](https://github.com/ohmtools/design/blob/main/shadcn/src/) ("Shared components").
+  the design's `solid/src/`.
   Tailwind for layout plus the semantic tokens (`text-muted-foreground`,
   `border`, `bg-red`, `text-warning`); no raw colours in app code.
-- Projects without shadcn (plain web pages, LaTeX, anything else) rebuild the
+- Projects without Solid UI or shadcn (plain web pages, LaTeX, anything else) rebuild the
   same look from the tokens ([`dist/`](https://github.com/ohmtools/design/blob/main/dist/)) and the rules below.
 
 ## Colour
@@ -61,12 +61,12 @@ components are its `shadcn/NOTES.md`.
   have it, else their sans-serif.
 - Three sizes, 16px only for headings and inputs on phones:
 
-  | Use                                              | Size                                                                                                                                | Weight                                                 |
-  | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-  | Heading of a page, panel or section              | 16px (`text-base`)                                                                                                                  | semibold (dialog and sheet titles: base-vega's medium) |
-  | Controls, lists, tabs, menu items, body text     | 14px (`text-sm`)                                                                                                                    | medium for controls, normal for text                   |
-  | Blocks in a grid, times, hints, captions, badges | 12px (`text-xs`)                                                                                                                    | normal or medium                                       |
-  | Input, text area                                 | 16px on phones, also turned sideways (keeps iOS from zooming in), else 14px (`text-base md:text-sm short:pointer-coarse:text-base`) | normal                                                 |
+  | Use                                              | Size                                                                                                                                | Weight                                            |
+  | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+  | Heading of a page, panel or section              | 16px (`text-base`)                                                                                                                  | semibold (dialog and sheet titles: Vega's medium) |
+  | Controls, lists, tabs, menu items, body text     | 14px (`text-sm`)                                                                                                                    | medium for controls, normal for text              |
+  | Blocks in a grid, times, hints, captions, badges | 12px (`text-xs`)                                                                                                                    | normal or medium                                  |
+  | Input, text area                                 | 16px on phones, also turned sideways (keeps iOS from zooming in), else 14px (`text-base md:text-sm short:pointer-coarse:text-base`) | normal                                            |
 
 - An app sets `text-sm` on its root, so text without a size of its own is
   14px, never the browser's 16px (faltung's pages fell back to 16px and read
@@ -96,7 +96,7 @@ components are its `shadcn/NOTES.md`.
   from the black grid (user decision, 2026-10-25, against a lighter opaque
   surface and a stronger edge alone). Behind dialogs, drawers and sheets
   still a plain scrim, `black` at 40 % (70 % in dark mode), no blur.
-- Inputs are base-vega's: a 1px `input` border, `rounded-md`, 36px high,
+- Inputs are Vega's: a 1px `input` border, `rounded-md`, 36px high,
   a faint `input` fill in dark mode.
 - Tabs: a `muted` track; the picked tab is one indicator (`background` with a
   small shadow, in dark mode an `input` border on `input` at 30 %) that glides
@@ -120,7 +120,7 @@ components are its `shadcn/NOTES.md`.
 
 ## Icons
 
-- [lucide](https://lucide.dev) (`lucide-react`, or the plain SVGs), as
-  shipped, 16px (`size-4`, base-vega's default); muted in lists, foreground
+- [lucide](https://lucide.dev) (`@lucide/solid`, or the plain SVGs), as
+  shipped, 16px (`size-4`, Vega's default); muted in lists, foreground
   in headers.
 - An icon-only button carries an accessible name.

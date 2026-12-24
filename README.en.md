@@ -20,23 +20,25 @@ offline, in German and English (following the browser's language). It has three 
 animator, a guide that shows the four steps of a convolution with an example, and the most
 important properties of convolution.
 
-Vite + React 19 + TypeScript, shadcn/ui (`base-vega`, Base UI), Tailwind v4, mathjs (parser),
-KaTeX. The look follows the [OhmTools design](https://github.com/ohmtools/design)
-(`components.json`, the stylesheet `src/styles/ohmtools.css` and the components in
-`src/components/ohmtools/`, `src/components/ui/` (except `slider` and `table`) and
-`src/lib/ohmtools/` come from there, fetched with `npx --yes github:ohmtools/design add …`; the
-CI checks that they are unchanged). Interface texts: `src/messages.ts`.
-Core: `src/lib/formula.ts` (formula → JS function), `src/lib/convolution.ts`, `src/lib/plot.ts`.
+SolidJS 2 + TypeScript with Vite, [Solid UI](https://solid-ui.com) (style `vega`) on
+[UI SDK](https://ui-sdk.dev), Tailwind v4, KaTeX. The look follows the
+[OhmTools design](https://github.com/ohmtools/design): `components.json`, `src/styles/`,
+`src/components/ohmtools/`, `src/components/ui/` and `src/lib/ohmtools/` come from there, fetched with
+`npx --yes github:ohmtools/design add …`; the CI checks that they are unchanged.
+Interface texts: `src/lib/texts/`. Core: `src/lib/formula/` (reading, evaluating and typesetting
+formulas), `src/lib/convolution/` (the convolution), `src/components/plot/`. How the code is laid
+out: `src/NOTES.md`.
 
 ## Development
 
 ```bash
 npm install
+npx playwright install chromium webkit   # once, for the tests
 npm run dev       # development server
-npm test          # Vitest
-npm run lint      # oxlint
-npm run build     # to dist/ (subdirectory: BASE_PATH=/faltung/ npm run build)
-npm run test:e2e  # Playwright, tests what is in dist/
+npm test          # Vitest, in Node and in the browsers
+npm run lint      # oxlint and oxfmt
+npm run build     # to dist/client/ (subdirectory: BASE_PATH=/faltung/ npm run build)
+npm run test:e2e  # Playwright; builds for itself, so build again before you ship dist/
 npm run icons     # app icons (PNG) from public/logo.svg
 ```
 
@@ -64,7 +66,7 @@ paragraph, GitHub shows them). Never start with “Draft a new release” on the
 are immutable, so the ZIP could no longer be attached. The image is available even before you
 publish. For a subdirectory, set the repository variable `BASE_PATH`.
 
-The image contains only `dist/` and [static-web-server](https://static-web-server.net) on port
+The image contains only `dist/client/` and [static-web-server](https://static-web-server.net) on port
 8080, runs as `nobody` and sends all headers itself (CSP, COOP/COEP/CORP, Permissions-Policy,
 caching; see `static-web-server.toml`). The proxy adds TLS, HSTS and compression.
 

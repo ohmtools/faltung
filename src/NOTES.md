@@ -1,0 +1,41 @@
+# How Faltung is built
+
+What the app is and how it ships: `README.md`. How it looks: `DESIGN.md`. Here stands what holds for more
+than one file; a remark on one place is the comment there.
+
+## From what is typed to the plot
+
+| Step                              | Where                                                                                   |
+| --------------------------------- | --------------------------------------------------------------------------------------- |
+| What is typed counts after 200 ms | `state/functions.ts`; examples, swapping and links count at once                        |
+| What is right in it               | `lib/fields.ts`; in place of a wrong field the last that was right                      |
+| A formula: tree, value, LaTeX     | `lib/formula/`                                                                          |
+| f and g with impulses and breaks  | `lib/convolution/`, `analyse`                                                           |
+| f ∗ g                             | `lib/convolution/`, `convolve`                                                          |
+| The picture                       | `components/plot/`, which knows nothing of the app's state: animator and guide share it |
+
+`state/` holds the signals, `lib/` computes without Solid, components show. `App.tsx` makes the state
+once (`AppContext`, `GuideContext`); the pages are mounted while they are shown.
+
+## What holds everywhere
+
+- **Units.** Only the fields, links and examples have the range in multiples of T. From `Drawing` on, every
+  time is in the unit of t.
+- **t changes 60 times a second.** Read it only where it is shown, so that no component runs again
+  while it runs.
+- **Texts** stand in `lib/texts/`, one dictionary for each language, read by `text()`; lists with formulas
+  and the examples' names are `{ de, en }`, read by `inLanguage()`. `<m>t</m>` in them is a letter of a formula and
+  `<code>` something to type: `MathText` sets both.
+- **The first load** is what the plot needs. KaTeX comes after it, guide and properties when they are
+  opened, the service worker once the page has loaded.
+
+## Ours, although there are libraries
+
+- **The formulas**: mathjs was a quarter of the first load, and its mistakes had wrong places.
+- **The convolution**: an integral between breaks, impulses exactly. Sampling misses jumps and impulses.
+
+## Tests
+
+`test/` and `e2e/` say what the app does and know no file of it but through `test/logic.ts`. Tests beside
+the source hold what they leave open. The browser tests run on the development build: there Solid says
+what is wrong, and any message in the console fails a test.
