@@ -1,28 +1,56 @@
-import { Info, Settings2 } from "@lucide/solid";
-import { useContext } from "solid-js";
+import { Download, Info, Settings2 } from "@lucide/solid";
+import { Show, useContext } from "solid-js";
 
 import { Area } from "~/components/ohmtools/area";
 import { GitHubLink } from "~/components/ohmtools/github-link";
 import { LanguageTabs } from "~/components/ohmtools/language-tabs";
+import { Button } from "~/components/ui/button";
 import { LANGUAGES } from "~/lib/language";
 import { languageName } from "~/lib/ohmtools/language-name";
 import { AppContext } from "~/state/app";
+import { install, isInstalledByHand, isOffered } from "~/state/installing";
 import { chooseLanguage, language, text } from "~/state/language";
 
 import { Brand } from "./brand";
 
 const VERSION = `v${__APP_VERSION__}`;
 
-const General = () => (
-  <div class="flex flex-col gap-2 py-6">
-    <LanguageTabs
-      label={text("language")}
-      locales={LANGUAGES}
-      value={language()}
-      onValueChange={chooseLanguage}
-    />
-    <p class="text-xs text-muted-foreground">{text("themeHint")}</p>
+const Installing = () => (
+  <div class="flex flex-col items-start gap-2 py-6">
+    <h4 class="text-base font-semibold">{text("installTitle")}</h4>
+    <p>{text("installDescription")}</p>
+    <Show
+      when={isOffered()}
+      fallback={
+        <ol class="list-decimal pl-5">
+          <li>{text("iosStep1")}</li>
+          <li>{text("iosStep2")}</li>
+        </ol>
+      }
+    >
+      <Button variant="outline" onClick={install}>
+        <Download />
+        {text("installApp")}
+      </Button>
+    </Show>
   </div>
+);
+
+const General = () => (
+  <>
+    <div class="flex flex-col gap-2 py-6">
+      <LanguageTabs
+        label={text("language")}
+        locales={LANGUAGES}
+        value={language()}
+        onValueChange={chooseLanguage}
+      />
+      <p class="text-xs text-muted-foreground">{text("themeHint")}</p>
+    </div>
+    <Show when={isOffered() || isInstalledByHand()}>
+      <Installing />
+    </Show>
+  </>
 );
 
 const About = () => (
