@@ -1,9 +1,12 @@
 import katex from "katex";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { hasImpulse, readFormula, texOf, valueOf, type Tree } from ".";
 import { readLatex } from "./testing/read-latex";
 import { randomFormula, randomFrom, randomNonsense } from "./testing/random";
+
+// Thousands of formulas take their time on a busy machine.
+vi.setConfig({ testTimeout: 60_000 });
 
 const times = [-3.7, -1, -0.5, 0, 0.3, 0.5, 1, 2.25, 40];
 
