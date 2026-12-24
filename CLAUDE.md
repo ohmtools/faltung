@@ -8,6 +8,7 @@ more than one place there, not here.
 
 - Interface texts stand in `src/messages.ts` (`en` has the type of `de`), lists with formulas in their
   component as `{ de, en }`. `src/lib/` holds none, except the examples' names (`presets.ts`).
+- `src/lib/` is plain TypeScript without React; logic belongs there, with a test. oxlint enforces it.
 - t lives in `Playhead`, outside React: subscribe only where t is shown, never above it.
 - Colours only through the design's tokens.
 
