@@ -16,7 +16,9 @@ export type Places<Found = Place> = {
   between: (from: number, to: number) => Found[];
 };
 
-export const inOrder = (places: number[]) => [...new Set(places)].sort((a, b) => a - b);
+/** Without those that differ from the one before by no more than `gap`, by default none */
+export const inOrder = (places: number[], gap = 0) =>
+  places.toSorted((a, b) => a - b).filter((x, i, sorted) => i === 0 || x - sorted[i - 1] > gap);
 
 type Line = { slope: number; offset: number };
 
@@ -61,7 +63,7 @@ function lineIn(tree: Tree, T: number): Line | null {
 }
 
 /** More are too many to matter one by one. */
-const MOST_PLACES = 3000;
+const MOST_PLACES = 2000;
 
 /** The levels from `min` to `max`, or null if they are too many */
 function levelsBetween(levels: Levels, min: number, max: number): number[] | null {
@@ -93,9 +95,14 @@ function placesOnLine({ slope, offset }: Line, levels: Levels): Places {
   };
 }
 
+const isBetween =
+  (from: number, to: number) =>
+  ({ at }: Place) =>
+    from <= at && at <= to;
+
 type Sample = { x: number; y: number; piece: Piece; spread: number };
 
-const PIECES_OF_THE_WHOLE_LINE = 600;
+const PIECES_OF_THE_WHOLE_LINE = 400;
 const PLACES_WITHOUT_END = 100;
 
 const FURTHEST = 4 ** 22;
@@ -205,12 +212,25 @@ function placesOnCurve(tree: Tree, levels: Levels, T: number): Places {
         PIECES_OF_THE_WHOLE_LINE,
       );
   const all = everywhere && everywhere.length <= PLACES_WITHOUT_END ? everywhere : null;
+  if (all) return { all, between: (from, to) => all.filter(isBetween(from, to)) };
+
+  /** A search is dear: the last one answers for all that lies within it, one without success for all around it. */
+  let found = { from: 0, to: 0, places: [] as Place[] };
+  let tooWide = { from: -Infinity, to: Infinity };
   return {
     all,
-    between: (from, to) =>
-      all
-        ? all.filter(({ at }) => from <= at && at <= to)
-        : (search(within(inner.between(from, to), from, to), MOST_PLACES) ?? []),
+    between: (from, to) => {
+      if (from < found.from || found.to < to) {
+        if (from <= tooWide.from && tooWide.to <= to) return [];
+        const places = search(within(inner.between(from, to), from, to), MOST_PLACES);
+        if (!places) {
+          tooWide = { from, to };
+          return [];
+        }
+        found = { from, to, places };
+      }
+      return found.places.filter(isBetween(from, to));
+    },
   };
 }
 

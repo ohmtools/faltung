@@ -1,27 +1,28 @@
 import { mergedImpulses } from "./impulses";
 import { impulsesFor, integralOf } from "./integral";
 import { heightsOf, lineOf, rangeOf } from "./line";
+import type { Span } from "./look";
 import { approximate, pieceAt, valueInPiece } from "./pieces";
 import { inOrder } from "./places";
 import type { Convolution, Impulse, Result, Signal } from "./types";
 
-type Span = { T: number; from: number; to: number };
-
 /** Rounds of the innermost loop: about 20 ms */
-const MOST_WORK = 1.5e7;
+const MOST_WORK = 1e7;
+/** What it takes to find a piece: its samples, those of a coarser one, a look around */
+const VALUES_OF_A_PIECE = 30;
 
 /** ∫ f(τ)·g(t − τ) dτ in polynomials, which are read faster than it is computed; null without a finite value */
-function areaOf(f: Signal, g: Signal, { T, from, to }: Span) {
-  const integral = integralOf(f, g, { T, from, to });
+function areaOf(f: Signal, g: Signal, span: Span) {
+  const { T, from, to } = span;
+  const integral = integralOf(f, g, span);
   if (!integral) return null;
-  const most = Math.min(2000, Math.max(30, MOST_WORK / (30 * integral.cost)));
-  const isCut = integral.breaks.length < most / 2;
-  const even = Array.from(
-    { length: Math.ceil(most / 4) },
-    (_, i) => from + (((to - from) * i) / most) * 4,
-  );
-  const cuts = isCut ? integral.breaks : even.slice(1);
-  const { pieces } = approximate(integral.at, inOrder([from, ...cuts, to]), {
+  const affordable = MOST_WORK / (VALUES_OF_A_PIECE * integral.cost);
+  const most = Math.min(1000, Math.max(10, Math.floor(affordable)));
+  const breaks = inOrder([from, ...(integral.breaks ?? []), to], 1e-12 * (to - from));
+  const isAffordable = integral.breaks && breaks.length < most / 2;
+  const count = Math.ceil(most / 2);
+  const even = Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count);
+  const { pieces } = approximate(integral.at, isAffordable ? breaks : even, {
     off: (largest, _, largestOfAll) =>
       Math.max(Math.min(1e-5 * T, 1e-4 * largestOfAll), 1e-8 * largest),
     most,
@@ -31,7 +32,7 @@ function areaOf(f: Signal, g: Signal, { T, from, to }: Span) {
     return piece ? valueInPiece(piece, t) : 0;
   };
   const at = (t: number) => (pieceAt(pieces, t)?.isClose ? coarse(t) : integral.at(t));
-  return { at, coarse, breaks: integral.breaks };
+  return { at, coarse, breaks: isAffordable ? breaks : [] };
 }
 
 /** Where impulses of f meet those of g */
