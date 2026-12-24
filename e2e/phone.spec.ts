@@ -8,6 +8,28 @@ test('a tap on the plot brings t there', async ({ app }) => {
   await eventually(async () => Math.abs((await xOfT(app)) - 0.7 * width)).toBeLessThan(2)
 })
 
+test('a finger that goes sideways on the plot moves t, one that goes up does not', async ({ app, page, browserName }) => {
+  test.skip(browserName === 'webkit', 'only Chromium lets a test drag with a finger')
+  await app.openAt(0.5)
+  const { x, y, width, height } = (await app.plot.boundingBox())!
+  const [startX, startY] = [x + width / 2, y + height / 2]
+  const touches = await page.context().newCDPSession(page)
+  const drag = async (dx: number, dy: number) => {
+    const touch = (type: 'touchStart' | 'touchMove', share: number) =>
+      touches.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: [{ x: startX + share * dx, y: startY + share * dy }],
+      })
+    await touch('touchStart', 0)
+    for (let i = 1; i <= 10; i++) await touch('touchMove', i / 10)
+    await touches.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  await drag(5, -0.3 * height)
+  await expect(app.t).toHaveText('t = 0,000 T')
+  await drag(0.2 * width, 5)
+  await eventually(async () => Math.abs((await xOfT(app)) - 0.7 * width)).toBeLessThan(2)
+})
+
 test('building blocks go in at the caret of the field used last', async ({ app, page }) => {
   await app.openAt(0.5)
   await app.openEditor()

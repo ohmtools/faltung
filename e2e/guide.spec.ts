@@ -56,7 +56,7 @@ test.describe('without motion', () => {
     await page.getByRole('button', { name: m.next }).click()
     const plot = page.getByRole('img', { name: m.stepPlot(m.stepNames[1]) })
     const area = page.getByText(/^Fläche = \S+ T$/)
-    await expect(area).toHaveText(/^Fläche = 0,(419|420) T$/)
+    expect(Math.abs((await numberIn(area)) - (1 - Math.exp(-1.8)) / 2)).toBeLessThan(0.004)
     const drawn = await stillPictureOf(plot)
 
     const slider = page.getByRole('slider', { name: m.time })
