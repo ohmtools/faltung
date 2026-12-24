@@ -178,10 +178,13 @@ export const offStyle = (page: Page) =>
 
 /** What axe finds, as "rule: element, message" */
 export async function violations(page: Page) {
+  const menu = page.locator("[role=menu], [role=listbox]").filter({ visible: true });
   const rules = {
     "target-size": { enabled: true },
     // Has a test of its own
     region: { enabled: false },
+    // The page's heading lies behind a menu open as a drawer; axe grants that to dialogs alone
+    "page-has-heading-one": { enabled: (await menu.count()) === 0 },
   };
   return found(page, { resultTypes: ["violations"], rules });
 }
