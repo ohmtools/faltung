@@ -16,7 +16,7 @@ import { Brand } from "./brand";
 const VERSION = `v${__APP_VERSION__}`;
 
 const Installing = () => (
-  <div class="flex flex-col items-start gap-2 py-6">
+  <div class="flex flex-col items-start gap-2 py-6 narrow:py-4">
     <h4 class="text-base font-semibold">{text("installTitle")}</h4>
     <p>{text("installDescription")}</p>
     <Show
@@ -28,7 +28,7 @@ const Installing = () => (
         </ol>
       }
     >
-      <Button variant="outline" onClick={install}>
+      <Button variant="outline" class="narrow:h-10" onClick={install}>
         <Download />
         {text("installApp")}
       </Button>
@@ -38,7 +38,7 @@ const Installing = () => (
 
 const General = () => (
   <>
-    <div class="flex flex-col gap-2 py-6">
+    <div class="flex flex-col gap-2 py-6 narrow:py-4">
       <LanguageTabs
         label={text("language")}
         locales={LANGUAGES}
@@ -54,7 +54,7 @@ const General = () => (
 );
 
 const About = () => (
-  <div class="flex flex-col gap-2 py-6">
+  <div class="flex flex-col gap-2 py-6 narrow:py-4">
     <div class="flex items-center gap-2">
       <Brand />
       <span class="font-mono text-xs text-muted-foreground">{VERSION}</span>

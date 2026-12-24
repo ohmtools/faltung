@@ -19,7 +19,6 @@ export const de = {
   linkCopiedText: "Der Link öffnet genau diese Ansicht.",
   linkPrompt: "Link zum Kopieren:",
   savePngTip: "Plot als PNG speichern",
-  ownFunctions: "Eigene Funktionen",
   play: "Abspielen",
   pause: "Pause",
   toStart: "Zum Anfang",

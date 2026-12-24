@@ -20,7 +20,6 @@ export const en: typeof de = {
   linkCopiedText: "The link opens exactly this view.",
   linkPrompt: "Link to copy:",
   savePngTip: "Save the plot as PNG",
-  ownFunctions: "Own functions",
   play: "Play",
   pause: "Pause",
   toStart: "To the start",
