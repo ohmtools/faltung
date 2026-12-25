@@ -7,7 +7,7 @@ import { Button } from "~/components/ui/button";
 import { writeNumber } from "~/lib/numbers";
 import { AppContext } from "~/state/app";
 import { language, text } from "~/state/language";
-import { IconButton } from "./icon-button";
+import { IconButton } from "~/components/ohmtools/icon-button";
 import { Values } from "./values";
 import { writeValue } from "./written";
 

@@ -1,25 +1,25 @@
 // ohmtools/design: solid/src/components/ohmtools/page-editor.tsx (copied by `ohmtools-design add`, do not edit)
 import type { JSX } from "@solidjs/web";
 import { Pencil, X } from "@lucide/solid";
-import { dialog } from "@ui-sdk/core/dialog";
-import { usePrimitive } from "@ui-sdk/solid/primitive";
 import {
   createEffect,
   createMemo,
   createSignal,
   Loading,
-  omit,
   onSettled,
   Show,
   untrack,
   useContext,
 } from "solid-js";
 import { Button } from "~/components/ui/button";
+import { late } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { DrawerHandle, watchPlace } from "./popup-frame";
-import { createPopup } from "./popup-root";
+import { createTrigger } from "./popup-trigger";
+
+const parts = late(() => import("./page-editor-sheet"));
 
 /**
  * Something to edit in a page. Where it does not fit, a summary stands in its place with a button that
@@ -40,9 +40,14 @@ export function PageEditor(props: {
   let closeButton: HTMLButtonElement | undefined;
   const [isThere, setThere] = createSignal(true, { ownedWrite: true });
   // What is closed by the content coming to fit is not opened by its not fitting any more.
-  const sheet = createMemo(() =>
-    fits() || !isThere() ? undefined : untrack(() => createSheet(() => closeButton)),
+  const closed = createMemo(() =>
+    fits() || !isThere() ? undefined : untrack(() => createTrigger({}, "dialog")),
   );
+  const sheet = createMemo(() => {
+    const [state, createSheet] = [closed()?.late, parts()?.createSheet];
+    return state && createSheet && untrack(() => createSheet(state, () => closeButton));
+  });
+  const isBuilt = createMemo<boolean>((before) => before || fits() || sheet() !== undefined);
   watchPlace({
     isOpen: () => sheet()?.isOpen() ?? false,
     place: () => surface,
@@ -66,18 +71,23 @@ export function PageEditor(props: {
 
   return (
     <>
-      <Show when={sheet()}>
-        {(sheet) => (
+      <Show when={closed()}>
+        {(closed) => (
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">{props.summary}</div>
-            <Button {...sheet().trigger} variant="outline" class="narrow:h-10">
+            <Button {...closed().trigger} variant="outline" class="narrow:h-10">
               <Pencil />
               {words().edit}
             </Button>
           </div>
         )}
       </Show>
-      <div ref={surface} {...sheet()?.content} class={fits() ? "contents" : undefined}>
+      <div
+        ref={surface}
+        hidden={!isBuilt()}
+        {...sheet()?.content}
+        class={fits() ? "contents" : undefined}
+      >
         <Show when={sheet()}>
           {(sheet) => (
             <>
@@ -109,39 +119,11 @@ export function PageEditor(props: {
               : "flex flex-1 flex-col gap-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6 compact:pt-0 compact:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
           }
         >
-          <Loading>{props.children}</Loading>
+          <Show when={isBuilt()}>
+            <Loading>{props.children}</Loading>
+          </Show>
         </div>
       </div>
     </>
   );
-}
-
-/** The drawer or the sheet for as long as the content does not fit: attributes for elements that stay */
-function createSheet(closeButton: () => HTMLElement | undefined) {
-  const [isOpen, setOpen] = createSignal(false);
-  const popup = createPopup({ place: "side", open: isOpen, onOpenChange: setOpen });
-  const root = usePrimitive(dialog, () => ({
-    open: isOpen(),
-    onOpenChange: popup.root.onOpenChange,
-  }));
-  return {
-    trigger: root.slot("trigger", undefined, {
-      get "aria-expanded"() {
-        return isOpen() ? "true" : "false";
-      },
-    }),
-    leave: popup.leave,
-    isOpen,
-    isDrawer: () => isOpen() && popup.narrow(),
-    content: root.slot(
-      "content",
-      () => ({
-        keepMounted: true,
-        initialFocus: () => popup.firstFocus({ preferred: closeButton }),
-        finalFocus: popup.content.finalFocus,
-      }),
-      omit(popup.content, "finalFocus"),
-    ),
-    title: root.slot("title"),
-  };
 }

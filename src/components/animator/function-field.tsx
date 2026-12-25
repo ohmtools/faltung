@@ -5,18 +5,8 @@ import { Input } from "~/components/ui/input";
 import { texOf } from "~/lib/formula";
 import { AppContext } from "~/state/app";
 import { textOfProblem } from "~/state/language";
+import { CurveMark } from "./curve-mark";
 import { TYPED_EXACTLY } from "./typed-exactly";
-
-/** The colour of a function's curve, before its name */
-export const CurveMark = (props: { of: "f" | "g" }) => (
-  <span
-    aria-hidden="true"
-    class={[
-      "h-0.5 w-4 shrink-0 rounded-full",
-      props.of === "f" ? "bg-kind-ue-border" : "bg-kind-pr-border",
-    ]}
-  />
-);
 
 /** Under it, on wide screens only for screen readers, its mistake or the formula as it is written by hand */
 export function FunctionField(props: {

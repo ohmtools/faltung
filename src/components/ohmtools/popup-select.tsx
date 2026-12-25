@@ -1,17 +1,12 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-select.tsx (copied by `ohmtools-design add`, do not edit)
-import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, For } from "solid-js";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectList,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
-import { scrollToPicked } from "./popup-focus";
-import { DrawerTitle, LIST, PopupFrame, PopupPlace } from "./popup-frame";
-import { createOpenState, createPopup } from "./popup-root";
+import { Dynamic, type JSX } from "@solidjs/web";
+import { ChevronDown } from "@lucide/solid";
+import { createMemo } from "solid-js";
+import { late } from "~/lib/ohmtools/late";
+import { cn } from "~/lib/utils";
+import { createTrigger } from "./popup-trigger";
+
+const parts = late(() => import("./popup-select-parts"));
 
 export type SelectOption = {
   value: string;
@@ -19,10 +14,7 @@ export type SelectOption = {
   label: string | (() => JSX.Element);
 };
 
-const labelOf = ({ label }: SelectOption) => (typeof label === "string" ? label : label());
-
-/** A field for one of several values. It never reports that nothing is picked. */
-export function PopupSelect(props: {
+export type SelectProps = {
   /** The name of the list and, without `id`, of the field */
   title: string;
   /** For a `<label>` that names the field */
@@ -33,61 +25,35 @@ export function PopupSelect(props: {
   /** Shown while nothing is picked */
   placeholder?: string;
   disabled?: boolean;
-  /** For the field */
+  /** For the field: one line as wide as its surroundings, however long the value */
   class?: string;
-}) {
-  const [trigger, setTrigger] = createSignal<HTMLElement>();
-  const popup = createPopup({ place: "anchored", ...createOpenState({}), anchor: trigger });
+};
+
+const labelOf = ({ label }: SelectOption) => (typeof label === "string" ? label : label());
+
+/** A field for one of several values. It never reports that nothing is picked. */
+export function PopupSelect(props: SelectProps) {
+  const { trigger, late } = createTrigger({}, "listbox");
   const picked = createMemo(() => props.options.find(({ value }) => value === props.value));
-  // Typing on the closed field finds an entry by these.
-  const items = createMemo(() =>
-    props.options.map(({ value, label }) => ({
-      value,
-      label: typeof label === "string" ? label : value,
-    })),
-  );
-  let list: HTMLElement | undefined;
   return (
-    <Select
-      {...popup.root}
-      modal={popup.narrow() || "pointer"}
-      items={items()}
-      value={props.value ?? null}
-      onValueChange={(value) => value !== null && props.onValueChange(value)}
-      disabled={props.disabled}
-    >
-      <SelectTrigger
-        ref={setTrigger}
+    <>
+      <button
+        type="button"
+        role="combobox"
         id={props.id}
         aria-label={props.id === undefined ? props.title : undefined}
-        class={props.class}
+        disabled={props.disabled}
+        data-placeholder={picked() ? undefined : ""}
+        {...trigger}
+        class={cn(
+          "flex h-9 min-h-9 w-full min-w-0 items-center justify-between gap-1.5 rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-muted-foreground dark:bg-input/30 dark:hover:bg-input/50",
+          props.class,
+        )}
       >
-        <SelectValue class="min-w-0 truncate">
-          {picked() ? labelOf(picked()!) : props.placeholder}
-        </SelectValue>
-      </SelectTrigger>
-      <PopupPlace popup={popup}>
-        <SelectContent
-          {...popup.content}
-          align="start"
-          sideOffset={4}
-          initialFocus={() => list && scrollToPicked(list)}
-          class="compact:min-w-[max(9rem,var(--anchor-width))]"
-        >
-          <PopupFrame popup={popup} list class={LIST}>
-            <DrawerTitle>{props.title}</DrawerTitle>
-            <SelectList
-              ref={(element) => (list = element)}
-              aria-label={props.title}
-              class="flex flex-col narrow:-mx-2"
-            >
-              <For each={props.options} keyed={(option) => option.value}>
-                {(option) => <SelectItem value={option().value}>{labelOf(option())}</SelectItem>}
-              </For>
-            </SelectList>
-          </PopupFrame>
-        </SelectContent>
-      </PopupPlace>
-    </Select>
+        <span class="min-w-0 truncate">{picked() ? labelOf(picked()!) : props.placeholder}</span>
+        <ChevronDown class="pointer-events-none size-4 shrink-0 text-muted-foreground" />
+      </button>
+      <Dynamic component={parts()?.List} {...props} {...late} labelOf={labelOf} />
+    </>
   );
 }

@@ -1,6 +1,6 @@
 // ohmtools/design: solid/src/lib/ohmtools/toasts.ts (copied by `ohmtools-design add`, do not edit)
 import type { JSX } from "@solidjs/web";
-import { createToaster } from "@ui-sdk/solid/toast";
+import { createToaster } from "@ui-sdk/core/toast";
 
 /**
  * Raises a toast from anywhere, as UI SDK describes it: `toast("Saved")`, `toast.success(…)`,

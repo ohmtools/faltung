@@ -2,6 +2,7 @@ import { ArrowLeftRight, CircleQuestionMark } from "@lucide/solid";
 import { flush, For, Show, useContext } from "solid-js";
 import { MathText } from "~/components/formula";
 import { Expand } from "~/components/ohmtools/expand";
+import { IconButton } from "~/components/ohmtools/icon-button";
 import { PageEditor } from "~/components/ohmtools/page-editor";
 import { PopupPopover } from "~/components/ohmtools/popup-popover";
 import { Button } from "~/components/ui/button";
@@ -11,8 +12,8 @@ import { insert } from "~/lib/insert";
 import { createStep } from "~/lib/ohmtools/steps";
 import { AppContext } from "~/state/app";
 import { inLanguage, text } from "~/state/language";
-import { CurveMark, FunctionField } from "./function-field";
-import { IconButton } from "./icon-button";
+import { CurveMark } from "./curve-mark";
+import { FunctionField } from "./function-field";
 import { NumberFields } from "./number-fields";
 import { Reference } from "./reference";
 

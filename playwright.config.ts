@@ -7,7 +7,7 @@ const PHONE: ViewportSize = { width: 390, height: 844 };
 const PHONE_ONLY = "**/phone.spec.ts";
 // What is the same on every device needs only one of them
 const DESKTOP_ONLY = "**/{desktop,installing,links,loading,plot,stored,values}.spec.ts";
-const SETS_ITS_OWN_SIZES = "**/sizes.spec.ts";
+const SETS_ITS_OWN_SIZES = "**/{first-picture,sizes}.spec.ts";
 
 const chromium = process.env.CHROME_BIN
   ? { launchOptions: { executablePath: process.env.CHROME_BIN } }

@@ -2,7 +2,7 @@ import { ImageDown, Link, Settings } from "@lucide/solid";
 import { writeClipboard } from "@solid-primitives/clipboard";
 import { Match, Show, Switch, useContext } from "solid-js";
 
-import { IconButton } from "~/components/animator/icon-button";
+import { IconButton } from "~/components/ohmtools/icon-button";
 import { GuideContext } from "~/components/guide/guide-state";
 import { savePicture } from "~/components/plot";
 import { linkOf } from "~/lib/link";

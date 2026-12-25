@@ -1,6 +1,5 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-root.ts (copied by `ohmtools-design add`, do not edit)
 import { bindViewport } from "@ui-sdk/core";
-import type { ComponentProps, JSX } from "@solidjs/web";
 import {
   type Accessor,
   createEffect,
@@ -17,9 +16,6 @@ import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
 import { type FirstFocus, firstFocus } from "./popup-focus";
 
-/** Gets what makes a control the trigger, to spread on it: `(trigger) => <Button {...trigger}>…</Button>` */
-export type PopupTrigger = (trigger: ComponentProps<"button">) => JSX.Element;
-
 export type PopupOptions = {
   /** Where it is from compact on: at its trigger, in the middle of the window or at its right edge */
   place: "anchored" | "centred" | "side";
@@ -33,23 +29,6 @@ export type PopupOptions = {
   /** What it hangs on, scrolled into sight when a phone is turned */
   anchor?: Accessor<Element | undefined>;
 };
-
-/** The state an app may hold itself: with `open` it does, without it the popup holds its own. */
-export type OpenState = {
-  open?: boolean | undefined;
-  onOpenChange?: ((open: boolean, event?: Event) => void) | undefined;
-};
-
-export function createOpenState(props: OpenState): Pick<PopupOptions, "open" | "onOpenChange"> {
-  const [own, setOwn] = createSignal(false);
-  return {
-    open: () => props.open ?? own(),
-    onOpenChange: (open, event) => {
-      setOwn(open);
-      props.onOpenChange?.(open, event);
-    },
-  };
-}
 
 /** What UI SDK says about a change */
 type Change = { reason: string; event?: Event | undefined; cancel: () => void };
