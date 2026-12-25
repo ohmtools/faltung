@@ -7,7 +7,6 @@ import { type Example, EXAMPLES } from "~/lib/examples";
 import { captureArtifact } from "../../../test/capture";
 import Guide from "./guide";
 import { createGuide, GuideContext, type GuideState } from "./guide-state";
-import { DURATIONS } from "./scene";
 
 const PHONE = [390, 844] as const;
 const DESKTOP = [1440, 900] as const;
@@ -54,7 +53,7 @@ it("keeps the focus on Next and Back from the first step to the last and back", 
 
 it("draws the previews anew for another t only, not while a step builds up", async () => {
   const { guide } = open();
-  await vi.waitFor(() => expect(guide.scene().turn).toBe(-1), { timeout: 2 * DURATIONS[0] });
+  await expect.poll(() => guide.scene().turn).toBe(-1);
   const drawn = new Set<Element>();
   const stroke = CanvasRenderingContext2D.prototype.stroke;
   vi.spyOn(CanvasRenderingContext2D.prototype, "stroke").mockImplementation(function (
@@ -68,7 +67,7 @@ it("draws the previews anew for another t only, not while a step builds up", asy
   expect(previews).toHaveLength(4);
 
   await button("Step 3, Multiply").click();
-  await vi.waitFor(() => expect(guide.scene().area).toBe(1), { timeout: 2 * DURATIONS[2] });
+  await expect.poll(() => guide.scene().area).toBe(1);
   expect(drawn).toContain(page.getByRole("img", { name: "Plot for the step Multiply" }).element());
   expect(previews.filter((preview) => drawn.has(preview))).toEqual([]);
 
