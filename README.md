@@ -24,29 +24,34 @@ SolidJS 2 + TypeScript mit Vite, [Solid UI](https://solid-ui.com) (Stil `vega`) 
 [UI SDK](https://ui-sdk.dev), Tailwind v4, KaTeX. Das Erscheinungsbild folgt dem
 [OhmTools-Design](https://github.com/ohmtools/design): `components.json`, `src/styles/`,
 `src/components/ohmtools/`, `src/components/ui/` und `src/lib/ohmtools/` kommen von dort, geholt mit
-`npx --yes --allow-git=root github:ohmtools/design add …`; die CI prüft, dass sie unverändert sind.
+`bunx github:ohmtools/design add …`; die CI prüft, dass sie unverändert sind.
 Texte der Oberfläche: `src/lib/texts/`. Kern: `src/lib/formula/` (Formeln lesen, auswerten und
 setzen), `src/lib/convolution/` (die Faltung), `src/components/plot/`. Wie der Code aufgebaut ist:
 `src/NOTES.md`.
 
 ## Entwicklung
 
+Gebraucht wird nur [Bun](https://bun.com) ab 1.5.
+
 ```bash
-npm install
-npx playwright install chromium webkit   # einmalig, für die Tests
-npm run dev       # Entwicklungsserver, http://localhost:3000
-npm test          # Vitest, in Node und in den Browsern; einmal: npm test -- --run
-npm run lint      # oxlint und oxfmt
-npm run build     # nach dist/client/ (Unterverzeichnis: BASE_PATH=/faltung/ npm run build)
-npm run test:e2e  # Playwright; baut dafür selbst, zum Ausliefern danach neu bauen
-npm run icons     # App-Symbole (PNG) aus public/logo.svg
+bun install
+bunx playwright install chromium webkit   # einmalig, für die Tests
+bun dev           # Entwicklungsserver, http://localhost:3000
+bun run test      # Vitest, mit und ohne Browser; einmal: bun run test --run
+bun lint          # Regeln prüfen
+bun fmt           # formatieren
+bun run build     # prüft die Typen, baut nach dist/client/ (Unterverzeichnis: BASE_PATH=/faltung/ bun run build)
+bun run test:e2e  # Playwright; baut dafür selbst, zum Ausliefern danach neu bauen
+bun icons         # App-Symbole (PNG) aus public/logo.svg
 ```
 
-`npm install` richtet einen Git-Hook ein, der bei jedem Commit die Patch-Version erhöht
+`bun test` und `bun build` ohne `run` sind Buns eigene Befehle, nicht die des Projekts.
+
+`bun install` richtet einen Git-Hook ein, der bei jedem Commit die Patch-Version erhöht
 (`scripts/bump-version.mjs`); sie steht in den Einstellungen unter „Über“. Überspringen: `SKIP_VERSION_BUMP=1` oder
 `--no-verify`. Eine von Hand geänderte Version bleibt.
 
-`node scripts/og/card.mjs` zeichnet die Bilder für GitHub nach dem OhmTools-Design: das Banner
+`bun scripts/og/card.mjs` zeichnet die Bilder für GitHub nach dem OhmTools-Design: das Banner
 oben in dieser Datei (`scripts/og/banner-dark.png` und `banner-light.png`, je Farbschema eins) und
 das Vorschaubild `scripts/og/social-preview.png` (1280×640, Logo, Name und ein Plot von f, g und f ∗ g); das
 Vorschaubild wird von Hand in den Repository-Einstellungen unter „Social preview“ hochgeladen.

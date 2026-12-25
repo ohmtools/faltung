@@ -8,7 +8,7 @@ more than one place there, not here.
 
 - Interface texts stand in `src/lib/texts/`: `de.ts` and `en.ts` (which has the type of `de`), lists with
   formulas as `{ de, en }`. None stands in a component.
-- `src/lib/` is plain TypeScript without Solid; logic belongs there, with a test. oxlint enforces it.
+- `src/lib/` is plain TypeScript without Solid; logic belongs there, with a test. the linter enforces it.
 - Solid 2.0 is neither React nor Solid 1: read `node_modules/solid-js/skills/solid-2.0/SKILL.md` before
   writing a component.
 - t changes 60 times a second: read it only where it is shown.
@@ -21,7 +21,7 @@ decided here, in `DESIGN.md`. Read both before a visible change.
 
 - Never edit the copies: `components.json`, `src/styles/`, `src/components/ohmtools/`, `src/lib/ohmtools/`,
   `src/components/ui/`. Change the design, then
-  `npx --yes --allow-git=root github:ohmtools/design add <name>`; CI checks them.
+  `bunx github:ohmtools/design add <name>`; CI checks them.
 - Build from its element groups (`AppShell`, `Views`, `PageEditor`, `Area`, `PopupMenu`, `toast()`), not from
   single elements.
 - Every step is one viewport tall: the page never scrolls, a region that scrolls is `relative`.
@@ -30,10 +30,11 @@ decided here, in `DESIGN.md`. Read both before a visible change.
 ## Checks
 
 ```sh
-npm run lint && npm test -- --run && npm run build && npm run test:e2e
+bun fmt && bun lint && bun run test --run && bun run build && bun run test:e2e
 ```
 
-`npm run test:e2e` builds for itself, for development, and runs `e2e/` in Chromium and WebKit.
+`bun test` and `bun build` are Bun's own commands, not the scripts: always with `run`.
+`bun run test:e2e` builds for itself, for development, and runs `e2e/` in Chromium and WebKit.
 
 Every visible change in the browser, too: 360 and 400 px, 844 × 390, 834 × 1194 and 1440 px, German and
 English, light and dark.

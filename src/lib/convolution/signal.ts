@@ -6,8 +6,7 @@ import { breaksOf } from "./places";
 import type { Signal } from "./types";
 
 type Analysis =
-  | { signal: Signal; problem: null }
-  | { signal: null; problem: { kind: "impulse-out-of-place" } };
+  { signal: Signal; problem: null } | { signal: null; problem: { kind: "impulse-out-of-place" } };
 
 export function analyse(tree: Tree, T: number): Analysis {
   const impulses = impulsesOf(tree, T);

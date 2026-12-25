@@ -37,7 +37,7 @@ export default defineConfig({
     serviceWorkers: "block",
   },
   webServer: {
-    command: `npm run serve -- --host 127.0.0.1 --port ${PORT} --strictPort`,
+    command: `bun run serve --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
   },

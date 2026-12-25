@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="66 75 380 380" width="512" height="512">
   <!-- `logo.svg` cropped, without its shadow; the black halo keeps the white ink visible on
-       light tab bars. `npm run icons` renders the `any` icons from it. -->
+       light tab bars. `bun icons` renders the `any` icons from it. -->
   <defs>
     <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="96" x2="0" y2="416"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DBDBDB"/></linearGradient>
     <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F04444"/><stop offset="1" stop-color="#C81E1E"/></linearGradient>

@@ -1,23 +1,12 @@
 {
   "compilerOptions": {
-    // General
+    "target": "ESNext",
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
-    "target": "ESNext",
-
-    // Modules
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
     "isolatedModules": true,
-    "module": "ESNext",
-    "moduleResolution": "bundler",
     "noEmit": true,
-    "paths": { "~/*": ["./src/*"] },
-
-    // Type Checking & Safety
-    "strict": true,
     "skipLibCheck": true,
-    "types": ["vite/client", "vite-plugin-pwa/vanillajs", "vite-plugin-pwa/info", "node"]
-  },
-  "include": ["src", "e2e", "test", "*.ts"]
+    "types": ["vite/client", "vite-plugin-pwa/vanillajs", "vite-plugin-pwa/info", "node"],
+    "paths": { "~/*": ["./src/*"] }
+  }
 }

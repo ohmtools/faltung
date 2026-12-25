@@ -52,6 +52,6 @@ Each step has a bound on its work. Beyond it (`sin(1000t)` over 200 T) the pictu
 
 ## Tests
 
-They stand beside the source: `.test.ts` runs in Node, `.test.tsx` in a browser. `e2e/` says what the whole
+They stand beside the source: `.test.ts` runs without a browser, `.test.tsx` in one. `e2e/` says what the whole
 app does and knows no file of the source; it runs on the development build: there Solid says what is wrong,
 and any message in the console fails a test. `test/` has what the tests share.

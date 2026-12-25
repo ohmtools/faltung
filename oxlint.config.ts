@@ -1,21 +1,13 @@
 import solid from "eslint-plugin-solid/configs/v2-strict";
-import { defineConfig } from "oxlint";
 
-export default defineConfig({
+export default {
   jsPlugins: ["eslint-plugin-solid"],
-  // The design's copies are checked there and stay as they come.
-  ignorePatterns: [
-    "dist",
-    "playwright-report",
-    "test-results",
-    "src/components/{ohmtools,ui}",
-    "src/lib/ohmtools",
-  ],
   settings: solid.settings,
+  rules: solid.rules,
   overrides: [
-    { files: ["src/**/*.{ts,tsx}"], rules: solid.rules },
     {
       files: ["src/lib/**/*.ts"],
+      excludeFiles: ["src/lib/ohmtools/**"],
       rules: {
         "no-restricted-imports": [
           "error",
@@ -31,4 +23,4 @@ export default defineConfig({
       },
     },
   ],
-});
+};

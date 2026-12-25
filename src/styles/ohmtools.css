@@ -1,5 +1,5 @@
 /* ohmtools/design: solid/src/styles/ohmtools.css (copied by `ohmtools-design add`, do not edit) */
-/* github.com/ohmtools/design, generated from tokens/ by `npm run build`. */
+/* github.com/ohmtools/design, generated from tokens/ by cli/build.mjs. */
 @layer ui-sdk;
 @import "tailwindcss";
 @import "./solid-ui.css";
