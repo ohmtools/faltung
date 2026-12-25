@@ -49,7 +49,9 @@ test("everything but the formulas is there before the library that sets them", a
     await released;
     return "go on";
   });
-  await app.open();
+  // In WebKit the page has not loaded as long as the library is held back.
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(app.plot).toBeVisible();
   await expect(app.pause).toBeVisible();
   await app.goTo(m.properties);
   await expect(page.getByRole("heading", { name: "Kommutativ" })).toBeVisible();
