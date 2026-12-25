@@ -34,8 +34,8 @@ out: `src/NOTES.md`.
 ```bash
 npm install
 npx playwright install chromium webkit   # once, for the tests
-npm run dev       # development server
-npm test          # Vitest, in Node and in the browsers
+npm run dev       # development server, http://localhost:3000
+npm test          # Vitest, in Node and in the browsers; once: npm test -- --run
 npm run lint      # oxlint and oxfmt
 npm run build     # to dist/client/ (subdirectory: BASE_PATH=/faltung/ npm run build)
 npm run test:e2e  # Playwright; builds for itself, so build again before you ship dist/

@@ -34,8 +34,8 @@ setzen), `src/lib/convolution/` (die Faltung), `src/components/plot/`. Wie der C
 ```bash
 npm install
 npx playwright install chromium webkit   # einmalig, für die Tests
-npm run dev       # Entwicklungsserver
-npm test          # Vitest, in Node und in den Browsern
+npm run dev       # Entwicklungsserver, http://localhost:3000
+npm test          # Vitest, in Node und in den Browsern; einmal: npm test -- --run
 npm run lint      # oxlint und oxfmt
 npm run build     # nach dist/client/ (Unterverzeichnis: BASE_PATH=/faltung/ npm run build)
 npm run test:e2e  # Playwright; baut dafür selbst, zum Ausliefern danach neu bauen
