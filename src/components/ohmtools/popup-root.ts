@@ -154,6 +154,11 @@ export function createPopup(options: PopupOptions) {
     leave,
     firstFocus: (options: Omit<FirstFocus, "narrow"> = {}) =>
       surface && firstFocus(surface, { ...options, narrow: narrow() }),
+    /** Unless something in it has it */
+    takeFocus() {
+      if (!surface?.contains(document.activeElement))
+        surface?.focus({ preventScroll: true });
+    },
     root: {
       // In its place a covered part of the shell would make it `inert`.
       container: document.body,

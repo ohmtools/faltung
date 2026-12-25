@@ -5,6 +5,7 @@ import { createSignal, merge, omit } from "solid-js";
 import { Button, type ButtonProps } from "~/components/ui/button";
 import { late } from "~/lib/ohmtools/late";
 import { QUERIES } from "~/lib/ohmtools/steps";
+import { LatePlace } from "./late-place";
 
 const parts = late(() => import("./icon-button-tip"));
 
@@ -38,12 +39,16 @@ export function IconButton(props: IconButtonProps) {
       <Button {...both} aria-label={props.name} size="icon">
         {props.children}
       </Button>
-      <Dynamic
-        component={hover() ? parts()?.Tip : undefined}
-        {...forTip}
-        tip={props.tip ?? props.name}
-        renderTrigger={(trigger: ButtonProps) => void setTipped(() => trigger)}
-      />
+      <LatePlace>
+        <Dynamic
+          component={hover() ? parts()?.Tip : undefined}
+          {...forTip}
+          tip={props.tip ?? props.name}
+          renderTrigger={(trigger: ButtonProps) =>
+            void setTipped(() => trigger)
+          }
+        />
+      </LatePlace>
     </>
   );
 }

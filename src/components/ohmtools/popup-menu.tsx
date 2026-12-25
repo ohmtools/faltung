@@ -1,6 +1,7 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-menu.tsx (copied by `ohmtools-design add`, do not edit)
 import { type ComponentProps, Dynamic } from "@solidjs/web";
 import { late } from "~/lib/ohmtools/late";
+import { LatePlace } from "./late-place";
 import type { MenuProps } from "./popup-menu-parts";
 import {
   createTrigger,
@@ -19,7 +20,9 @@ export function PopupMenu(
   return (
     <>
       {props.trigger(trigger)}
-      <Dynamic component={parts()?.Menu} {...props} {...late} />
+      <LatePlace>
+        <Dynamic component={parts()?.Menu} {...props} {...late} />
+      </LatePlace>
     </>
   );
 }

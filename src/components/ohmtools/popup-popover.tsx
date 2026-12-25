@@ -1,6 +1,7 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-popover.tsx (copied by `ohmtools-design add`, do not edit)
 import { Dynamic } from "@solidjs/web";
 import { late } from "~/lib/ohmtools/late";
+import { LatePlace } from "./late-place";
 import type { PopoverProps } from "./popup-popover-parts";
 import {
   createTrigger,
@@ -25,12 +26,14 @@ export function PopupPopover(
   return (
     <>
       {props.trigger?.(trigger)}
-      <Dynamic
-        component={parts()?.LatePopover}
-        {...props}
-        {...late}
-        hasTrigger={props.trigger !== undefined}
-      />
+      <LatePlace>
+        <Dynamic
+          component={parts()?.LatePopover}
+          {...props}
+          {...late}
+          hasTrigger={props.trigger !== undefined}
+        />
+      </LatePlace>
     </>
   );
 }

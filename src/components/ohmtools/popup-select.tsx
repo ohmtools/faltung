@@ -4,6 +4,7 @@ import { ChevronDown } from "@lucide/solid";
 import { createMemo } from "solid-js";
 import { late } from "~/lib/ohmtools/late";
 import { cn } from "~/lib/utils";
+import { LatePlace } from "./late-place";
 import { createTrigger } from "./popup-trigger";
 
 const parts = late(() => import("./popup-select-parts"));
@@ -58,12 +59,14 @@ export function PopupSelect(props: SelectProps) {
         </span>
         <ChevronDown class="pointer-events-none size-4 shrink-0 text-muted-foreground" />
       </button>
-      <Dynamic
-        component={parts()?.List}
-        {...props}
-        {...late}
-        labelOf={labelOf}
-      />
+      <LatePlace>
+        <Dynamic
+          component={parts()?.List}
+          {...props}
+          {...late}
+          labelOf={labelOf}
+        />
+      </LatePlace>
     </>
   );
 }

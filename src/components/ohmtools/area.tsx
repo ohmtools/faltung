@@ -2,6 +2,7 @@
 import { Dynamic, type JSX } from "@solidjs/web";
 import type { Component } from "solid-js";
 import { late } from "~/lib/ohmtools/late";
+import { LatePlace } from "./late-place";
 
 const parts = late(() => import("./area-parts"));
 
@@ -32,5 +33,7 @@ export type AreaProps<Key extends string> = {
  * each a page one level deeper.
  */
 export const Area = <Key extends string>(props: AreaProps<Key>) => (
-  <Dynamic component={parts()?.LateArea<Key>} {...props} />
+  <LatePlace>
+    <Dynamic component={parts()?.LateArea<Key>} {...props} />
+  </LatePlace>
 );
