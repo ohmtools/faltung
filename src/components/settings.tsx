@@ -1,64 +1,94 @@
-import { Download } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Download, Info, Settings2 } from "@lucide/solid";
+import { Show, useContext } from "solid-js";
 
-import { Brand } from '@/components/brand'
-import { IosSteps } from '@/components/install'
-import { GitHubLink } from '@/components/ohmtools/github-link'
-import { LanguageTabs } from '@/components/ohmtools/settings'
-import { Button } from '@/components/ui/button'
-import type { InstallPrompt } from '@/hooks/use-install-prompt'
-import { getLocale, locales, m, setLocale } from '@/i18n'
+import { Area } from "~/components/ohmtools/area";
+import { GitHubLink } from "~/components/ohmtools/github-link";
+import { LanguageTabs } from "~/components/ohmtools/language-tabs";
+import { Button } from "~/components/ui/button";
+import { LANGUAGES } from "~/lib/language";
+import { languageName } from "~/lib/ohmtools/language-name";
+import { AppContext } from "~/state/app";
+import { install, isInstalledByHand, isOffered } from "~/state/installing";
+import { chooseLanguage, language, text } from "~/state/language";
 
-const REPO_URL = 'https://github.com/ohmtools/faltung'
+import { version } from "../../package.json";
+import { Brand } from "./brand";
 
-export function GeneralSettings({ prompt }: { prompt: InstallPrompt }) {
+const Installing = () => (
+  <div class="flex flex-col items-start gap-2 py-6 narrow:py-4">
+    <h4 class="text-base font-semibold">{text("installTitle")}</h4>
+    <p>{text("installDescription")}</p>
+    <Show
+      when={isOffered()}
+      fallback={
+        <ol class="list-decimal pl-5">
+          <li>{text("iosStep1")}</li>
+          <li>{text("iosStep2")}</li>
+        </ol>
+      }
+    >
+      <Button variant="outline" class="narrow:h-10" onClick={install}>
+        <Download />
+        {text("installApp")}
+      </Button>
+    </Show>
+  </div>
+);
+
+const General = () => (
+  <>
+    <div class="flex flex-col gap-2 py-6 narrow:py-4">
+      <LanguageTabs
+        label={text("language")}
+        locales={LANGUAGES}
+        value={language()}
+        onValueChange={chooseLanguage}
+      />
+      <p class="text-xs text-muted-foreground">{text("themeHint")}</p>
+    </div>
+    <Show when={isOffered() || isInstalledByHand()}>
+      <Installing />
+    </Show>
+  </>
+);
+
+const About = () => (
+  <div class="flex flex-col gap-2 py-6 narrow:py-4">
+    <div class="flex items-center gap-2">
+      <Brand />
+      <span class="font-mono text-xs text-muted-foreground">{`v${version}`}</span>
+      <GitHubLink
+        href="https://github.com/ohmtools/faltung"
+        label={text("sourceCode")}
+      />
+    </div>
+    <p>{text("footerNote")}</p>
+    <p class="text-xs text-muted-foreground">{text("credits")}</p>
+  </div>
+);
+
+export function Settings() {
+  const { settings } = useContext(AppContext);
   return (
-    <>
-      <Group title={m.language}>
-        <LanguageTabs locales={locales} value={getLocale()} onChange={setLocale} label={m.language} />
-        <Hint>{m.themeHint}</Hint>
-      </Group>
-      {(prompt.canInstall || prompt.iosHint) && (
-        <Group title={m.installTitle}>
-          {prompt.canInstall ? (
-            <div className="-mx-2.5 flex flex-col">
-              <Button variant="ghost" className="w-full justify-start px-2.5" onClick={prompt.install}>
-                <Download data-icon="inline-start" />
-                {m.installApp}
-              </Button>
-            </div>
-          ) : (
-            <IosSteps />
-          )}
-          <Hint>{m.installDescription}</Hint>
-        </Group>
-      )}
-    </>
-  )
-}
-
-export function AboutSettings() {
-  return (
-    <Group>
-      <div className="flex items-center justify-between gap-2">
-        <Brand name={m.appTitle} />
-        <GitHubLink href={REPO_URL} label={m.sourceCode} />
-      </div>
-      <Hint>{m.footerNote}</Hint>
-      <Hint>{m.credits}</Hint>
-    </Group>
-  )
-}
-
-function Group({ title, children }: { title?: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3 py-6 first:pt-2 compact:first:pt-4">
-      {title && <h4 className="text-sm font-semibold">{title}</h4>}
-      {children}
-    </section>
-  )
-}
-
-function Hint({ children }: { children: ReactNode }) {
-  return <p className="text-xs text-muted-foreground">{children}</p>
+    <Area
+      {...settings.area}
+      title={text("settings")}
+      sections={[
+        {
+          value: "general",
+          icon: Settings2,
+          label: text("settingsGeneral"),
+          note: languageName(language()),
+          content: General,
+        },
+        {
+          value: "about",
+          icon: Info,
+          label: text("about"),
+          note: <span class="font-mono">{`v${version}`}</span>,
+          content: About,
+        },
+      ]}
+    />
+  );
 }

@@ -7,68 +7,58 @@ Deutsche Fassung: [README.md](README.md)
 
 # Faltung
 
-> **Note:** Most of this project was generated with AI: its code, configuration and
-> documentation were written with [Claude Code](https://claude.com/claude-code).
+> **Note:** Most of this project was generated with AI: its code, configuration
+> and documentation were written with
+> [Claude Code](https://claude.com/claude-code).
 
 A web app that animates the convolution (German: Faltung) of two functions:
 
 $$(f * g)(t) = \int_{-\infty}^{\infty} f(\tau)\, g(t-\tau)\, \mathrm d\tau$$
 
-Type any formula (`rect(t/T)`, `u(t)*exp(-2t/T)`, `delta(t-T)`, …); Dirac impulses are
-computed exactly. The app runs entirely in the browser, can be installed as a PWA and works
-offline, in German and English (following the browser's language). It has three pages: the
-animator, a guide that shows the four steps of a convolution with an example, and the most
+Type any formula (`rect(t/T)`, `u(t)*exp(-2t/T)`, `delta(t-T)`, …); Dirac
+impulses are computed exactly. The app runs entirely in the browser, can be
+installed and works offline, in German and English. It has three pages: the
+animator, a guide that shows the four steps of a convolution, and the most
 important properties of convolution.
 
-Vite + React 19 + TypeScript, shadcn/ui (`base-vega`, Base UI), Tailwind v4, mathjs (parser),
-KaTeX. The look follows the [OhmTools design](https://github.com/ohmtools/design)
-(`components.json`, the stylesheet `src/styles/ohmtools.css` and the components in
-`src/components/ohmtools/`, `src/components/ui/` (except `slider` and `table`) and
-`src/lib/ohmtools/` come from there, fetched with `npx --yes github:ohmtools/design add …`; the
-CI checks that they are unchanged). Interface texts: `src/messages.ts`.
-Core: `src/lib/formula.ts` (formula → JS function), `src/lib/convolution.ts`, `src/lib/plot.ts`.
+Built with SolidJS 2, TypeScript, Vite, Tailwind and KaTeX. Colours and
+components come from the [OhmTools design](https://github.com/ohmtools/design).
+How the code is laid out: [`src/NOTES.md`](src/NOTES.md).
 
 ## Development
 
+All it takes is [Bun](https://bun.com) 1.5 or later.
+
 ```bash
-npm install
-npm run dev       # development server
-npm test          # Vitest
-npm run lint      # oxlint
-npm run build     # to dist/ (subdirectory: BASE_PATH=/faltung/ npm run build)
-npm run test:e2e  # Playwright, tests what is in dist/
-npm run icons     # app icons (PNG) from public/logo.svg
+bun install
+bunx playwright install chromium webkit   # once, for the tests
+bun dev                # development server, http://localhost:3000
+bun lint && bun fmt    # check the rules, format
+bun run test           # Vitest
+bun run test:e2e       # Playwright; build again afterwards before you ship
+bun run build          # to dist/client/; subdirectory: BASE_PATH=/faltung/
+bun icons              # app icons from public/logo.svg
+bun scripts/og/card.mjs   # banner and preview image for GitHub
 ```
 
-`npm install` sets up a Git hook that raises the patch version with every commit
-(`scripts/bump-version.mjs`); the settings show it under “About”. To skip it, use
-`SKIP_VERSION_BUMP=1` or `--no-verify`. A version you changed by hand is kept.
-
-`node scripts/og/card.mjs` draws the images for GitHub in the OhmTools design: the banner at the
-top of this file (`scripts/og/banner-dark.png` and `banner-light.png`, one per colour scheme) and
-the preview image `scripts/og/social-preview.png` (1280×640, logo, name and a plot of f, g and
-f ∗ g). Upload the preview image by hand in the repository settings under “Social preview”.
+A Git hook raises the patch version with every commit. To skip it, use
+`SKIP_VERSION_BUMP=1` or `--no-verify`.
 
 ## Deployment
 
-Start a release on GitHub: Actions → Release → “Run workflow”. `current` publishes the version in
-`package.json` or, if that one has already been released, the next patch version; `patch`, `minor`
-and `major` raise it first, and the workflow commits the new version to `main`. The workflow runs
-the tests, sets the tag `v<version>`, builds `faltung-<tag>.zip` and the image
-`ghcr.io/ohmtools/faltung` (`<tag>`, `1.2`, `latest`) and then links a draft release in the summary
-of the run: write the description there and press “Publish release”. The field `notes` stays empty
-there: it drops line breaks, and a single line always ends as a draft. Markdown of several lines
-from a file is published by the workflow itself as the description:
-`gh workflow run release.yml -f version=minor -F notes=@notes.md` (no line breaks inside a
-paragraph, GitHub shows them). Never start with “Draft a new release” on the Releases page: releases
-are immutable, so the ZIP could no longer be attached. The image is available even before you
-publish. For a subdirectory, set the repository variable `BASE_PATH`.
+**Release:** on GitHub Actions → Release → “Run workflow”. `current` publishes
+the version in `package.json`, `patch`, `minor` and `major` raise it first. The
+workflow runs the tests, sets the tag, builds ZIP and image and links a draft in
+its summary: write the description there and press “Publish release”. Or with a
+description right away:
+`gh workflow run release.yml -f version=minor -F notes=@notes.md`. Never start
+with “Draft a new release”: releases are immutable, so the ZIP could no longer
+be attached. For a subdirectory, set the repository variable `BASE_PATH`.
 
-The image contains only `dist/` and [static-web-server](https://static-web-server.net) on port
-8080, runs as `nobody` and sends all headers itself (CSP, COOP/COEP/CORP, Permissions-Policy,
-caching; see `static-web-server.toml`). The proxy adds TLS, HSTS and compression.
-
-The image is private; log in once with a token that has `read:packages`:
+**Image:** `ghcr.io/ohmtools/faltung` contains only the built app and
+[static-web-server](https://static-web-server.net) on port 8080 and sends all
+headers itself (`static-web-server.toml`). The proxy adds TLS, HSTS and
+compression. It is private; log in once with a token that has `read:packages`:
 
 ```bash
 podman login ghcr.io --username <github-name> --authfile ~/.config/containers/auth.json
@@ -121,8 +111,8 @@ faltung.example.org {
 }
 ```
 
-Keep the port on `[::1]`, so that the proxy is the only way in. To roll back, enter a fixed tag
-(`faltung:1.2.0`).
+Keep the port on `[::1]`, so that the proxy is the only way in. To roll back,
+enter a fixed tag (`faltung:1.2.0`).
 
 ## License
 

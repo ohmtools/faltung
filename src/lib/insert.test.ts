@@ -1,17 +1,17 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from "vitest";
 
-import { insertBlock } from './insert'
+import { insert } from "./insert";
 
-describe('insertBlock', () => {
-  it('puts the caret between the brackets', () => {
-    expect(insertBlock('2*', 'rect()', { from: 2, to: 2 })).toEqual({ value: '2*rect()', caret: 7 })
-  })
-
-  it('puts it behind a block without brackets', () => {
-    expect(insertBlock('t/', 'T', { from: 2, to: 2 })).toEqual({ value: 't/T', caret: 3 })
-  })
-
-  it('replaces the selection', () => {
-    expect(insertBlock('rect(foo)', 'T', { from: 5, to: 8 })).toEqual({ value: 'rect(T)', caret: 6 })
-  })
-})
+describe("a building block", () => {
+  it.each([
+    // [value, block, from, to] and what is there afterwards, | being the caret
+    ["", "rect()", 0, 0, "rect(|)"],
+    ["2*", "rect()", 2, 2, "2*rect(|)"],
+    ["t/", "T", 2, 2, "t/T|"],
+    ["rect(foo)", "T", 5, 8, "rect(T|)"],
+    ["ab", "u()", 1, 1, "au(|)b"],
+  ])("in %j: %s from %d to %d", (value, block, from, to, expected) => {
+    const { value: next, caret } = insert(value, block, { from, to });
+    expect(`${next.slice(0, caret)}|${next.slice(caret)}`).toBe(expected);
+  });
+});
