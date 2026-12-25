@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { framesByHand, player } from "./logic";
+import { framesByHand, player } from "../../test/logic";
 
 const frames = framesByHand();
 

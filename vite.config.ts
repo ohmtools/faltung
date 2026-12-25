@@ -9,7 +9,6 @@ import { defineConfig } from "vitest/config";
 import manifest from "./package.json" with { type: "json" };
 
 const executablePath = process.env.CHROME_BIN;
-const NEEDS_A_BROWSER = ["test/player.test.ts", "src/**/*.test.tsx"];
 
 const pwa = VitePWA({
   outDir: "dist/client",
@@ -84,14 +83,13 @@ export default defineConfig({
           name: "logic",
           environment: "node",
           include: ["test/*.test.ts", "src/**/*.test.ts"],
-          exclude: NEEDS_A_BROWSER,
         },
       },
       {
         extends: true,
         test: {
           name: "components",
-          include: NEEDS_A_BROWSER,
+          include: ["src/**/*.test.tsx"],
           setupFiles: ["test/setup.ts"],
           browser: {
             enabled: true,
