@@ -13,7 +13,7 @@ import { catchOffer } from "~/state/installing";
 import { language, text } from "~/state/language";
 import { keepOffline } from "~/state/updates";
 
-import "./index.css";
+import "./App.css";
 
 const Guide = lazy(() => import("~/components/guide/guide"));
 const Properties = lazy(() => import("~/components/properties/properties"));

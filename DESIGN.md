@@ -17,7 +17,7 @@ hand-edits to Solid UI's are its `solid/NOTES.md`.
 - [Solid UI](https://solid-ui.com) with style `vega` on
   [UI SDK](https://ui-sdk.dev), base colour Neutral, icons lucide, fonts Geist
   and Geist Mono. Config: `components.json`, stylesheet:
-  `src/styles/ohmtools.css`, imported by `src/index.css`; both are the
+  `src/styles/ohmtools.css`, imported by `src/App.css`; both are the
   design's.
 - **The design's own theme on Solid UI's components**: OLED black and white
   grounds, a neutral `primary`, red (`accent-red`) as the brand colour, data

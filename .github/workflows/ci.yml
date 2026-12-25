@@ -17,7 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - name: Check the OhmTools design and its copies
-        run: npx --yes github:ohmtools/design#main check src/index.css src/styles/*.css components.json src/*.tsx src/components/*.tsx src/components/*/*.ts* src/lib/ohmtools/*.ts
+        run: npx --yes github:ohmtools/design#main check src/App.css src/styles/*.css components.json src/*.tsx src/components/*.tsx src/components/*/*.ts* src/lib/ohmtools/*.ts
       - run: npx playwright install --with-deps --only-shell chromium webkit
       - run: npm test
       - run: npm run build
