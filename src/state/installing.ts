@@ -26,6 +26,7 @@ export function isInstalledByHand() {
   const { userAgent, maxTouchPoints } = navigator;
   // An iPad calls itself a Mac
   const isOfApple =
-    /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+    /iPhone|iPad|iPod/.test(userAgent) ||
+    (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
   return isOfApple && !matchMedia("(display-mode: standalone)").matches;
 }

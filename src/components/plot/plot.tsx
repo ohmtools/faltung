@@ -32,7 +32,9 @@ function createGround(
   const paper = createPaper(canvas);
   const axes = createMemo(() => {
     const on = paper();
-    return on && axesOf({ range: props.functions, ...scale() }, on, props.language);
+    return (
+      on && axesOf({ range: props.functions, ...scale() }, on, props.language)
+    );
   });
   const own = createMemo(
     () => {
@@ -46,9 +48,21 @@ function createGround(
   const ground = createMemo(() => {
     const [on, numbers] = [paper(), axes()];
     if (!on || !numbers) return undefined;
-    const margins = props.label ? { top: ABOVE, bottom: BELOW } : { top: 2, bottom: 2 };
-    const view = viewOf(on, { ...sides(), ...margins }, props.functions, shown());
-    return { paper: on, view, axes: numbers, result: resultCurveOf(view, props.functions) };
+    const margins = props.label
+      ? { top: ABOVE, bottom: BELOW }
+      : { top: 2, bottom: 2 };
+    const view = viewOf(
+      on,
+      { ...sides(), ...margins },
+      props.functions,
+      shown(),
+    );
+    return {
+      paper: on,
+      view,
+      axes: numbers,
+      result: resultCurveOf(view, props.functions),
+    };
   });
   return { ground, setCanvas };
 }
@@ -73,7 +87,11 @@ const everything = (t: number): Layers => ({
 export function Plot(props: PlotProps) {
   const { ground, setCanvas } = createGround(props, () => {
     const { shows, result } = props.functions.convolution;
-    return { shows, left: "amplitudes", right: result?.isInT ? "inT" : undefined };
+    return {
+      shows,
+      left: "amplitudes",
+      right: result?.isInT ? "inT" : undefined,
+    };
   });
   const curves = createMemo(() => {
     const on = ground();
@@ -89,7 +107,8 @@ export function Plot(props: PlotProps) {
       isPreview: !props.label,
     }),
     ({ ground, curves, functions, t, layers, isPreview }) => {
-      if (ground && curves) drawPlot({ ...ground, curves }, functions, t, layers, isPreview);
+      if (ground && curves)
+        drawPlot({ ...ground, curves }, functions, t, layers, isPreview);
     },
   );
 
@@ -97,7 +116,11 @@ export function Plot(props: PlotProps) {
     const on = ground();
     if (on) props.onScrub?.(timeAt(on.view, x));
   };
-  const drag = dragHandlers({ onPress: scrub, onDrag: scrub, letsFingersScroll: true });
+  const drag = dragHandlers({
+    onPress: scrub,
+    onDrag: scrub,
+    letsFingersScroll: true,
+  });
   return (
     <div class={cn("relative min-h-0 min-w-0", props.class)}>
       <Canvas
@@ -105,7 +128,8 @@ export function Plot(props: PlotProps) {
         label={props.label}
         data-slot="plot"
         class={
-          props.onScrub && "cursor-ew-resize touch-pan-y select-none [-webkit-touch-callout:none]"
+          props.onScrub &&
+          "cursor-ew-resize touch-pan-y select-none [-webkit-touch-callout:none]"
         }
         {...(props.onScrub && drag)}
       />

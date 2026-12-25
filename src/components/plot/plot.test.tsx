@@ -6,7 +6,15 @@ import { page, userEvent } from "vitest/browser";
 import { analyse, convolve } from "~/lib/convolution";
 import { readFormula } from "~/lib/formula";
 import { captureArtifact } from "../../../test/capture";
-import { type Functions, type Layers, Plot, ResultPlot, SameSides, savePicture, Timeline } from ".";
+import {
+  type Functions,
+  type Layers,
+  Plot,
+  ResultPlot,
+  SameSides,
+  savePicture,
+  Timeline,
+} from ".";
 
 /** The colours of light mode, as in `e2e/pictures.ts` */
 const INK = {
@@ -19,8 +27,14 @@ const INK = {
   t: [220, 38, 38],
 };
 
-function functionsOf(f: string, g: string, { T = 1, from = -2, to = 2 } = {}): Functions {
-  const [ofF, ofG] = [f, g].map((text) => analyse(readFormula(text).tree!, T).signal!);
+function functionsOf(
+  f: string,
+  g: string,
+  { T = 1, from = -2, to = 2 } = {},
+): Functions {
+  const [ofF, ofG] = [f, g].map(
+    (text) => analyse(readFormula(text).tree!, T).signal!,
+  );
   const range = { T, from: from * T, to: to * T };
   return { f: ofF, g: ofG, ...range, convolution: convolve(ofF, ofG, range) };
 }
@@ -32,7 +46,9 @@ function spots(canvas: HTMLCanvasElement, ink: keyof typeof INK) {
   const found: { x: number; y: number }[] = [];
   for (let i = 0; i < data.length; i += 4) {
     const share = data[i + 3] / 255;
-    const far = INK[ink].map((value, k) => value - (share * data[i + k] + (1 - share) * 255));
+    const far = INK[ink].map(
+      (value, k) => value - (share * data[i + k] + (1 - share) * 255),
+    );
     if (share && Math.hypot(...far) < 12)
       found.push({ x: (i / 4) % width, y: Math.floor(i / 4 / width) });
   }
@@ -47,7 +63,9 @@ function uprights(canvas: HTMLCanvasElement, ink: "grid" | "t") {
 }
 
 const span = (values: number[]) => [Math.min(...values), Math.max(...values)];
-const canvases = (container: Element) => [...container.querySelectorAll("canvas")];
+const canvases = (container: Element) => [
+  ...container.querySelectorAll("canvas"),
+];
 
 /** Once size, fonts and the first drawing are there */
 async function settled() {
@@ -66,33 +84,55 @@ const LIVE = window.matchMedia.bind(window);
 afterEach(() => void vi.unstubAllGlobals());
 
 it("loads the font of its numbers and draws them anew with it", async () => {
-  const { container } = render(() => <Plot {...SHOWN} functions={DECAY} t={0} label="Plot" />);
-  await expect.poll(() => document.fonts.check('12px "Geist Mono Variable"')).toBe(true);
+  const { container } = render(() => (
+    <Plot {...SHOWN} functions={DECAY} t={0} label="Plot" />
+  ));
+  await expect
+    .poll(() => document.fonts.check('12px "Geist Mono Variable"'))
+    .toBe(true);
   await settled();
   const [first] = canvases(container);
-  const later = render(() => <Plot {...SHOWN} functions={DECAY} t={0} label="Plot" />);
-  await settled();
-  expect(first.toDataURL() === canvases(later.container)[0].toDataURL()).toBe(true);
-});
-
-it.each([1, 1.25, 3])("is sharp with %s pixels of the screen for each of CSS", async (density) => {
-  vi.stubGlobal("devicePixelRatio", density);
-  const { container } = render(() => (
-    <Plot {...SHOWN} class="h-[200.3px] w-[333.3px]" functions={DECAY} t={0} label="Plot" />
+  const later = render(() => (
+    <Plot {...SHOWN} functions={DECAY} t={0} label="Plot" />
   ));
   await settled();
-  const [canvas] = canvases(container);
-  expect(canvas.width).toBe(Math.round(333.3 * density));
-  expect(canvas.height).toBe(Math.round(200.3 * density));
-  expect(canvas.getBoundingClientRect().width * density).toBeCloseTo(canvas.width, 1);
-
-  // Above the curves are only upright lines, none of them blended
-  const above = Math.round(12 * density);
-  const [left, right] = span(uprights(canvas, "grid"));
-  const { data } = canvas.getContext("2d")!.getImageData(left, above, right - left, 1);
-  const alphas = new Set(data.filter((_, i) => i % 4 === 3));
-  expect(alphas).toEqual(new Set([0, 255]));
+  expect(first.toDataURL() === canvases(later.container)[0].toDataURL()).toBe(
+    true,
+  );
 });
+
+it.each([1, 1.25, 3])(
+  "is sharp with %s pixels of the screen for each of CSS",
+  async (density) => {
+    vi.stubGlobal("devicePixelRatio", density);
+    const { container } = render(() => (
+      <Plot
+        {...SHOWN}
+        class="h-[200.3px] w-[333.3px]"
+        functions={DECAY}
+        t={0}
+        label="Plot"
+      />
+    ));
+    await settled();
+    const [canvas] = canvases(container);
+    expect(canvas.width).toBe(Math.round(333.3 * density));
+    expect(canvas.height).toBe(Math.round(200.3 * density));
+    expect(canvas.getBoundingClientRect().width * density).toBeCloseTo(
+      canvas.width,
+      1,
+    );
+
+    // Above the curves are only upright lines, none of them blended
+    const above = Math.round(12 * density);
+    const [left, right] = span(uprights(canvas, "grid"));
+    const { data } = canvas
+      .getContext("2d")!
+      .getImageData(left, above, right - left, 1);
+    const alphas = new Set(data.filter((_, i) => i % 4 === 3));
+    expect(alphas).toEqual(new Set([0, 255]));
+  },
+);
 
 it("draws what t changes without running anything else again", async () => {
   const [t, setT] = createSignal(0);
@@ -110,9 +150,12 @@ it("draws what t changes without running anything else again", async () => {
     </>
   ));
   await settled();
-  const linesOfT = () => canvases(container).map((canvas) => uprights(canvas, "t")[0]);
+  const linesOfT = () =>
+    canvases(container).map((canvas) => uprights(canvas, "t")[0]);
   const before = linesOfT();
-  const { artifact } = await captureArtifact(() => void setT(1), { scenario: "t moves on" });
+  const { artifact } = await captureArtifact(() => void setT(1), {
+    scenario: "t moves on",
+  });
   const after = linesOfT();
   for (const i of [0, 1]) expect(after[i]).toBeGreaterThan(before[i] + 50);
   expect(artifact).toHaveNoDiagnostics();
@@ -121,12 +164,17 @@ it("draws what t changes without running anything else again", async () => {
 });
 
 describe("the scale when the functions change", () => {
-  const HIGH = functionsOf("3 rect(t/T)", "u(t)*exp(-2t/T)", { from: -2, to: 2 });
+  const HIGH = functionsOf("3 rect(t/T)", "u(t)*exp(-2t/T)", {
+    from: -2,
+    to: 2,
+  });
 
   /** The pictures of all frames from the change of the functions until the last one stands */
   async function picturesOfTheChange() {
     const [functions, setFunctions] = createSignal(DECAY);
-    const { container } = render(() => <Plot {...SHOWN} functions={functions()} t={0} label="P" />);
+    const { container } = render(() => (
+      <Plot {...SHOWN} functions={functions()} t={0} label="P" />
+    ));
     await settled();
     const [canvas] = canvases(container);
     const pictures = [canvas.toDataURL()];
@@ -139,7 +187,9 @@ describe("the scale when the functions change", () => {
       pictures.push(now);
       since = performance.now();
     }
-    const { container: after } = render(() => <Plot {...SHOWN} functions={HIGH} t={0} label="P" />);
+    const { container: after } = render(() => (
+      <Plot {...SHOWN} functions={HIGH} t={0} label="P" />
+    ));
     await settled();
     return { pictures, after: canvases(after)[0].toDataURL() };
   }
@@ -171,7 +221,13 @@ describe("the layers of the guide", () => {
   };
   const drawn = async (layers: Partial<Layers>, t = 0) => {
     const { container } = render(() => (
-      <Plot {...SHOWN} functions={DECAY} t={t} label="Plot" layers={{ ...STEP, ...layers }} />
+      <Plot
+        {...SHOWN}
+        functions={DECAY}
+        t={t}
+        label="Plot"
+        layers={{ ...STEP, ...layers }}
+      />
     ));
     await settled();
     return canvases(container)[0];
@@ -180,14 +236,18 @@ describe("the layers of the guide", () => {
     span(uprights(canvas, "grid")).reduce((a, b) => (a + b) / 2);
   const sideOfG = (canvas: HTMLCanvasElement) => {
     const high = spots(canvas, "g").filter(({ y }) => y < canvas.height / 2);
-    return Math.sign(high.reduce((sum, { x }) => sum + x, 0) / high.length - middle(canvas));
+    return Math.sign(
+      high.reduce((sum, { x }) => sum + x, 0) / high.length - middle(canvas),
+    );
   };
 
   it("turn g over its axis, with g as it was behind it", async () => {
     expect(sideOfG(await drawn({ turn: 1 }))).toBe(1);
     const turning = await drawn({ turn: -0.5, hasOriginal: true });
     expect(sideOfG(turning)).toBe(-1);
-    expect(spots(turning, "rest").some(({ x, y }) => x > middle(turning) && y < 120)).toBe(true);
+    expect(
+      spots(turning, "rest").some(({ x, y }) => x > middle(turning) && y < 120),
+    ).toBe(true);
     expect(spots(turning, "t")).toHaveLength(0);
   });
 
@@ -201,7 +261,10 @@ describe("the layers of the guide", () => {
     expect(faint).toBeLessThan(strong / 2);
     expect(strong).toBeGreaterThan(100);
 
-    const [before, after] = [await drawn({ area: 1 }), await drawn({ area: 1, hasResult: true })];
+    const [before, after] = [
+      await drawn({ area: 1 }),
+      await drawn({ area: 1, hasResult: true }),
+    ];
     expect(spots(before, "result")).toHaveLength(0);
     expect(spots(after, "result").length).toBeGreaterThan(100);
     expect(uprights(after, "grid")).toEqual(uprights(before, "grid"));
@@ -222,7 +285,9 @@ it("t is at the same place in plots that share their sides, however long their n
   };
   const [first, second] = await linesOf(render(both).container);
   expect(first).not.toBe(second);
-  const [plot, result] = await linesOf(render(() => <SameSides>{both()}</SameSides>).container);
+  const [plot, result] = await linesOf(
+    render(() => <SameSides>{both()}</SameSides>).container,
+  );
   expect(plot).toBe(result);
 });
 
@@ -283,7 +348,11 @@ describe("the timeline", () => {
       />
     ));
     await settled();
-    return { said, canvas: canvases(container)[0], slider: page.getByRole("slider") };
+    return {
+      said,
+      canvas: canvases(container)[0],
+      slider: page.getByRole("slider"),
+    };
   };
 
   it("glides to a press, and takes the focus", async () => {
@@ -297,13 +366,23 @@ describe("the timeline", () => {
   it("steps by a hundredth of the range, with Shift by a twentieth, and never beyond its ends", async () => {
     const { said, slider } = await shown();
     (slider.element() as HTMLElement).focus();
-    await userEvent.keyboard("{ArrowRight}{Shift>}{ArrowLeft}{/Shift}{Home}{ArrowLeft}{End}");
+    await userEvent.keyboard(
+      "{ArrowRight}{Shift>}{ArrowLeft}{/Shift}{Home}{ArrowLeft}{End}",
+    );
     flush();
-    expect(said).toEqual(["scrub 0.04", "scrub -0.16", "glide -2.00", "scrub -2.00", "glide 2.00"]);
+    expect(said).toEqual([
+      "scrub 0.04",
+      "scrub -0.16",
+      "glide -2.00",
+      "scrub -2.00",
+      "glide 2.00",
+    ]);
   });
 
   it("shows the impulses of the result as arrows", async () => {
-    const { canvas } = await shown(functionsOf("delta(t+T)", "delta(t) - 0.5*delta(t-2T)"));
+    const { canvas } = await shown(
+      functionsOf("delta(t+T)", "delta(t) - 0.5*delta(t-2T)"),
+    );
     const [middle, quarter] = [canvas.height / 2, canvas.width / 4];
     const at = (ink: "result" | "rest", x: number) =>
       spots(canvas, ink)
@@ -316,15 +395,21 @@ describe("the timeline", () => {
 
 describe("the picture on a device with a finger", () => {
   const saved = async (share: () => Promise<void>) => {
-    const downloads = vi.spyOn(HTMLAnchorElement.prototype, "click").mockReturnValue();
+    const downloads = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockReturnValue();
     const shares = vi.fn<(data: ShareData) => Promise<void>>(share);
     vi.stubGlobal("matchMedia", () => ({ matches: true }));
     Object.assign(navigator, { share: shares, canShare: () => true });
     render(() => <Plot {...SHOWN} functions={DECAY} t={0} label="Plot" />);
     await settled();
     await savePicture();
-    for (const name of ["share", "canShare"]) Reflect.deleteProperty(navigator, name);
-    return { downloads: downloads.mock.calls.length, shared: shares.mock.calls[0][0].files![0] };
+    for (const name of ["share", "canShare"])
+      Reflect.deleteProperty(navigator, name);
+    return {
+      downloads: downloads.mock.calls.length,
+      shared: shares.mock.calls[0][0].files![0],
+    };
   };
 
   it("goes to the share sheet, and closing that is no mistake", async () => {

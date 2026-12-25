@@ -1,7 +1,13 @@
 // ohmtools/design: solid/src/lib/ohmtools/panel-width.ts (copied by `ohmtools-design add`, do not edit)
 import { useWindowSize } from "@solid-primitives/resize-observer";
 import { createLocalStorage } from "@ui-sdk/core";
-import { type Accessor, createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from "solid-js";
 import { type Column, shownWidth, sizedTo, storedWidth } from "./panel-rules";
 
 export type WidthRange = {
@@ -13,9 +19,14 @@ export type WidthRange = {
   initial?: number;
 };
 
-const within = (width: number, min: number, max: number) => Math.max(min, Math.min(width, max));
+const within = (width: number, min: number, max: number) =>
+  Math.max(min, Math.min(width, max));
 
-export function widthBounds({ min = 280, max = 480, initial = 340 }: WidthRange = {}) {
+export function widthBounds({
+  min = 280,
+  max = 480,
+  initial = 340,
+}: WidthRange = {}) {
   return { min, max, initial: within(initial, min, max) };
 }
 
@@ -59,15 +70,22 @@ export type PanelColumn = {
 export function createColumns() {
   const windowSize = useWindowSize();
   const room = () => windowSize.width / 2;
-  const [all, setAll] = createSignal<readonly Accessor<Column | undefined>[]>([], {
-    ownedWrite: true,
-  });
+  const [all, setAll] = createSignal<readonly Accessor<Column | undefined>[]>(
+    [],
+    {
+      ownedWrite: true,
+    },
+  );
   const columns = createMemo(() => all().flatMap((column) => column() ?? []));
   const [sized, setSized] = createSignal<Column | undefined>((last) =>
     columns().find((one) => one === last),
   );
 
-  const createColumn = ({ shown, storageKey, range }: ColumnOptions): PanelColumn => {
+  const createColumn = ({
+    shown,
+    storageKey,
+    range,
+  }: ColumnOptions): PanelColumn => {
     const bounds = createMemo(() => widthBounds(range()));
     const kept = createKeptWidth(storageKey);
     const column: Column = {
@@ -81,7 +99,9 @@ export function createColumns() {
     };
     const shownColumn = createMemo(() => (shown() ? column : undefined));
     setAll((others) => [...others, shownColumn]);
-    onCleanup(() => setAll((others) => others.filter((one) => one !== shownColumn)));
+    onCleanup(() =>
+      setAll((others) => others.filter((one) => one !== shownColumn)),
+    );
     const other = () => columns().find((one) => one !== column);
     const width = createMemo(() =>
       shownWidth(column, { other: other(), sized: sized(), room: room() }),

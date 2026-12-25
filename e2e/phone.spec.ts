@@ -5,7 +5,9 @@ test("a tap on the plot brings t there", async ({ app }) => {
   const { width, height } = (await app.plot.boundingBox())!;
   await app.plot.tap({ position: { x: 0.7 * width, y: height / 2 } });
   await expect(app.play).toBeVisible();
-  await eventually(async () => Math.abs((await xOfT(app)) - 0.7 * width)).toBeLessThan(2);
+  await eventually(async () =>
+    Math.abs((await xOfT(app)) - 0.7 * width),
+  ).toBeLessThan(2);
 });
 
 test("a finger that goes sideways on the plot moves t, one that goes up does not", async ({
@@ -13,7 +15,10 @@ test("a finger that goes sideways on the plot moves t, one that goes up does not
   page,
   browserName,
 }) => {
-  test.skip(browserName === "webkit", "only Chromium lets a test drag with a finger");
+  test.skip(
+    browserName === "webkit",
+    "only Chromium lets a test drag with a finger",
+  );
   await app.openAt(0.5);
   const { x, y, width, height } = (await app.plot.boundingBox())!;
   const [startX, startY] = [x + width / 2, y + height / 2];
@@ -26,15 +31,23 @@ test("a finger that goes sideways on the plot moves t, one that goes up does not
       });
     await touch("touchStart", 0);
     for (let i = 1; i <= 10; i++) await touch("touchMove", i / 10);
-    await touches.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await touches.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
   };
   await drag(5, -0.3 * height);
   await expect(app.t).toHaveText("t = 0,000 T");
   await drag(0.2 * width, 5);
-  await eventually(async () => Math.abs((await xOfT(app)) - 0.7 * width)).toBeLessThan(2);
+  await eventually(async () =>
+    Math.abs((await xOfT(app)) - 0.7 * width),
+  ).toBeLessThan(2);
 });
 
-test("building blocks go in at the caret of the field used last", async ({ app, page }) => {
+test("building blocks go in at the caret of the field used last", async ({
+  app,
+  page,
+}) => {
   await app.openAt(0.5);
   await app.openEditor();
   const blocks = page.getByRole("group", { name: m.blocks });
@@ -50,7 +63,10 @@ test("building blocks go in at the caret of the field used last", async ({ app, 
   const caret = () =>
     app
       .field("g")
-      .evaluate((field: HTMLInputElement) => [field.selectionStart, field.selectionEnd]);
+      .evaluate((field: HTMLInputElement) => [
+        field.selectionStart,
+        field.selectionEnd,
+      ]);
 
   await app.field("g").fill("2*");
   await blocks.getByRole("button", { name: "tri()" }).tap();
@@ -62,33 +78,42 @@ test("building blocks go in at the caret of the field used last", async ({ app, 
   await eventually(caret).toEqual([9, 9]);
   await expect(app.field("g")).toBeFocused();
 
-  await app.field("g").evaluate((field: HTMLInputElement) => field.setSelectionRange(0, 2));
+  await app
+    .field("g")
+    .evaluate((field: HTMLInputElement) => field.setSelectionRange(0, 2));
   await blocks.getByRole("button", { name: "T", exact: true }).tap();
   await expect(app.field("g")).toHaveValue("Ttri(t/T)");
   await app.closeEditor();
   await expect(page.getByText("g = Ttri(t/T)")).toBeVisible();
 });
 
-test("the editor shows each formula as it is written by hand", async ({ app, page }) => {
+test("the editor shows each formula as it is written by hand", async ({
+  app,
+  page,
+}) => {
   await app.open({ f: "delta(t-T)", g: "rect(t/T)" });
   await app.openEditor();
   await expect(app.field("f")).toHaveAccessibleDescription(/δ\W*t\s*−\s*T/);
   await app.chooseExampleInEditor("Rampe ∗ Rechteck");
   await expect(app.field("f")).toHaveValue("(t>0)*(t<T)*t/T");
-  await expect(page.getByRole("button", { name: "Rampe ∗ Rechteck" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(
+    page.getByRole("button", { name: "Rampe ∗ Rechteck" }),
+  ).toHaveAttribute("aria-pressed", "true");
 });
 
 test("no formula of the examples breaks the preview", async ({ app, page }) => {
   await app.open({ f: "(t>0)*(t<T)*t/T", g: "rect(t/T)" });
   await app.openEditor();
   await expect(app.field("f")).toHaveAccessibleDescription(/t\s*>\s*0/);
-  await expect(page.getByText(/\\[a-z]+/).filter({ visible: true })).toHaveCount(0);
+  await expect(
+    page.getByText(/\\[a-z]+/).filter({ visible: true }),
+  ).toHaveCount(0);
 });
 
-test("“Back” leaves the settings, not the app, and keeps the functions", async ({ app, page }) => {
+test("“Back” leaves the settings, not the app, and keeps the functions", async ({
+  app,
+  page,
+}) => {
   await app.open();
   await app.openEditor();
   await app.field("f").fill("tri(t/T)");

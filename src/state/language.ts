@@ -12,7 +12,8 @@ const storage = createLocalStorage("faltung-locale");
 const [chosen, setChosen] = createRoot(() => createSignal(storage.get()));
 storage.subscribe(setChosen);
 
-export const language = (): Language => languageOf(chosen(), navigator.languages);
+export const language = (): Language =>
+  languageOf(chosen(), navigator.languages);
 
 /** Holds in every open tab, and until reloading where nothing can be stored */
 export function chooseLanguage(language: Language) {
@@ -39,7 +40,10 @@ function textOfFormulaProblem(problem: Problem): string {
       return text(`problem.${problem.kind}`, problem);
     case "arity":
       if (problem.max > problem.min) return text("problem.at-least-1", problem);
-      return text(problem.min === 1 ? "problem.exactly-1" : "problem.exactly-n", problem);
+      return text(
+        problem.min === 1 ? "problem.exactly-1" : "problem.exactly-n",
+        problem,
+      );
     default:
       return text(`problem.${problem.kind}`);
   }

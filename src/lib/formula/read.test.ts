@@ -79,7 +79,9 @@ describe("a mistake", () => {
     ["step(t, 1)", { kind: "arity", name: "step", min: 1, max: 1 }],
     ["f(t) = t", { kind: "unsupported" }],
     ["y == 3", { kind: "unknown-symbol", name: "y" }],
-  ])("%j gives %j", (formula, problem) => expect(readFormula(formula).problem).toEqual(problem));
+  ])("%j gives %j", (formula, problem) =>
+    expect(readFormula(formula).problem).toEqual(problem),
+  );
 
   it.each([
     '"a"',
@@ -94,7 +96,9 @@ describe("a mistake", () => {
     "t[1]",
     "1:3",
     "√t",
-  ])("%j is one", (formula) => expect(readFormula(formula).problem).not.toBeNull());
+  ])("%j is one", (formula) =>
+    expect(readFormula(formula).problem).not.toBeNull(),
+  );
 
   it.each<[string, number]>([
     ["τ+", 3],
@@ -105,12 +109,17 @@ describe("a mistake", () => {
   );
 
   it("is the first one from the left", () => {
-    expect(readFormula("delta(t)^2 + y + )").problem).toEqual({ kind: "impulse-out-of-place" });
+    expect(readFormula("delta(t)^2 + y + )").problem).toEqual({
+      kind: "impulse-out-of-place",
+    });
     expect(readFormula("y + delta(t)^2 + )").problem).toEqual({
       kind: "unknown-symbol",
       name: "y",
     });
-    expect(readFormula(") + delta(t)^2 + y").problem).toEqual({ kind: "syntax", at: 1 });
+    expect(readFormula(") + delta(t)^2 + y").problem).toEqual({
+      kind: "syntax",
+      at: 1,
+    });
   });
 
   it.each([
@@ -128,12 +137,17 @@ describe("a mistake", () => {
     "0 < delta(t) < 1",
     "(1 + delta(t))*(t > 0 ? delta(t) : 1)",
   ])("is an impulse out of place: %s", (formula) =>
-    expect(readFormula(formula).problem).toEqual({ kind: "impulse-out-of-place" }),
+    expect(readFormula(formula).problem).toEqual({
+      kind: "impulse-out-of-place",
+    }),
   );
 
-  it.each(["-(1 + 2delta(t))/3", "t > 0 ? delta(t-1) : t*delta(t+1)", "(delta(t) + 1)*t"])(
-    "is none in %s",
-    (formula) => expect(readFormula(formula).problem).toBeNull(),
+  it.each([
+    "-(1 + 2delta(t))/3",
+    "t > 0 ? delta(t-1) : t*delta(t+1)",
+    "(delta(t) + 1)*t",
+  ])("is none in %s", (formula) =>
+    expect(readFormula(formula).problem).toBeNull(),
   );
 });
 
@@ -153,22 +167,29 @@ describe("a formula without end", () => {
   it.each([...LEVELS, ["", "t", "+t"], ["", "t", " t"]])(
     "is not supported: %s…%s…%s",
     (before, middle, after) =>
-      expect(readFormula(before.repeat(1e4) + middle + after.repeat(1e4)).problem).toEqual({
+      expect(
+        readFormula(before.repeat(1e4) + middle + after.repeat(1e4)).problem,
+      ).toEqual({
         kind: "unsupported",
       }),
   );
 
   it.each<[string, string, string, number]>([
     ...LEVELS.map(
-      ([before, middle, after]) => [before, middle, after, 99] as [string, string, string, number],
+      ([before, middle, after]) =>
+        [before, middle, after, 99] as [string, string, string, number],
     ),
     ["", "t", "+t", 900],
     ["", "t", " t", 900],
   ])("works right up to that: %s…%s…%s", (before, middle, after, times) => {
-    const { tree } = readFormula(before.repeat(times) + middle + after.repeat(times));
+    const { tree } = readFormula(
+      before.repeat(times) + middle + after.repeat(times),
+    );
     expect(valueOf(tree!, 1)(1)).toBeTypeOf("number");
     expect(edgesOf(tree!)).toBeInstanceOf(Array);
-    expect(katex.renderToString(texOf(tree!), { throwOnError: true })).not.toBe("");
+    expect(katex.renderToString(texOf(tree!), { throwOnError: true })).not.toBe(
+      "",
+    );
   });
 });
 

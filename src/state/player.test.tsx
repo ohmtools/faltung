@@ -123,7 +123,8 @@ describe("gliding", () => {
 });
 
 describe("the keys", () => {
-  const start = (t: number, isPlaying = false) => player({ t, isPlaying, from: 0, to: 10 });
+  const start = (t: number, isPlaying = false) =>
+    player({ t, isPlaying, from: 0, to: 10 });
 
   it.each([" ", "k"])("%j plays and pauses", (key) => {
     const one = start(5);
@@ -142,12 +143,15 @@ describe("the keys", () => {
     ["ArrowLeft", true, 0.3, 0],
     ["Home", false, 5, 0],
     ["End", false, 5, 10],
-  ])("%s, shift: %s, goes from %d to %d and pauses", (key, shiftKey, from, to) => {
-    const one = start(from, true);
-    expect(now(() => one.press(key, { shiftKey, ms: 0 }))).toBe(true);
-    expect(one.t()).toBeCloseTo(to, 10);
-    expect(one.isPlaying()).toBe(false);
-  });
+  ])(
+    "%s, shift: %s, goes from %d to %d and pauses",
+    (key, shiftKey, from, to) => {
+      const one = start(from, true);
+      expect(now(() => one.press(key, { shiftKey, ms: 0 }))).toBe(true);
+      expect(one.t()).toBeCloseTo(to, 10);
+      expect(one.isPlaying()).toBe(false);
+    },
+  );
 
   it.each(["ArrowUp", "ArrowDown", "Tab", "a", "Enter", "Escape"])(
     "%s is left to the page",

@@ -20,7 +20,8 @@ const pwa = VitePWA({
   },
 });
 
-const pluginOfPwa = (name: string) => pwa.find((plugin) => plugin.name === name)!;
+const pluginOfPwa = (name: string) =>
+  pwa.find((plugin) => plugin.name === name)!;
 delete pluginOfPwa("vite-plugin-pwa:build").closeBundle;
 
 /** Solid writes index.html after the bundles, and the service worker keeps it. */
@@ -30,7 +31,9 @@ const afterSolid: Plugin = {
   buildApp: {
     order: "post",
     async handler() {
-      await (pluginOfPwa("vite-plugin-pwa").api as VitePluginPWAAPI).generateSW();
+      await (
+        pluginOfPwa("vite-plugin-pwa").api as VitePluginPWAAPI
+      ).generateSW();
       // Solid needs it for index.html only, but leaves it where other plugins take part in the build
       rmSync("dist/server", { recursive: true, force: true });
     },
@@ -39,11 +42,19 @@ const afterSolid: Plugin = {
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
-  plugins: [solid({ start: true, diagnostics: true }), tailwindcss(), pwa, afterSolid],
+  plugins: [
+    solid({ start: true, diagnostics: true }),
+    tailwindcss(),
+    pwa,
+    afterSolid,
+  ],
   resolve: { tsconfigPaths: true },
   // Bundled apart from @ui-sdk/solid it would exist twice, and its components throw.
   // The tests import the diagnostics late: found only then, they would reload the page.
-  optimizeDeps: { exclude: ["@ui-sdk/core"], include: ["@solidjs/diagnostics"] },
+  optimizeDeps: {
+    exclude: ["@ui-sdk/core"],
+    include: ["@solidjs/diagnostics"],
+  },
   server: { port: 3000 },
   build: { target: "esnext", assetsInlineLimit: 0 },
   test: {

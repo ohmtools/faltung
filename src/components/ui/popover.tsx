@@ -9,14 +9,20 @@ const Popover = PopoverPrimitive.Popover;
 const PopoverTrigger = PopoverPrimitive.PopoverTrigger;
 const PopoverContent = PopoverPrimitive.PopoverContent;
 
-type PopoverTitleProps = Omit<ComponentProps<typeof PopoverPrimitive.PopoverTitle>, "class"> & {
+type PopoverTitleProps = Omit<
+  ComponentProps<typeof PopoverPrimitive.PopoverTitle>,
+  "class"
+> & {
   class?: string;
 };
 /** Only a phone's drawer shows it. */
 const PopoverTitle = (props: PopoverTitleProps) => (
   <PopoverPrimitive.PopoverTitle
     {...props}
-    class={cn("text-base font-semibold wrap-anywhere compact:sr-only", props.class)}
+    class={cn(
+      "text-base font-semibold wrap-anywhere compact:sr-only",
+      props.class,
+    )}
   />
 );
 

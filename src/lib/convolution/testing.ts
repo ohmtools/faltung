@@ -8,7 +8,13 @@ export function signalOf(text: string, T = 1) {
   return analyse(tree, T).signal;
 }
 
-export type Convolved = { f: string; g: string; T?: number; from?: number; to?: number };
+export type Convolved = {
+  f: string;
+  g: string;
+  T?: number;
+  from?: number;
+  to?: number;
+};
 
 /** f∗g with t in multiples of T; its values are, too, if `isInT` */
 export function convolved({ f, g, T = 1, from = -2, to = 2 }: Convolved) {

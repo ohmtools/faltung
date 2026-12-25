@@ -1,4 +1,9 @@
-import { type AxisNumber, type Language, amplitudes, multiplesOfT } from "~/lib/axis";
+import {
+  type AxisNumber,
+  type Language,
+  amplitudes,
+  multiplesOfT,
+} from "~/lib/axis";
 import type { Range } from "~/lib/convolution";
 import type { Paper } from "./paper";
 import type { Sides } from "./sides";
@@ -37,7 +42,10 @@ export function axesOf(
   let room = Math.max(4, Math.round(paper.width / ACROSS));
   let across = multiplesOfT(from / T, to / T, room, language);
   // Long numbers would run into each other
-  while (room > 1 && across.length * (widest(across, paper) + GAP) > paper.width)
+  while (
+    room > 1 &&
+    across.length * (widest(across, paper) + GAP) > paper.width
+  )
     across = multiplesOfT(from / T, to / T, --room, language);
 
   const up = Math.min(6, Math.max(2, Math.round(paper.height / UP)));
@@ -61,5 +69,8 @@ export function sidesOf({ across, left, right }: Axes, paper: Measured): Sides {
         RADIUS_OF_THE_DOTS,
       ),
     );
-  return { left: beside(left, across.at(0)), right: beside(right, across.at(-1)) };
+  return {
+    left: beside(left, across.at(0)),
+    right: beside(right, across.at(-1)),
+  };
 }

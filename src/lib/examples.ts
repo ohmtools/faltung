@@ -2,7 +2,13 @@ import { type Fields, readNumber } from "./fields";
 import type { Both } from "./language";
 
 /** `from` and `to` are in multiples of T. */
-export type Example = { name: Both; f: string; g: string; from: number; to: number };
+export type Example = {
+  name: Both;
+  f: string;
+  g: string;
+  from: number;
+  to: number;
+};
 
 export const EXAMPLES: readonly Example[] = [
   {
@@ -55,7 +61,10 @@ export const EXAMPLES: readonly Example[] = [
     to: 3,
   },
   {
-    name: { de: "Rechteck ∗ Doppelrechteck", en: "Rectangle ∗ double rectangle" },
+    name: {
+      de: "Rechteck ∗ Doppelrechteck",
+      en: "Rectangle ∗ double rectangle",
+    },
     f: "rect(t/T)",
     g: "rect((t-T/2)/T) - 2*rect((t-3T/4)/(T/2))",
     from: -1.5,
@@ -84,7 +93,10 @@ export const EXAMPLES: readonly Example[] = [
   },
 ];
 
-export const fieldsOfExample = ({ f, g, from, to }: Example, T: string): Fields => ({
+export const fieldsOfExample = (
+  { f, g, from, to }: Example,
+  T: string,
+): Fields => ({
   f,
   g,
   T,

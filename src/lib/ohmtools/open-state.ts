@@ -35,9 +35,16 @@ export type Panels<Key extends string> = {
   toggle: (panel: Key, change?: Change) => void;
   hideAll: (change?: Change) => void;
   /** What `<Panel {...panels.panel("groups")}>` takes from here */
-  panel: (panel: Key) => { readonly open: boolean; readonly order: number; onClose: () => void };
+  panel: (panel: Key) => {
+    readonly open: boolean;
+    readonly order: number;
+    onClose: () => void;
+  };
   /** What the button that toggles a panel takes from here: `<Button {...panels.button("groups")}>` */
-  button: (panel: Key) => { readonly "aria-pressed": "true" | "false"; onClick: () => void };
+  button: (panel: Key) => {
+    readonly "aria-pressed": "true" | "false";
+    onClick: () => void;
+  };
 };
 
 /** Which panels are open. Where only one has room, another one replaces it. */
@@ -57,7 +64,10 @@ export function createPanels<Key extends string>(
   let asked: readonly Key[] = [];
   let waiting = 0;
 
-  const change = (next: (now: readonly Key[]) => readonly Key[], { also, still }: Change = {}) => {
+  const change = (
+    next: (now: readonly Key[]) => readonly Key[],
+    { also, still }: Change = {},
+  ) => {
     const before = waiting > 0 ? asked : open();
     asked = next(before);
     waiting++;
@@ -67,16 +77,22 @@ export function createPanels<Key extends string>(
       also?.();
       flush();
     };
-    if (!still && movesColumns(currentStep(), before, asked)) moveColumns(apply);
+    if (!still && movesColumns(currentStep(), before, asked))
+      moveColumns(apply);
     else apply();
   };
 
   const isOpen = (panel: Key) => open().includes(panel);
-  const show = (panel: Key, how?: Change) => change((now) => withPanel(now, panel, room()), how);
-  const hide = (panel: Key, how?: Change) => change((now) => withoutPanel(now, panel), how);
+  const show = (panel: Key, how?: Change) =>
+    change((now) => withPanel(now, panel, room()), how);
+  const hide = (panel: Key, how?: Change) =>
+    change((now) => withoutPanel(now, panel), how);
   const toggle = (panel: Key, how?: Change) =>
     change(
-      (now) => (now.includes(panel) ? withoutPanel(now, panel) : withPanel(now, panel, room())),
+      (now) =>
+        now.includes(panel)
+          ? withoutPanel(now, panel)
+          : withPanel(now, panel, room()),
       how,
     );
   return {
@@ -127,11 +143,15 @@ export function createArea<Key extends string>(): AreaState<Key> {
     open,
     show: (section) =>
       void setPlace((now) =>
-        section === undefined ? reopened(now, currentStep()) : inSection(section),
+        section === undefined
+          ? reopened(now, currentStep())
+          : inSection(section),
       ),
     hide,
     toggle: () =>
-      void setPlace((now) => (now.open ? closedArea(now) : reopened(now, currentStep()))),
+      void setPlace((now) =>
+        now.open ? closedArea(now) : reopened(now, currentStep()),
+      ),
     area: {
       get open() {
         return open();
@@ -141,7 +161,9 @@ export function createArea<Key extends string>(): AreaState<Key> {
       },
       onClose: hide,
       onSectionChange: (section) =>
-        void setPlace((now) => (section === undefined ? inList(now) : inSection(section))),
+        void setPlace((now) =>
+          section === undefined ? inList(now) : inSection(section),
+        ),
     },
   };
 }

@@ -41,13 +41,21 @@ export function PageEditor(props: {
   const [isThere, setThere] = createSignal(true, { ownedWrite: true });
   // What is closed by the content coming to fit is not opened by its not fitting any more.
   const closed = createMemo(() =>
-    fits() || !isThere() ? undefined : untrack(() => createTrigger({}, "dialog")),
+    fits() || !isThere()
+      ? undefined
+      : untrack(() => createTrigger({}, "dialog")),
   );
   const sheet = createMemo(() => {
     const [state, createSheet] = [closed()?.late, parts()?.createSheet];
-    return state && createSheet && untrack(() => createSheet(state, () => closeButton));
+    return (
+      state &&
+      createSheet &&
+      untrack(() => createSheet(state, () => closeButton))
+    );
   });
-  const isBuilt = createMemo<boolean>((before) => before || fits() || sheet() !== undefined);
+  const isBuilt = createMemo<boolean>(
+    (before) => before || fits() || sheet() !== undefined,
+  );
   watchPlace({
     isOpen: () => sheet()?.isOpen() ?? false,
     place: () => surface,
@@ -60,7 +68,8 @@ export function PageEditor(props: {
     surface.removeAttribute("popover");
     surface.removeAttribute("hidden");
     const focused = document.activeElement;
-    if (surface.contains(focused)) focused?.scrollIntoView({ block: "nearest" });
+    if (surface.contains(focused))
+      focused?.scrollIntoView({ block: "nearest" });
   });
   onSettled(() =>
     swipeAway(surface, {
@@ -93,7 +102,10 @@ export function PageEditor(props: {
             <>
               <DrawerHandle />
               <header class="flex shrink-0 items-center gap-2 px-4 pt-4 compact:h-14 compact:px-6 compact:pt-0">
-                <h2 {...sheet().title} class="min-w-0 flex-1 truncate text-base font-semibold">
+                <h2
+                  {...sheet().title}
+                  class="min-w-0 flex-1 truncate text-base font-semibold"
+                >
                   {props.title}
                 </h2>
                 <Button

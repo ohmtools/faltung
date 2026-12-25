@@ -2,19 +2,34 @@ import { expect, it } from "vitest";
 
 import { dragHandlers } from "./pointer";
 
-const element = { getBoundingClientRect: () => ({ left: 100 }), setPointerCapture: () => {} };
+const element = {
+  getBoundingClientRect: () => ({ left: 100 }),
+  setPointerCapture: () => {},
+};
 
 /** What is wished for while a pointer goes through `places`, from the first to the last */
-function wishes(pointerType: string, letsFingersScroll: boolean, places: [x: number, y: number][]) {
+function wishes(
+  pointerType: string,
+  letsFingersScroll: boolean,
+  places: [x: number, y: number][],
+) {
   const said: string[] = [];
   const on = dragHandlers({
     onPress: (x) => said.push(`press ${x}`),
     onDrag: (x) => said.push(`drag ${x}`),
     letsFingersScroll,
   });
-  const pointer = { pointerType, isPrimary: true, button: 0, pointerId: 1, currentTarget: element };
+  const pointer = {
+    pointerType,
+    isPrimary: true,
+    button: 0,
+    pointerId: 1,
+    currentTarget: element,
+  };
   const at = ([clientX, clientY]: [number, number]) =>
-    ({ ...pointer, clientX, clientY }) as unknown as PointerEvent & { currentTarget: Element };
+    ({ ...pointer, clientX, clientY }) as unknown as PointerEvent & {
+      currentTarget: Element;
+    };
   on.onPointerDown(at(places[0]));
   for (const place of places.slice(1)) on.onPointerMove(at(place));
   on.onPointerUp(at(places.at(-1)!));

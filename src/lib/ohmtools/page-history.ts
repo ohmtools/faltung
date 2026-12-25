@@ -22,7 +22,12 @@ type Address = { url: string; state: unknown };
 type Doing =
   | { kind: "resting" }
   | { kind: "waitingForPress" }
-  | { kind: "travelling"; to: string; isHeardByApp: boolean; addedByApp: Address[] }
+  | {
+      kind: "travelling";
+      to: string;
+      isHeardByApp: boolean;
+      addedByApp: Address[];
+    }
   /** A traversal would call it off. */
   | { kind: "leavingDocument"; untilPress: boolean };
 
@@ -35,7 +40,8 @@ const isOurs = (entry: Entry) => entry.getState() === MARK;
 
 function levelsWithEntry(open: readonly Level[]): readonly Level[] {
   if (!open.some(({ isPage }) => isPage)) return [];
-  const isIn = (layer: Level["layer"], one: Level) => Number(one.layer === layer);
+  const isIn = (layer: Level["layer"], one: Level) =>
+    Number(one.layer === layer);
   return open.toSorted(
     (one, other) =>
       isIn("popup", one) - isIn("popup", other) ||
@@ -49,7 +55,12 @@ const appEntryAt = (entries: readonly Entry[], index: number) =>
   entries.findLastIndex((one, i) => i <= index && !isOurs(one));
 
 /** From the entry of a closed level: up, one by one, if the way came from below, else down to what is open */
-function wayOn(entries: readonly Entry[], held: readonly string[], from: number, here: number) {
+function wayOn(
+  entries: readonly Entry[],
+  held: readonly string[],
+  from: number,
+  here: number,
+) {
   const isClosed = (one: Entry) => isOurs(one) && !held.includes(one.key);
   if (!entries.slice(here, here + 1).some(isClosed)) return undefined;
   const above = from < here ? entries[here + 1] : undefined;
@@ -120,8 +131,14 @@ export function followBack(browser: Window | undefined): OpenLevel {
     const entries = navigation.entries();
     const to = wayOn(entries, held, from, here());
     if (!to) return false;
-    const isHeardByApp = appEntryAt(entries, to.index) !== appEntryAt(entries, here());
-    const travel: Doing = { kind: "travelling", to: to.key, isHeardByApp, addedByApp: [] };
+    const isHeardByApp =
+      appEntryAt(entries, to.index) !== appEntryAt(entries, here());
+    const travel: Doing = {
+      kind: "travelling",
+      to: to.key,
+      isHeardByApp,
+      addedByApp: [],
+    };
     doing = travel;
     // Not to be called off in `navigate`: in WebKit the next back would then leave the app.
     navigation.traverseTo(to.key).committed?.catch(() => {
@@ -139,16 +156,20 @@ export function followBack(browser: Window | undefined): OpenLevel {
     const { key, url } = navigation.currentEntry!;
     const entries = navigation.entries();
     const isBack = here() < from.index;
-    const travel = doing.kind === "travelling" && doing.to === key ? doing : undefined;
-    const isMoveOfApp = appEntryAt(entries, from.index) !== appEntryAt(entries, here());
+    const travel =
+      doing.kind === "travelling" && doing.to === key ? doing : undefined;
+    const isMoveOfApp =
+      appEntryAt(entries, from.index) !== appEntryAt(entries, here());
     doing = RESTING;
     if (travel?.isHeardByApp ?? isMoveOfApp) appAddress = address();
     else {
       event.stopImmediatePropagation();
-      if (from.url !== url) silencedHashchanges = [...silencedHashchanges, `${from.url} ${url}`];
+      if (from.url !== url)
+        silencedHashchanges = [...silencedHashchanges, `${from.url} ${url}`];
       show([appAddress, ...(travel?.addedByApp ?? [])]);
     }
-    if (isBack && !travel && askToGo(event.hasUAVisualTransition)) doing = WAITING;
+    if (isBack && !travel && askToGo(event.hasUAVisualTransition))
+      doing = WAITING;
     travelOn(from.index);
     settleSoon();
   }
@@ -171,22 +192,27 @@ export function followBack(browser: Window | undefined): OpenLevel {
     const kept = heldBelow();
     const count = held.length - kept.length || Number(isOneWaiting);
     held = kept;
-    for (const level of levels.toReversed().slice(0, count)) if (!level.back(shownByBrowser)) break;
+    for (const level of levels.toReversed().slice(0, count))
+      if (!level.back(shownByBrowser)) break;
     return count > 0;
   }
 
-  navigation.addEventListener("currententrychange", ({ navigationType, from }) => {
-    if (navigationType === "traverse") left = { index: from.index, url: from.url! };
-    if (navigationType !== "push" && navigationType !== "replace") return;
-    const added = doing.kind === "travelling" ? doing.addedByApp : undefined;
-    if (added && navigationType === "push") added.push(address());
-    else if (added?.length) added.splice(-1, 1, address());
-    else appAddress = address();
-    // `replaceState` drops the mark, a link to another place in the document takes it along.
-    const keepsMark = navigationType === "replace" && isOurs(from);
-    if (isOurs(navigation.currentEntry!) !== keepsMark)
-      navigation.updateCurrentEntry({ state: keepsMark ? MARK : null });
-  });
+  navigation.addEventListener(
+    "currententrychange",
+    ({ navigationType, from }) => {
+      if (navigationType === "traverse")
+        left = { index: from.index, url: from.url! };
+      if (navigationType !== "push" && navigationType !== "replace") return;
+      const added = doing.kind === "travelling" ? doing.addedByApp : undefined;
+      if (added && navigationType === "push") added.push(address());
+      else if (added?.length) added.splice(-1, 1, address());
+      else appAddress = address();
+      // `replaceState` drops the mark, a link to another place in the document takes it along.
+      const keepsMark = navigationType === "replace" && isOurs(from);
+      if (isOurs(navigation.currentEntry!) !== keepsMark)
+        navigation.updateCurrentEntry({ state: keepsMark ? MARK : null });
+    },
+  );
   // As this file loads, before the app's: Chromium calls a window's listeners in the order they came.
   browser.addEventListener("popstate", arrive);
   browser.addEventListener("hashchange", (event) => {
@@ -197,7 +223,10 @@ export function followBack(browser: Window | undefined): OpenLevel {
   });
 
   const press = () => {
-    if (doing.kind === "waitingForPress" || (doing.kind === "leavingDocument" && doing.untilPress))
+    if (
+      doing.kind === "waitingForPress" ||
+      (doing.kind === "leavingDocument" && doing.untilPress)
+    )
       doing = RESTING;
     settleSoon();
   };
@@ -207,11 +236,15 @@ export function followBack(browser: Window | undefined): OpenLevel {
   navigation.addEventListener("navigate", ({ destination, navigationType }) => {
     if (destination.sameDocument) return;
     // A link may turn out to be a download, and nothing tells.
-    doing = { kind: "leavingDocument", untilPress: navigationType !== "reload" };
+    doing = {
+      kind: "leavingDocument",
+      untilPress: navigationType !== "reload",
+    };
   });
   navigation.addEventListener("navigateerror", () => {
     // Not yet over: Chromium fires it, too, as the app writes its address during a reload that goes on.
-    if (doing.kind === "leavingDocument") doing = { ...doing, untilPress: true };
+    if (doing.kind === "leavingDocument")
+      doing = { ...doing, untilPress: true };
   });
   browser.addEventListener("pageshow", ({ persisted }) => {
     if (!persisted) return;
@@ -235,4 +268,6 @@ export function followBack(browser: Window | undefined): OpenLevel {
   };
 }
 
-export const openLevel = followBack(typeof window === "undefined" ? undefined : window);
+export const openLevel = followBack(
+  typeof window === "undefined" ? undefined : window,
+);

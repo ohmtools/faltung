@@ -70,7 +70,8 @@ export const en: typeof de = {
   language: "Language",
   installApp: "Install the app",
   installTitle: "Install as an app",
-  installDescription: "Installed, the app starts like any other and works offline, too.",
+  installDescription:
+    "Installed, the app starts like any other and works offline, too.",
   iosStep1: "In Safari, tap “Share”.",
   iosStep2: "Choose “Add to Home Screen”.",
   about: "About",
@@ -79,18 +80,27 @@ export const en: typeof de = {
   noFiniteValue: "The convolution integral has no finite value here.",
   problem: {
     empty: "Please enter a function.",
-    syntax: template<{ at: number }>("Error in the formula at character {{ at }}."),
+    syntax: template<{ at: number }>(
+      "Error in the formula at character {{ at }}.",
+    ),
     constant: "Only numbers are allowed as constants.",
     "needs-argument": template<{ name: string }>(
       "{{ name }} needs an argument, e.g. {{ name }}(t).",
     ),
     "unknown-symbol": template<{ name: string }>("Unknown: {{ name }}"),
-    "unknown-function": template<{ name: string }>("Unknown function: {{ name }}"),
+    "unknown-function": template<{ name: string }>(
+      "Unknown function: {{ name }}",
+    ),
     "exactly-1": template<{ name: string }>("{{ name }} takes 1 argument."),
-    "exactly-n": template<{ name: string; min: number }>("{{ name }} takes {{ min }} arguments."),
-    "at-least-1": template<{ name: string }>("{{ name }} takes at least 1 argument."),
+    "exactly-n": template<{ name: string; min: number }>(
+      "{{ name }} takes {{ min }} arguments.",
+    ),
+    "at-least-1": template<{ name: string }>(
+      "{{ name }} takes at least 1 argument.",
+    ),
     operator: template<{ op: string }>("Operator “{{ op }}” is not supported."),
     unsupported: "This expression is not supported.",
-    "impulse-out-of-place": "δ can only be added or multiplied by an ordinary function.",
+    "impulse-out-of-place":
+      "δ can only be added or multiplied by an ordinary function.",
   },
 };

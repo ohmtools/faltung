@@ -13,13 +13,18 @@ import {
   xOfT,
 } from "./app";
 
-test("dragging on the plot moves t under the pointer", async ({ app, page }) => {
+test("dragging on the plot moves t under the pointer", async ({
+  app,
+  page,
+}) => {
   await app.open();
   const { x, y, width, height } = (await app.plot.boundingBox())!;
   for (const share of [0.3, 0.5, 0.7]) {
     await page.mouse.move(x + share * width, y + height / 2);
     if (share === 0.3) await page.mouse.down();
-    await eventually(async () => Math.abs((await xOfT(app)) - share * width)).toBeLessThan(2);
+    await eventually(async () =>
+      Math.abs((await xOfT(app)) - share * width),
+    ).toBeLessThan(2);
   }
   await page.mouse.up();
   await expect(app.play).toBeVisible();
@@ -29,7 +34,10 @@ test("dragging on the plot moves t under the pointer", async ({ app, page }) => 
   await expect(app.t).toHaveText(released);
 });
 
-test("a drag that leaves the plot goes on, up to the ends of the range", async ({ app, page }) => {
+test("a drag that leaves the plot goes on, up to the ends of the range", async ({
+  app,
+  page,
+}) => {
   await app.open();
   const { x, y, width, height } = (await app.plot.boundingBox())!;
   await page.mouse.move(x + 0.5 * width, y + height / 2);
@@ -52,7 +60,10 @@ test("dragging on the timeline moves t", async ({ app, page }) => {
   await page.mouse.up();
 });
 
-test("the keyboard plays, pauses, steps and jumps to the ends", async ({ app, page }) => {
+test("the keyboard plays, pauses, steps and jumps to the ends", async ({
+  app,
+  page,
+}) => {
   await app.open();
   await expect(app.pause).toBeVisible();
   await page.keyboard.press("Space");
@@ -78,7 +89,13 @@ test("the keys are the browser’s with Ctrl, Alt or Meta, and those of a contro
   page,
 }) => {
   await app.openAt(0.5);
-  for (const key of ["Control+ArrowRight", "Alt+ArrowUp", "Meta+ArrowRight", "ArrowUp", "j"])
+  for (const key of [
+    "Control+ArrowRight",
+    "Alt+ArrowUp",
+    "Meta+ArrowRight",
+    "ArrowUp",
+    "j",
+  ])
     await page.keyboard.press(key);
   await expect(app.t).toHaveText("t = 0,000 T");
 
@@ -99,26 +116,39 @@ test("typing in a field does not steer the player", async ({ app }) => {
   await expect(app.play).toBeVisible();
 });
 
-test("on another page the keys do not steer the player", async ({ app, page }) => {
+test("on another page the keys do not steer the player", async ({
+  app,
+  page,
+}) => {
   await app.openAt(0.5);
   await app.goTo(m.properties);
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  for (const key of ["Space", "ArrowRight", "End"]) await page.keyboard.press(key);
+  for (const key of ["Space", "ArrowRight", "End"])
+    await page.keyboard.press(key);
   await app.goTo(m.animator);
   await expect(app.t).toHaveText("t = 0,000 T");
   await expect(app.play).toBeVisible();
 });
 
-test("what moves t far lets it glide, so that the eye can follow", async ({ app, page }) => {
+test("what moves t far lets it glide, so that the eye can follow", async ({
+  app,
+  page,
+}) => {
   await app.openAt(0.5);
-  const { changes } = await movementOf(app.plot, () => page.keyboard.press("End"));
+  const { changes } = await movementOf(app.plot, () =>
+    page.keyboard.press("End"),
+  );
   expect(changes).toBeGreaterThan(1);
 });
 
-test("the scale of the plot glides when the functions change", async ({ app }) => {
+test("the scale of the plot glides when the functions change", async ({
+  app,
+}) => {
   await app.openAt(0.5);
   await app.field("f").focus();
-  const { changes } = await movementOf(app.plot, () => app.field("f").fill("3 rect(t/T)"));
+  const { changes } = await movementOf(app.plot, () =>
+    app.field("f").fill("3 rect(t/T)"),
+  );
   expect(changes).toBeGreaterThan(1);
 });
 
@@ -137,7 +167,10 @@ test("the guide builds up each step in motion", async ({ app, page }) => {
   }
 });
 
-test("the plot is saved as an opaque picture of what is seen", async ({ app, page }) => {
+test("the plot is saved as an opaque picture of what is seen", async ({
+  app,
+  page,
+}) => {
   await app.openAt(0.4);
   const seen = await stillPictureOf(app.plot);
   const download = page.waitForEvent("download");
@@ -147,23 +180,38 @@ test("the plot is saved as an opaque picture of what is seen", async ({ app, pag
 
   const saved = sharp(await file.path());
   expect((await saved.metadata()).format).toBe("png");
-  const { data, info } = await saved.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await saved
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   expect(Math.abs(info.width - seen.width)).toBeLessThanOrEqual(1);
   expect(Math.abs(info.height - seen.height)).toBeLessThanOrEqual(1);
-  expect(data.filter((_, i) => i % 4 === 3).every((alpha) => alpha === 255)).toBe(true);
+  expect(
+    data.filter((_, i) => i % 4 === 3).every((alpha) => alpha === 255),
+  ).toBe(true);
   expect([...data.subarray(0, 3)]).toEqual(seen.rgb(0, 0));
 });
 
-test("light and dark follow the device at once, in the plot, too", async ({ app, page }) => {
+test("light and dark follow the device at once, in the plot, too", async ({
+  app,
+  page,
+}) => {
   await app.openAt(0.5);
   const light = await stillPictureOf(app.plot);
   await page.emulateMedia({ colorScheme: "dark" });
-  await eventually(async () => (await stillPictureOf(app.plot)).rgb(0, 0)).toEqual([0, 0, 0]);
+  await eventually(async () =>
+    (await stillPictureOf(app.plot)).rgb(0, 0),
+  ).toEqual([0, 0, 0]);
   await page.emulateMedia({ colorScheme: "light" });
-  await eventually(async () => (await stillPictureOf(app.plot)).equals(light)).toBe(true);
+  await eventually(async () =>
+    (await stillPictureOf(app.plot)).equals(light),
+  ).toBe(true);
 });
 
-test("the menu of examples stands in the header, and an example keeps T", async ({ app, page }) => {
+test("the menu of examples stands in the header, and an example keeps T", async ({
+  app,
+  page,
+}) => {
   await app.open({ f: "t", g: "t", T: "2", a: "-1", b: "1" });
   await page.getByRole("button", { name: m.examples }).click();
   await expect(page.getByRole("menuitemradio")).toHaveText([
@@ -182,12 +230,21 @@ test("the menu of examples stands in the header, and an example keeps T", async 
   const checked = page.getByRole("menuitemradio", { checked: true });
   await expect(checked).toHaveCount(0);
   await page.getByRole("menuitemradio", { name: "Rechteck ∗ Dreieck" }).click();
-  await app.expectFields({ f: "rect(t/T)", g: "tri(t/T)", T: "2", a: "-2.5", b: "2.5" });
+  await app.expectFields({
+    f: "rect(t/T)",
+    g: "tri(t/T)",
+    T: "2",
+    a: "-2.5",
+    b: "2.5",
+  });
   await page.getByRole("button", { name: m.examples }).click();
   await expect(checked).toHaveText("Rechteck ∗ Dreieck");
 });
 
-test("the reference of the functions opens beside the fields", async ({ app, page }) => {
+test("the reference of the functions opens beside the fields", async ({
+  app,
+  page,
+}) => {
   await app.open();
   await page.getByRole("button", { name: m.reference }).click();
   const reference = page.getByRole("dialog", { name: m.reference });

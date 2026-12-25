@@ -10,7 +10,9 @@ export function framesByHand() {
       waiting.set(++id, frame);
       return id;
     });
-    vi.stubGlobal("cancelAnimationFrame", (cancelled: number) => waiting.delete(cancelled));
+    vi.stubGlobal("cancelAnimationFrame", (cancelled: number) =>
+      waiting.delete(cancelled),
+    );
     vi.spyOn(performance, "now").mockReturnValue(1000);
   });
   afterEach(() => {

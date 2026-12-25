@@ -4,7 +4,8 @@ import { type Accessor, createRoot, createSignal } from "solid-js";
 const asks: (() => Promise<void>)[] = [];
 
 const pause = (ms: number) => new Promise((over) => setTimeout(over, ms));
-const nextPaint = () => new Promise((shown) => requestAnimationFrame(() => setTimeout(shown)));
+const nextPaint = () =>
+  new Promise((shown) => requestAnimationFrame(() => setTimeout(shown)));
 
 /**
  * Code that the first paint does without. Whoever reads it first asks for it, and gets `undefined` until
@@ -14,7 +15,8 @@ export function late<Parts extends object>(
   load: () => Promise<Parts>,
 ): Accessor<Parts | undefined> {
   const [parts, setParts] = createRoot(() => createSignal<Parts>());
-  const again = (): Promise<Parts> => load().catch(() => pause(2000).then(again));
+  const again = (): Promise<Parts> =>
+    load().catch(() => pause(2000).then(again));
   let asked: Promise<void> | undefined;
   const ask = () =>
     (asked ??= nextPaint()

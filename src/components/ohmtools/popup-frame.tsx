@@ -1,12 +1,22 @@
 // ohmtools/design: solid/src/components/ohmtools/popup-frame.tsx (copied by `ohmtools-design add`, do not edit)
 import type { JSX } from "@solidjs/web";
-import { type Accessor, createEffect, createSignal, Errored, onSettled, Show } from "solid-js";
+import {
+  type Accessor,
+  createEffect,
+  createSignal,
+  Errored,
+  onSettled,
+  Show,
+} from "solid-js";
 import { cn } from "~/lib/utils";
 import type { PopupState } from "./popup-root";
 
 /** What a phone's drawer is pulled by. `hidden`: nothing but its buttons leaves it. */
 export const DrawerHandle = (props: { hidden?: boolean }) => (
-  <div aria-hidden="true" class="flex h-3 shrink-0 items-end justify-center compact:hidden">
+  <div
+    aria-hidden="true"
+    class="flex h-3 shrink-0 items-end justify-center compact:hidden"
+  >
     <Show when={!props.hidden}>
       <div class="h-1.5 w-25 rounded-full bg-muted" />
     </Show>
@@ -24,7 +34,9 @@ export function watchPlace(options: {
 }) {
   createEffect(options.isOpen, (isOpen) => {
     if (!isOpen) return;
-    const changes = new MutationObserver(() => options.onChange(options.place().isConnected));
+    const changes = new MutationObserver(() =>
+      options.onChange(options.place().isConnected),
+    );
     changes.observe(document.body, { childList: true, subtree: true });
     return () => {
       changes.disconnect();
@@ -34,7 +46,10 @@ export function watchPlace(options: {
 }
 
 /** Around UI SDK's content of every popup, which is there only while its place in the app is. */
-export function PopupPlace(props: { popup: PopupState; children: JSX.Element }) {
+export function PopupPlace(props: {
+  popup: PopupState;
+  children: JSX.Element;
+}) {
   const place = document.createTextNode("");
   const [isThere, setThere] = createSignal(true, { ownedWrite: true });
   watchPlace({
@@ -87,7 +102,10 @@ export function PopupFrame(props: {
       <div
         data-popup-scroller=""
         tabindex={props.list ? undefined : -1}
-        class={cn("narrow:p-4 narrow:pb-[max(1rem,env(safe-area-inset-bottom))]", props.class)}
+        class={cn(
+          "narrow:p-4 narrow:pb-[max(1rem,env(safe-area-inset-bottom))]",
+          props.class,
+        )}
       >
         {props.children}
       </div>
@@ -96,9 +114,15 @@ export function PopupFrame(props: {
 }
 
 /** The heading of a menu's or a list's drawer, whose element has its name already */
-export const DrawerTitle = (props: { hidden?: boolean | undefined; children: string }) => (
+export const DrawerTitle = (props: {
+  hidden?: boolean | undefined;
+  children: string;
+}) => (
   <Show when={!props.hidden}>
-    <div aria-hidden="true" class="text-base font-semibold wrap-anywhere compact:hidden">
+    <div
+      aria-hidden="true"
+      class="text-base font-semibold wrap-anywhere compact:hidden"
+    >
       {props.children}
     </div>
   </Show>

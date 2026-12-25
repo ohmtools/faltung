@@ -38,11 +38,15 @@ const ENDLESS = 0.95;
 function endsOf(
   [begin, end]: [begin: number, end: number],
   span: Span,
-  tails: { right: (span: Span) => Tail | null; leftMirrored: (span: Span) => Tail | null },
+  tails: {
+    right: (span: Span) => Tail | null;
+    leftMirrored: (span: Span) => Tail | null;
+  },
 ) {
   const mirroredSpan = { ...span, from: -span.to, to: -span.from };
   const right = end === Infinity ? tails.right(span) : cutAt(end);
-  const left = begin === -Infinity ? tails.leftMirrored(mirroredSpan) : cutAt(-begin);
+  const left =
+    begin === -Infinity ? tails.leftMirrored(mirroredSpan) : cutAt(-begin);
   return (
     right &&
     left && {
@@ -58,7 +62,10 @@ function endsOf(
 export function integralOf(f: Curve, g: Curve, span: Span): Integral | null {
   const { T, from, to } = span;
   const [ofF, ofG] = [supportOf(f, T), supportOf(g, T)];
-  const [first, last] = [Math.max(ofF[0], from - ofG[1]), Math.min(ofF[1], to - ofG[0])];
+  const [first, last] = [
+    Math.max(ofF[0], from - ofG[1]),
+    Math.min(ofF[1], to - ofG[0]),
+  ];
   if (!(first < last)) return NOTHING;
 
   const ends = endsOf([first, last], span, {
@@ -73,27 +80,46 @@ export function integralOf(f: Curve, g: Curve, span: Span): Integral | null {
   const hasEndlessPole = (curve: Curve, breaks: number[], other: Curve) =>
     breaks.some(
       (x) =>
-        ([1, -1] as const).some((side) => growthTowards(curve.at, x, side, T) > ENDLESS) &&
-        largestBetween(other, from - x, to - x, T) > 0,
+        ([1, -1] as const).some(
+          (side) => growthTowards(curve.at, x, side, T) > ENDLESS,
+        ) && largestBetween(other, from - x, to - x, T) > 0,
     );
-  if (hasEndlessPole(f, breaksOfF, g) || hasEndlessPole(g, breaksOfG, f)) return null;
+  if (hasEndlessPole(f, breaksOfF, g) || hasEndlessPole(g, breaksOfG, f))
+    return null;
 
-  const piecesThatCount = (curve: Curve, [a, b]: [number, number], largestOfOther: number) =>
+  const piecesThatCount = (
+    curve: Curve,
+    [a, b]: [number, number],
+    largestOfOther: number,
+  ) =>
     piecesOf(
       curve,
       [a, b],
       {
         off: (largest, width, largestOfAll) =>
-          PRECISION * Math.max(largest, Math.min(largestOfAll, T / (largestOfOther * width))),
+          PRECISION *
+          Math.max(
+            largest,
+            Math.min(largestOfAll, T / (largestOfOther * width)),
+          ),
         most: MOST_PIECES,
       },
       bends,
     ).pieces.filter(({ series }) => series.length > 1 || series[0] !== 0);
   const faded = { ...f, at: (t: number) => f.at(t) * fade(t) };
   const beside = [from - end, to - begin] as [number, number];
-  const piecesOfF = piecesThatCount(faded, [begin, end], largestBetween(g, ...beside, T));
-  const piecesOfG = piecesThatCount(g, beside, largestBetween(f, begin, end, T));
-  const isHuge = ({ series }: Piece) => !(Math.abs(series[0]) < Math.sqrt(BEYOND_NUMBERS));
+  const piecesOfF = piecesThatCount(
+    faded,
+    [begin, end],
+    largestBetween(g, ...beside, T),
+  );
+  const piecesOfG = piecesThatCount(
+    g,
+    beside,
+    largestBetween(f, begin, end, T),
+  );
+  const isHuge = ({ series }: Piece) =>
+    !(Math.abs(series[0]) < Math.sqrt(BEYOND_NUMBERS));
   if (piecesOfF.some(isHuge) || piecesOfG.some(isHuge)) return null;
 
   const costAt = (t: number) => {
@@ -115,7 +141,9 @@ export function integralOf(f: Curve, g: Curve, span: Span): Integral | null {
     breaks:
       breaksOfF.length * breaksOfG.length > MOST_MEETINGS
         ? null
-        : breaksOfF.flatMap((x) => breaksOfG.map((y) => x + y)).filter((x) => from < x && x < to),
+        : breaksOfF
+            .flatMap((x) => breaksOfG.map((y) => x + y))
+            .filter((x) => from < x && x < to),
   };
 }
 
@@ -128,13 +156,18 @@ const mirroredTrain = ({ between }: Places<Impulse>): Places<Impulse> => ({
 });
 
 /** The impulses that count for Σ w·f(t − p) between `from` and `to`; null if it has no finite value */
-export function impulsesFor(f: Curve, impulses: Places<Impulse>, span: Span): Impulse[] | null {
+export function impulsesFor(
+  f: Curve,
+  impulses: Places<Impulse>,
+  span: Span,
+): Impulse[] | null {
   if (impulses.all) return impulses.all;
   const [first, last] = supportOf(f, span.T);
   if (!(first < last)) return [];
   const ends = endsOf([span.from - last, span.to - first], span, {
     right: (span) => tailOfTrain(f, impulses, span),
-    leftMirrored: (span) => tailOfTrain(mirrored(f), mirroredTrain(impulses), span),
+    leftMirrored: (span) =>
+      tailOfTrain(mirrored(f), mirroredTrain(impulses), span),
   });
   return (
     ends &&

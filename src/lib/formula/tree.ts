@@ -23,7 +23,10 @@ export type Problem =
   | { kind: "empty" | "constant" | "unsupported" | "impulse-out-of-place" }
   /** `at`: the character, counted from 1 in what was typed */
   | { kind: "syntax"; at: number }
-  | { kind: "needs-argument" | "unknown-symbol" | "unknown-function"; name: string }
+  | {
+      kind: "needs-argument" | "unknown-symbol" | "unknown-function";
+      name: string;
+    }
   | { kind: "arity"; name: string; min: number; max: number }
   | { kind: "operator"; op: string };
 
@@ -72,4 +75,5 @@ function partsWithoutImpulse(tree: Tree): Tree[] {
 
 /** Whether an impulse that is a part of the tree itself, not of its parts, means nothing there */
 export const hasImpulseOutOfPlace = (tree: Tree): boolean =>
-  partsWithoutImpulse(tree).some(hasImpulse) || (tree.kind === "impulse" && !dependsOnT(tree.of));
+  partsWithoutImpulse(tree).some(hasImpulse) ||
+  (tree.kind === "impulse" && !dependsOnT(tree.of));

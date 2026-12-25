@@ -51,8 +51,12 @@ export const de = {
   referenceInput: "Eingabe",
   referenceMeaning: "Bedeutung",
   guideTitle: "So entsteht <m>f</m>∗<m>g</m>",
-  stepOf: template<{ n: number; count: number }>("Schritt {{ n }} von {{ count }}"),
-  stepAria: template<{ n: number; name: string }>("Schritt {{ n }}, {{ name }}"),
+  stepOf: template<{ n: number; count: number }>(
+    "Schritt {{ n }} von {{ count }}",
+  ),
+  stepAria: template<{ n: number; name: string }>(
+    "Schritt {{ n }}, {{ name }}",
+  ),
   next: "Weiter",
   previous: "Zurück",
   toAnimator: "Zum Animator",
@@ -69,7 +73,8 @@ export const de = {
   language: "Sprache",
   installApp: "App installieren",
   installTitle: "Als App installieren",
-  installDescription: "Installiert startet die App wie jede andere und funktioniert auch offline.",
+  installDescription:
+    "Installiert startet die App wie jede andere und funktioniert auch offline.",
   iosStep1: "In Safari auf „Teilen“ tippen.",
   iosStep2: "„Zum Home-Bildschirm“ wählen.",
   about: "Über",
@@ -85,13 +90,19 @@ export const de = {
       "{{ name }} braucht ein Argument, z. B. {{ name }}(t).",
     ),
     "unknown-symbol": template<{ name: string }>("Unbekannt: {{ name }}"),
-    "unknown-function": template<{ name: string }>("Unbekannte Funktion: {{ name }}"),
+    "unknown-function": template<{ name: string }>(
+      "Unbekannte Funktion: {{ name }}",
+    ),
     "exactly-1": template<{ name: string }>("{{ name }} erwartet 1 Argument."),
     "exactly-n": template<{ name: string; min: number }>(
       "{{ name }} erwartet {{ min }} Argumente.",
     ),
-    "at-least-1": template<{ name: string }>("{{ name }} erwartet mindestens 1 Argument."),
-    operator: template<{ op: string }>("Operator „{{ op }}“ wird nicht unterstützt."),
+    "at-least-1": template<{ name: string }>(
+      "{{ name }} erwartet mindestens 1 Argument.",
+    ),
+    operator: template<{ op: string }>(
+      "Operator „{{ op }}“ wird nicht unterstützt.",
+    ),
     unsupported: "Dieser Ausdruck wird nicht unterstützt.",
     "impulse-out-of-place":
       "δ darf nur addiert oder mit einer gewöhnlichen Funktion multipliziert werden.",

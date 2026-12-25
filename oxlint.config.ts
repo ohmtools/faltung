@@ -12,7 +12,15 @@ export default {
       rules: {
         "no-restricted-imports": [
           "error",
-          { patterns: ["solid-js", "@solidjs/*", "@ui-sdk/*", "~/components/*", "~/state/*"] },
+          {
+            patterns: [
+              "solid-js",
+              "@solidjs/*",
+              "@ui-sdk/*",
+              "~/components/*",
+              "~/state/*",
+            ],
+          },
         ],
       },
     },

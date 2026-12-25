@@ -8,7 +8,8 @@ import {
   type Tree,
 } from "./tree";
 
-export type Reading = { tree: Tree; problem: null } | { tree: null; problem: Problem };
+export type Reading =
+  { tree: Tree; problem: null } | { tree: null; problem: Problem };
 
 class Mistake extends Error {
   constructor(readonly problem: Problem) {
@@ -29,7 +30,9 @@ const BINDS = new Map([
   ["∨", 2],
   ["⊻", 3],
   ["∧", 4],
-  ...["<", ">", "<=", ">=", "==", "!="].map((sign) => [sign, COMPARISON] as const),
+  ...["<", ">", "<=", ">=", "==", "!="].map(
+    (sign) => [sign, COMPARISON] as const,
+  ),
   ["+", 6],
   ["-", 6],
   ["*", PRODUCT],
@@ -39,7 +42,10 @@ const BINDS = new Map([
   ["^", 11],
 ]);
 
-const ARITHMETIC = new Map<string, "sum" | "difference" | "product" | "quotient">([
+const ARITHMETIC = new Map<
+  string,
+  "sum" | "difference" | "product" | "quotient"
+>([
   ["+", "sum"],
   ["-", "difference"],
   ["*", "product"],
@@ -79,11 +85,23 @@ const functionCalled = (name: string) =>
   (Object.hasOwn(FUNCTIONS, name) ? (name as FunctionName) : null);
 
 const UNSUPPORTED = new Set(["=", ";", ":", "[", "{", "\n", "\r"]);
-const KNOWN_ELSEWHERE = new Set(["!", "~", "&", "|", "'", "**", ".*", "./", ".^", "∗"]);
+const KNOWN_ELSEWHERE = new Set([
+  "!",
+  "~",
+  "&",
+  "|",
+  "'",
+  "**",
+  ".*",
+  "./",
+  ".^",
+  "∗",
+]);
 
 function unexpected({ text, typed, at }: Token): Mistake {
   if (UNSUPPORTED.has(text)) return new Mistake({ kind: "unsupported" });
-  if (KNOWN_ELSEWHERE.has(text)) return new Mistake({ kind: "operator", op: typed });
+  if (KNOWN_ELSEWHERE.has(text))
+    return new Mistake({ kind: "operator", op: typed });
   return new Mistake({ kind: "syntax", at });
 }
 
@@ -103,11 +121,14 @@ function read(tokens: Token[]): Tree {
     const depth = Math.max(
       0,
       ...partsOf(tree).map(
-        (part) => depths.get(part)! + (isInARow(tree, part) ? MOST_NESTED / MOST_IN_A_ROW : 1),
+        (part) =>
+          depths.get(part)! +
+          (isInARow(tree, part) ? MOST_NESTED / MOST_IN_A_ROW : 1),
       ),
     );
     if (depth > MOST_NESTED) throw new Mistake({ kind: "unsupported" });
-    if (hasImpulseOutOfPlace(tree)) throw new Mistake({ kind: "impulse-out-of-place" });
+    if (hasImpulseOutOfPlace(tree))
+      throw new Mistake({ kind: "impulse-out-of-place" });
     depths.set(tree, depth);
     return tree;
   }
@@ -124,12 +145,15 @@ function read(tokens: Token[]): Tree {
     text === "(" || (kind === "name" && !BINDS.has(text));
 
   const startsOperand = (token: Token) =>
-    startsFactor(token) || token.kind === "number" || ["+", "-", "¬"].includes(token.text);
+    startsFactor(token) ||
+    token.kind === "number" ||
+    ["+", "-", "¬"].includes(token.text);
 
   function bindingAhead(): number | undefined {
     const [before, token, after] = tokens.slice(next - 1, next + 2);
     if (token.text === "%" && !startsOperand(after)) return PERCENT;
-    const isNumberAfterOther = token.kind === "number" && before.kind !== "number";
+    const isNumberAfterOther =
+      token.kind === "number" && before.kind !== "number";
     if (startsFactor(token) || isNumberAfterOther) return PRODUCT_WITHOUT_SIGN;
     return BINDS.get(token.text);
   }
@@ -160,7 +184,8 @@ function read(tokens: Token[]): Tree {
     if (binds === COMPARISON) return comparison(left);
     const { text } = tokens[next++];
     if (binds === PERCENT) return { kind: "call", name: "%", args: [left] };
-    if (text === "^") return { kind: "call", name: "^", args: [left, expression(MINUS)] };
+    if (text === "^")
+      return { kind: "call", name: "^", args: [left, expression(MINUS)] };
     if (text === "?") {
       const yes = expression(CONDITION);
       skip(":");
@@ -191,7 +216,8 @@ function read(tokens: Token[]): Tree {
     const left = expression(PERCENT);
     const [before, sign, number, after] = tokens.slice(next - 1, next + 3);
     const isFraction =
-      (left.kind === "number" || (left.kind === "negative" && left.of.kind === "number")) &&
+      (left.kind === "number" ||
+        (left.kind === "negative" && left.of.kind === "number")) &&
       before.kind === "number" &&
       sign.text === "/" &&
       number.kind === "number" &&
@@ -235,7 +261,8 @@ function read(tokens: Token[]): Tree {
     const inBrackets = operand();
     const isTruth =
       inBrackets.kind === "comparison" ||
-      (inBrackets.kind === "call" && ["¬", "∧", "⊻", "∨"].includes(inBrackets.name));
+      (inBrackets.kind === "call" &&
+        ["¬", "∧", "⊻", "∨"].includes(inBrackets.name));
     return isTruth ? inBrackets : continued(inBrackets, COMPARISON);
   }
 
@@ -244,11 +271,15 @@ function read(tokens: Token[]): Tree {
     if (value) return made(value);
     const isCalled = isAhead("(");
     const called = functionCalled(name);
-    if (called && !isCalled) throw new Mistake({ kind: "needs-argument", name });
+    if (called && !isCalled)
+      throw new Mistake({ kind: "needs-argument", name });
     if (called) return made(call(name, called));
     const isAssigned = tokens.some(({ text }) => text === "=");
     if (isAssigned) throw new Mistake({ kind: "unsupported" });
-    throw new Mistake({ kind: isCalled ? "unknown-function" : "unknown-symbol", name });
+    throw new Mistake({
+      kind: isCalled ? "unknown-function" : "unknown-symbol",
+      name,
+    });
   }
 
   function call(typed: string, name: FunctionName | "impulse"): Tree {
@@ -263,7 +294,9 @@ function read(tokens: Token[]): Tree {
     const [min, max] = name === "impulse" ? [1, 1] : FUNCTIONS[name].takes;
     if (args.length < min || args.length > max)
       throw new Mistake({ kind: "arity", name: typed, min, max });
-    return name === "impulse" ? { kind: "impulse", of: args[0] } : { kind: "call", name, args };
+    return name === "impulse"
+      ? { kind: "impulse", of: args[0] }
+      : { kind: "call", name, args };
   }
 
   const tree = expression(CONDITION);
@@ -276,7 +309,8 @@ export function readFormula(formula: string): Reading {
   try {
     return { tree: read(tokensOf(formula)), problem: null };
   } catch (mistake) {
-    if (mistake instanceof Mistake) return { tree: null, problem: mistake.problem };
+    if (mistake instanceof Mistake)
+      return { tree: null, problem: mistake.problem };
     throw mistake;
   }
 }

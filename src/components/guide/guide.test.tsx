@@ -29,8 +29,10 @@ function open() {
   return { guide, setOpen, onShowInAnimator };
 }
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
-const stepNow = (n: number) => expect.element(page.getByText(`Step ${n} of 4`)).toBeVisible();
+const button = (name: string) =>
+  page.getByRole("button", { name, exact: true });
+const stepNow = (n: number) =>
+  expect.element(page.getByText(`Step ${n} of 4`)).toBeVisible();
 
 it("keeps the focus on Next and Back from the first step to the last and back", async () => {
   const { onShowInAnimator } = open();
@@ -56,19 +58,20 @@ it("draws the previews anew for another t only, not while a step builds up", asy
   await expect.poll(() => guide.scene().turn).toBe(-1);
   const drawn = new Set<Element>();
   const stroke = CanvasRenderingContext2D.prototype.stroke;
-  vi.spyOn(CanvasRenderingContext2D.prototype, "stroke").mockImplementation(function (
-    this: CanvasRenderingContext2D,
-    ...path: [] | [Path2D]
-  ) {
-    drawn.add(this.canvas);
-    return stroke.apply(this, path as [Path2D]);
-  });
+  vi.spyOn(CanvasRenderingContext2D.prototype, "stroke").mockImplementation(
+    function (this: CanvasRenderingContext2D, ...path: [] | [Path2D]) {
+      drawn.add(this.canvas);
+      return stroke.apply(this, path as [Path2D]);
+    },
+  );
   const previews = [...document.querySelectorAll("button canvas")];
   expect(previews).toHaveLength(4);
 
   await button("Step 3, Multiply").click();
   await expect.poll(() => guide.scene().area).toBe(1);
-  expect(drawn).toContain(page.getByRole("img", { name: "Plot for the step Multiply" }).element());
+  expect(drawn).toContain(
+    page.getByRole("img", { name: "Plot for the step Multiply" }).element(),
+  );
   expect(previews.filter((preview) => drawn.has(preview))).toEqual([]);
 
   guide.setT(1);
@@ -88,7 +91,9 @@ it("is as it was left, on a phone, too, and builds up its step again", async () 
   expect(guide.scene().area).toBeLessThan(1);
   await stepNow(3);
   await expect.element(page.getByText("t = 1.200 T")).toBeVisible();
-  await expect.element(page.getByRole("heading", { name: "Multiply" })).toBeVisible();
+  await expect
+    .element(page.getByRole("heading", { name: "Multiply" }))
+    .toBeVisible();
 });
 
 it("changes only what shows t while t moves", async () => {
@@ -96,7 +101,9 @@ it("changes only what shows t while t moves", async () => {
   guide.goTo(3);
   guide.setT(0);
   flush();
-  const { artifact } = await captureArtifact(() => guide.setT(0.7), { scenario: "move-t" });
+  const { artifact } = await captureArtifact(() => guide.setT(0.7), {
+    scenario: "move-t",
+  });
   expect(artifact).toHaveNoDiagnostics();
   // Six pictures, two numbers and the slider
   expect(artifact).toStayWithinRerunBudget(25);

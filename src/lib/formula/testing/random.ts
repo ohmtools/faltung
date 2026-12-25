@@ -30,13 +30,18 @@ const FUNCTIONS = words(
 );
 
 /** Without a mistake in it, but for the places of impulses, if there are any */
-export function randomFormula({ below, oneOf }: Random, names = FUNCTIONS): string {
+export function randomFormula(
+  { below, oneOf }: Random,
+  names = FUNCTIONS,
+): string {
   function formula(depth: number): string {
     if (depth === 0) return below(3) ? oneOf(VALUES) : oneOf(NUMBERS);
     const part = () => formula(below(depth));
     const whole = () => `${below(2) ? "" : oneOf(names)}(${part()})`;
     const besideEachOther = (left: string, right: string) =>
-      left + (/[\p{L}\d]$/u.test(left) && /^\p{L}/u.test(right) ? " " : "") + right;
+      left +
+      (/[\p{L}\d]$/u.test(left) && /^\p{L}/u.test(right) ? " " : "") +
+      right;
     switch (below(13)) {
       case 0:
         return `-${part()}`;
@@ -55,7 +60,10 @@ export function randomFormula({ below, oneOf }: Random, names = FUNCTIONS): stri
       case 7:
         return `${oneOf(["atan2", "pow", "mod"])}(${part()}, ${part()})`;
       case 8:
-        return besideEachOther(`${below(9)}/${1 + below(9)}`, oneOf(["t", "T", whole()]));
+        return besideEachOther(
+          `${below(9)}/${1 + below(9)}`,
+          oneOf(["t", "T", whole()]),
+        );
       case 9:
         return besideEachOther(part(), whole());
       case 10:
@@ -86,8 +94,13 @@ const FRAGMENTS = [
 /** What someone's cat types, or a formula that lost, doubled or got something */
 export function randomNonsense(random: Random): string {
   const { below, oneOf } = random;
-  if (below(2)) return Array.from({ length: 1 + below(12) }, () => oneOf(FRAGMENTS)).join("");
+  if (below(2))
+    return Array.from({ length: 1 + below(12) }, () => oneOf(FRAGMENTS)).join(
+      "",
+    );
   const formula = randomFormula(random);
   const [from, to] = [below(formula.length + 1), below(formula.length + 1)];
-  return formula.slice(0, from) + oneOf(["", oneOf(FRAGMENTS)]) + formula.slice(to);
+  return (
+    formula.slice(0, from) + oneOf(["", oneOf(FRAGMENTS)]) + formula.slice(to)
+  );
 }

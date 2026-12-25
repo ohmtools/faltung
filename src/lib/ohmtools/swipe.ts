@@ -9,7 +9,10 @@ const HELD = "[type=range], [role=slider], [data-no-swipe]";
 /** Does a finger move or pick something in it itself? */
 const holdsFinger = (target: Element) => {
   const control = controlAt(target);
-  return target.closest(HELD) !== null || (control !== undefined && opensKeyboard(control));
+  return (
+    target.closest(HELD) !== null ||
+    (control !== undefined && opensKeyboard(control))
+  );
 };
 
 type Release = { pulled: number; height: number; speed: number };
@@ -20,7 +23,9 @@ export const leaves = ({ pulled, height, speed }: Release) =>
 
 /** How long the rest of the way takes, in ms */
 export const exitDuration = (rest: number, speed: number) =>
-  speed > 0 ? Math.round(Math.min(DURATION_OUT, Math.max(120, rest / speed))) : DURATION_OUT;
+  speed > 0
+    ? Math.round(Math.min(DURATION_OUT, Math.max(120, rest / speed)))
+    : DURATION_OUT;
 
 type SwipeOptions = {
   may: () => boolean;
@@ -55,7 +60,8 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
       const target = event.target as Element;
       start = undefined;
       upright = false;
-      if (event.touches.length > 1 || !finger || !may() || holdsFinger(target)) return;
+      if (event.touches.length > 1 || !finger || !may() || holdsFinger(target))
+        return;
       start = { x: finger.clientX, y: finger.clientY };
       scrollers = scrollersBetween(target, drawer);
       pulled = 0;
@@ -85,7 +91,10 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
       if (event.cancelable) event.preventDefault();
       pulled = Math.max(0, y - from);
       drawer.style.translate = `0 ${pulled}px`;
-      drawer.style.setProperty("--sheet-drag", String(pulled / drawer.offsetHeight));
+      drawer.style.setProperty(
+        "--sheet-drag",
+        String(pulled / drawer.offsetHeight),
+      );
     },
     { passive: false },
   );
@@ -96,7 +105,10 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
     const release = { pulled, height, speed: speed.velocity(event.timeStamp) };
     letGo();
     if (!leaves(release)) return;
-    drawer.style.setProperty("--sheet-exit", `${exitDuration(height - pulled, release.speed)}ms`);
+    drawer.style.setProperty(
+      "--sheet-exit",
+      `${exitDuration(height - pulled, release.speed)}ms`,
+    );
     if (!leave()) drawer.style.removeProperty("--sheet-exit");
   });
   drawer.addEventListener("touchcancel", () => from !== undefined && letGo());
@@ -104,8 +116,15 @@ export function swipeAway(drawer: HTMLElement, { may, leave }: SwipeOptions) {
 
 function scrollersBetween(target: Element, drawer: Element) {
   const found: Element[] = [];
-  for (let one: Element | null = target; one; one = one === drawer ? null : one.parentElement)
-    if (one.scrollHeight > one.clientHeight && /auto|scroll/.test(getComputedStyle(one).overflowY))
+  for (
+    let one: Element | null = target;
+    one;
+    one = one === drawer ? null : one.parentElement
+  )
+    if (
+      one.scrollHeight > one.clientHeight &&
+      /auto|scroll/.test(getComputedStyle(one).overflowY)
+    )
       found.push(one);
   return found;
 }

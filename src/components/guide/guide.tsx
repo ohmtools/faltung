@@ -1,4 +1,10 @@
-import { createEffect, createMemo, onSettled, Show, useContext } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  onSettled,
+  Show,
+  useContext,
+} from "solid-js";
 import { ExamplesMenu } from "~/components/examples-menu";
 import { ViewControls } from "~/components/ohmtools/views";
 import { Button } from "~/components/ui/button";
@@ -12,7 +18,9 @@ import { LAST_STEP } from "./scene";
 import { CurrentStep, StepList } from "./steps";
 
 /** f∗g in four steps. Text and pictures stand side by side on wide and on short screens, else below each other. */
-export default function Guide(props: { onShowInAnimator: (example: Example) => void }) {
+export default function Guide(props: {
+  onShowInAnimator: (example: Example) => void;
+}) {
   const guide = useContext(GuideContext);
   const screen = createStep();
   const isWide = createMemo(() => screen() === "wide");
@@ -30,7 +38,10 @@ export default function Guide(props: { onShowInAnimator: (example: Example) => v
   });
 
   const showInAnimator = () => props.onShowInAnimator(guide.example());
-  const goOn = () => (guide.step() === LAST_STEP ? showInAnimator() : guide.goTo(guide.step() + 1));
+  const goOn = () =>
+    guide.step() === LAST_STEP
+      ? showInAnimator()
+      : guide.goTo(guide.step() + 1);
   const BackAndNext = () => (
     <>
       <Button

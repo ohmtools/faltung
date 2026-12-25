@@ -8,7 +8,10 @@ const logo = fs.readFileSync(path.join(root, "public/logo.svg"), "utf8");
 const favicon = fs.readFileSync(path.join(root, "public/favicon.svg"), "utf8");
 
 const onBackdrop = (fill, defs = "") =>
-  logo.replace("</defs>", `${defs}</defs>\n  <rect width="512" height="512" fill="${fill}"/>`);
+  logo.replace(
+    "</defs>",
+    `${defs}</defs>\n  <rect width="512" height="512" fill="${fill}"/>`,
+  );
 
 const appleTouch = onBackdrop(
   "url(#backdrop)",
@@ -26,7 +29,9 @@ if (
   /id="shadow"/.test(androidMonochrome) ||
   !/filter="url\(#monochrome\)"/.test(androidMonochrome)
 ) {
-  throw new Error("app-icons: public/logo.svg has a different structure, adapt the replacements");
+  throw new Error(
+    "app-icons: public/logo.svg has a different structure, adapt the replacements",
+  );
 }
 
 const icons = [

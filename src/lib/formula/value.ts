@@ -3,14 +3,15 @@ import type { ComparisonSign, Tree } from "./tree";
 
 type Value = (t: number) => number;
 
-const HOLDS: Record<ComparisonSign, (left: number, right: number) => boolean> = {
-  "<": (left, right) => left < right,
-  ">": (left, right) => left > right,
-  "<=": (left, right) => left <= right,
-  ">=": (left, right) => left >= right,
-  "==": (left, right) => left === right,
-  "!=": (left, right) => left !== right,
-};
+const HOLDS: Record<ComparisonSign, (left: number, right: number) => boolean> =
+  {
+    "<": (left, right) => left < right,
+    ">": (left, right) => left > right,
+    "<=": (left, right) => left <= right,
+    ">=": (left, right) => left >= right,
+    "==": (left, right) => left === right,
+    "!=": (left, right) => left !== right,
+  };
 
 function compile(tree: Tree, T: number): Value {
   const of = (part: Tree) => compile(part, T);

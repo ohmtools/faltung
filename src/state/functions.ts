@@ -1,4 +1,9 @@
-import { type Accessor, createEffect, createMemo, createSignal } from "solid-js";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from "solid-js";
 import { makeEventListener } from "@solid-primitives/event-listener";
 import { debounce } from "@solid-primitives/scheduled";
 
@@ -40,7 +45,10 @@ export function createFunctions(): Functions {
   const start = fieldsInAddress();
   const [fields, setFields] = createSignal(start);
   const [counting, setCounting] = createSignal(start);
-  const countAfterPause = debounce((typed: Fields) => setCounting(typed), PAUSE);
+  const countAfterPause = debounce(
+    (typed: Fields) => setCounting(typed),
+    PAUSE,
+  );
 
   const setAtOnce = (next: Fields) => {
     countAfterPause.clear();
@@ -48,8 +56,8 @@ export function createFunctions(): Functions {
     setCounting(next);
   };
 
-  const read = createMemo<{ right: Right; problems: readonly InputProblem[] }>((before) =>
-    readFields(counting(), before?.right),
+  const read = createMemo<{ right: Right; problems: readonly InputProblem[] }>(
+    (before) => readFields(counting(), before?.right),
   );
   const right = createMemo(() => read().right, { equals: isSameDrawing });
 
@@ -57,12 +65,15 @@ export function createFunctions(): Functions {
 
   const example = createMemo(() => exampleIn(counting()));
 
-  createEffect(counting, (fields) => history.replaceState(history.state, "", linkOf(fields)));
+  createEffect(counting, (fields) =>
+    history.replaceState(history.state, "", linkOf(fields)),
+  );
   makeEventListener(window, "hashchange", () => setAtOnce(fieldsInAddress()));
 
   return {
     fields,
-    setField: (name, typed) => countAfterPause(setFields((now) => ({ ...now, [name]: typed }))),
+    setField: (name, typed) =>
+      countAfterPause(setFields((now) => ({ ...now, [name]: typed }))),
     swap: () => setAtOnce({ ...fields(), f: fields().g, g: fields().f }),
     setExample: (example) => setAtOnce(fieldsOfExample(example, fields().T)),
     problems: () => read().problems,

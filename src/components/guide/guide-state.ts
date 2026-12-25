@@ -22,7 +22,8 @@ export function createGuide() {
     setShare(0);
     building.start(DURATIONS[step], easeInOut);
   };
-  const buildUpAgain = () => (step() === LAST_STEP ? finish() : buildUp(step()));
+  const buildUpAgain = () =>
+    step() === LAST_STEP ? finish() : buildUp(step());
   const scene = createMemo(() => sceneOf(step(), share(), t(), example().from));
 
   return {

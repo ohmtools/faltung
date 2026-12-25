@@ -13,8 +13,16 @@ export default function Document(props: ParentProps) {
           content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual"
         />
         <meta name="color-scheme" content="light dark" />
-        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+        <meta
+          name="theme-color"
+          content="#ffffff"
+          media="(prefers-color-scheme: light)"
+        />
+        <meta
+          name="theme-color"
+          content="#000000"
+          media="(prefers-color-scheme: dark)"
+        />
         <meta name="format-detection" content="telephone=no" />
         <meta name="apple-mobile-web-app-title" content="Faltung" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />

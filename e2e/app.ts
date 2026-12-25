@@ -1,15 +1,28 @@
-import { expect, test as base, type Locator, type Page } from "@playwright/test";
+import {
+  expect,
+  test as base,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 import { lineOfT, pictureOf } from "./pictures";
 import { de as m } from "./texts";
 
 export { expect, m };
 
-export type Functions = { f: string; g: string; T?: string; a?: string; b?: string };
+export type Functions = {
+  f: string;
+  g: string;
+  T?: string;
+  a?: string;
+  b?: string;
+};
 
-export const linkTo = (functions: Functions) => `/#${new URLSearchParams(functions)}`;
+export const linkTo = (functions: Functions) =>
+  `/#${new URLSearchParams(functions)}`;
 
-export const shown = (value: number) => value.toFixed(3).replace("-", "−").replace(".", ",");
+export const shown = (value: number) =>
+  value.toFixed(3).replace("-", "−").replace(".", ",");
 
 export class App {
   readonly page: Page;
@@ -49,7 +62,9 @@ export class App {
 
   /** Paused, `share` of the way from the start to the end; the keys go in steps of a twentieth */
   async goToShare(share: number) {
-    await this.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await this.page.evaluate(() =>
+      (document.activeElement as HTMLElement | null)?.blur(),
+    );
     await this.page.keyboard.press("Home");
     await expect(this.t).toHaveText(this.start);
     for (let i = 0; i < Math.round(20 * share); i++)
@@ -84,7 +99,13 @@ export class App {
   }
 
   field(name: "f" | "g" | "T" | "from" | "to") {
-    const label = { f: /^f\(t\)/, g: /^g\(t\)/, T: /^T$/, from: m.from, to: m.to }[name];
+    const label = {
+      f: /^f\(t\)/,
+      g: /^g\(t\)/,
+      T: /^T$/,
+      from: m.from,
+      to: m.to,
+    }[name];
     return this.page.getByRole("textbox", { name: label });
   }
 
@@ -114,14 +135,20 @@ export class App {
   }
 }
 
-export const test = base.extend<{ app: App; expectedErrors: RegExp; failOnErrors: void }>({
+export const test = base.extend<{
+  app: App;
+  expectedErrors: RegExp;
+  failOnErrors: void;
+}>({
   app: async ({ page, isMobile }, provide) => provide(new App(page, isMobile)),
   // WebKit does not know this part of the viewport yet
   expectedErrors: [/interactive-widget/, { option: true }],
   failOnErrors: [
     async ({ page, expectedErrors }, provide) => {
       const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(error.stack || String(error)));
+      page.on("pageerror", (error) =>
+        errors.push(error.stack || String(error)),
+      );
       page.on("console", (message) => {
         if (message.type() === "error" && !expectedErrors.test(message.text()))
           errors.push(message.text());
@@ -134,7 +161,9 @@ export const test = base.extend<{ app: App; expectedErrors: RegExp; failOnErrors
 });
 
 /** For tests of what is there, not of how it comes: t jumps, and the app starts paused */
-export const WITHOUT_MOTION = { contextOptions: { reducedMotion: "reduce" } } as const;
+export const WITHOUT_MOTION = {
+  contextOptions: { reducedMotion: "reduce" },
+} as const;
 
 /** Playwright's own `expect.poll` soon waits a second between two looks */
 export function eventually<T>(read: () => Promise<T>) {
@@ -160,7 +189,10 @@ export async function distanceIn30Frames(t: Locator): Promise<number> {
   });
   return texts
     .map(parse)
-    .reduce((sum, now, i, all) => sum + (i ? Math.max(0, now - all[i - 1]) : 0), 0);
+    .reduce(
+      (sum, now, i, all) => sum + (i ? Math.max(0, now - all[i - 1]) : 0),
+      0,
+    );
 }
 
 export async function expectToStandStill(app: App) {
@@ -176,6 +208,8 @@ export async function expectToMoveOn(app: App) {
   for (let i = 0; i < 3; i++) {
     const [t, drawn] = [await numberIn(app.t), await pictureOf(app.plot)];
     await eventually(() => numberIn(app.t)).toBeGreaterThan(t);
-    await eventually(async () => (await pictureOf(app.plot)).equals(drawn)).toBe(false);
+    await eventually(async () =>
+      (await pictureOf(app.plot)).equals(drawn),
+    ).toBe(false);
   }
 }

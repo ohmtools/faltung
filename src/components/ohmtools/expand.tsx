@@ -1,7 +1,11 @@
 // ohmtools/design: solid/src/components/ohmtools/expand.tsx (copied by `ohmtools-design add`, do not edit)
 import { ChevronDown } from "@lucide/solid";
 import type { JSX } from "@solidjs/web";
-import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/solid/collapsible";
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@ui-sdk/solid/collapsible";
 import { Button } from "~/components/ui/button";
 
 /** Extra information that unfolds in its place, below its button, and blocks nothing */
@@ -12,10 +16,17 @@ export function Expand(props: {
   children: JSX.Element;
 }) {
   return (
-    <Collapsible defaultOpen={props.defaultOpen} class="flex w-full flex-col items-start">
+    <Collapsible
+      defaultOpen={props.defaultOpen}
+      class="flex w-full flex-col items-start"
+    >
       <CollapsibleTrigger
         render={(part) => (
-          <Button {...part} variant="ghost" class="group -ml-2.5 text-muted-foreground" />
+          <Button
+            {...part}
+            variant="ghost"
+            class="group -ml-2.5 text-muted-foreground"
+          />
         )}
       >
         {props.icon}

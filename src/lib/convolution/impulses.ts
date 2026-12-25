@@ -16,7 +16,10 @@ function weighedIn(tree: Tree, weight: Tree): Weighed[] {
     case "negative":
       return weighedIn(tree.of, { kind: "negative", of: weight });
     case "sum":
-      return [...weighedIn(tree.left, weight), ...weighedIn(tree.right, weight)];
+      return [
+        ...weighedIn(tree.left, weight),
+        ...weighedIn(tree.right, weight),
+      ];
     case "difference":
       return [
         ...weighedIn(tree.left, weight),
@@ -24,16 +27,38 @@ function weighedIn(tree: Tree, weight: Tree): Weighed[] {
       ];
     case "product":
       return [
-        ...weighedIn(tree.left, { kind: "product", left: weight, right: tree.right }),
-        ...weighedIn(tree.right, { kind: "product", left: weight, right: tree.left }),
+        ...weighedIn(tree.left, {
+          kind: "product",
+          left: weight,
+          right: tree.right,
+        }),
+        ...weighedIn(tree.right, {
+          kind: "product",
+          left: weight,
+          right: tree.left,
+        }),
       ];
     case "quotient":
-      return weighedIn(tree.left, { kind: "quotient", left: weight, right: tree.right });
+      return weighedIn(tree.left, {
+        kind: "quotient",
+        left: weight,
+        right: tree.right,
+      });
     case "condition": {
       const { when } = tree;
       return [
-        ...weighedIn(tree.yes, { kind: "condition", when, yes: weight, no: ZERO }),
-        ...weighedIn(tree.no, { kind: "condition", when, yes: ZERO, no: weight }),
+        ...weighedIn(tree.yes, {
+          kind: "condition",
+          when,
+          yes: weight,
+          no: ZERO,
+        }),
+        ...weighedIn(tree.no, {
+          kind: "condition",
+          when,
+          yes: ZERO,
+          no: weight,
+        }),
       ];
     }
     default:
@@ -44,7 +69,8 @@ function weighedIn(tree: Tree, weight: Tree): Weighed[] {
 const HAIR = 1e-12;
 
 function distanceToLevel(value: number, levels: Levels): number {
-  if (!("from" in levels)) return Math.min(...levels.map((level) => Math.abs(value - level)));
+  if (!("from" in levels))
+    return Math.min(...levels.map((level) => Math.abs(value - level)));
   const steps = (value - levels.from) / levels.every;
   return Math.abs(steps - Math.round(steps)) * levels.every;
 }
@@ -55,7 +81,10 @@ function distanceToLevel(value: number, levels: Levels): number {
  */
 function valueNear(tree: Tree, T: number): (place: number) => number {
   const value = valueOf(tree, T);
-  const edges = edgesOf(tree).map(({ of, at }) => ({ value: valueOf(of, T), at }));
+  const edges = edgesOf(tree).map(({ of, at }) => ({
+    value: valueOf(of, T),
+    at,
+  }));
   const missed = (t: number) =>
     edges.filter((edge) => {
       const distance = distanceToLevel(edge.value(t), edge.at);
@@ -63,8 +92,12 @@ function valueNear(tree: Tree, T: number): (place: number) => number {
     }).length;
   return (place) => {
     const next = Number.EPSILON * (Math.abs(place) || T);
-    const nearby = [0, 1, -1, 2, -2, 3, -3, 4, -4].map((steps) => place + steps * next);
-    return value(nearby.reduce((best, t) => (missed(t) < missed(best) ? t : best)));
+    const nearby = [0, 1, -1, 2, -2, 3, -3, 4, -4].map(
+      (steps) => place + steps * next,
+    );
+    return value(
+      nearby.reduce((best, t) => (missed(t) < missed(best) ? t : best)),
+    );
   };
 }
 
@@ -79,7 +112,9 @@ function restsAtZero(of: Tree, { all, between }: Places, T: number): boolean {
     },
     T,
   );
-  const touching = (all ?? between(-8 * T, 8 * T)).filter(({ isCrossed }) => !isCrossed);
+  const touching = (all ?? between(-8 * T, 8 * T)).filter(
+    ({ isCrossed }) => !isCrossed,
+  );
   const breaks = breaksOf(of, T);
   const [from, to] = [breaks.finite[0] - 2 * T, breaks.finite.at(-1)! + 2 * T];
   const flat = middlesOf([from, ...breaks.between(from, to), to]).filter(
@@ -93,7 +128,8 @@ export function mergedImpulses(impulses: Impulse[], T: number): Impulse[] {
   const places: Impulse[] = [];
   for (const { at, weight } of impulses.sort((a, b) => a.at - b.at)) {
     const last = places.at(-1);
-    if (last && at - last.at <= HAIR * Math.max(Math.abs(at), T)) last.weight += weight;
+    if (last && at - last.at <= HAIR * Math.max(Math.abs(at), T))
+      last.weight += weight;
     else places.push({ at, weight });
   }
   return places.filter(({ weight }) => Math.abs(weight) > HAIR);
@@ -110,12 +146,17 @@ export function impulsesOf(tree: Tree, T: number): Places<Impulse> | null {
   const weigh = (find: (places: Places) => { at: number; slope: number }[]) =>
     mergedImpulses(
       trains.flatMap(({ places, weight }) =>
-        find(places).map(({ at, slope }) => ({ at, weight: weight(at) / Math.abs(slope) })),
+        find(places).map(({ at, slope }) => ({
+          at,
+          weight: weight(at) / Math.abs(slope),
+        })),
       ),
       T,
     );
   return {
-    all: trains.every(({ places }) => places.all) ? weigh(({ all }) => all!) : null,
+    all: trains.every(({ places }) => places.all)
+      ? weigh(({ all }) => all!)
+      : null,
     between: (from, to) => weigh(({ between }) => between(from, to)),
   };
 }

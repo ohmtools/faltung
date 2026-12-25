@@ -1,7 +1,15 @@
 // ohmtools/design: solid/src/components/ohmtools/views.tsx (copied by `ohmtools-design add`, do not edit)
 import { createResizeObserver } from "@solid-primitives/resize-observer";
 import { type JSX, Portal } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, For, Show, untrack, useContext } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  Show,
+  untrack,
+  useContext,
+} from "solid-js";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { slideIn } from "~/lib/ohmtools/motion";
 import { ShellContext } from "./shell-context";
@@ -55,7 +63,10 @@ export function Views(props: {
             {(view) => {
               const label = untrack(() => view().label);
               return (
-                <TabsTrigger value={view().value} class="scroll-mx-4 narrow:min-w-0">
+                <TabsTrigger
+                  value={view().value}
+                  class="scroll-mx-4 narrow:min-w-0"
+                >
                   {typeof label === "string" ? (
                     <span class="truncate">{view().label as string}</span>
                   ) : (
@@ -78,5 +89,9 @@ export function ViewControls(props: { children: JSX.Element }) {
 
 function InShell(props: { children: JSX.Element }) {
   const { views } = useContext(ShellContext);
-  return <Show when={views()}>{(host) => <Portal mount={host()}>{props.children}</Portal>}</Show>;
+  return (
+    <Show when={views()}>
+      {(host) => <Portal mount={host()}>{props.children}</Portal>}
+    </Show>
+  );
 }

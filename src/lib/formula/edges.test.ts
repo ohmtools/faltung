@@ -1,28 +1,47 @@
 import { describe, expect, it } from "vitest";
 
-import { edgesOf, partsOf, readFormula, valueOf, type Edge, type Tree } from ".";
+import {
+  edgesOf,
+  partsOf,
+  readFormula,
+  valueOf,
+  type Edge,
+  type Tree,
+} from ".";
 import { randomFormula, randomFrom } from "./testing/random";
 
 type Between = { left: number; right: number };
 
 /** Where the value still changes by much, however close one looks */
-function jumpOf(value: (t: number) => number, { left, right }: Between): Between | null {
+function jumpOf(
+  value: (t: number) => number,
+  { left, right }: Between,
+): Between | null {
   while (right - left > 1e-11) {
     const middle = (left + right) / 2;
-    const isLeft = Math.abs(value(middle) - value(left)) > Math.abs(value(right) - value(middle));
+    const isLeft =
+      Math.abs(value(middle) - value(left)) >
+      Math.abs(value(right) - value(middle));
     if (isLeft) right = middle;
     else left = middle;
   }
   const [before, after] = [value(left), value(right)];
-  const isJump = Math.abs(after - before) > 1e-2 + 1e-4 * (Math.abs(before) + Math.abs(after));
+  const isJump =
+    Math.abs(after - before) >
+    1e-2 + 1e-4 * (Math.abs(before) + Math.abs(after));
   return isJump ? { left, right } : null;
 }
 
 function isReached({ of, at }: Edge, { left, right }: Between): boolean {
-  const [before, after] = [left, right].map(valueOf(of, 1)).sort((a, b) => a - b);
+  const [before, after] = [left, right]
+    .map(valueOf(of, 1))
+    .sort((a, b) => a - b);
   const [from, to] = [before - 1e-9, after + 1e-9];
   if (!("from" in at)) return at.some((level) => from <= level && level <= to);
-  return Math.floor((from - at.from) / at.every) < Math.floor((to - at.from) / at.every);
+  return (
+    Math.floor((from - at.from) / at.every) <
+    Math.floor((to - at.from) / at.every)
+  );
 }
 
 /** Divided by nothing but 0, or beyond what a number can hold */
@@ -53,7 +72,10 @@ it("a random formula jumps only at its edges", () => {
     const { tree } = readFormula(formula);
     const isSteep = /\de[\d-]/.test(formula);
     if (!tree || isSteep) continue;
-    const jump = jumpOf(valueOf(tree, 1), { left: -4 * random.share(), right: 4 * random.share() });
+    const jump = jumpOf(valueOf(tree, 1), {
+      left: -4 * random.share(),
+      right: 4 * random.share(),
+    });
     if (!jump || isBeyondNumbers(tree, jump)) continue;
     jumps++;
     if (!edgesOf(tree).some((edge) => isReached(edge, jump)))
@@ -85,11 +107,17 @@ describe("the places where a function bends or jumps are edges", () => {
     ["delta(t) + (t>2 ? 1 : 0)", 2],
   ])("%s at %d", (formula, t) => {
     const edges = edgesOf(readFormula(formula).tree!);
-    expect(edges.some((edge) => isReached(edge, { left: t, right: t }))).toBe(true);
+    expect(edges.some((edge) => isReached(edge, { left: t, right: t }))).toBe(
+      true,
+    );
   });
 
-  it.each(["exp(-t^2)*sin(t)/T", "2^-t", "abs(T) + rect(T)*t", "delta(t) + gauss(t)"])(
-    "%s has none",
-    (formula) => expect(edgesOf(readFormula(formula).tree!)).toEqual([]),
+  it.each([
+    "exp(-t^2)*sin(t)/T",
+    "2^-t",
+    "abs(T) + rect(T)*t",
+    "delta(t) + gauss(t)",
+  ])("%s has none", (formula) =>
+    expect(edgesOf(readFormula(formula).tree!)).toEqual([]),
   );
 });

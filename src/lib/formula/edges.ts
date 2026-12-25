@@ -8,9 +8,10 @@ function ownEdges(tree: Tree): Edge[] {
     case "quotient":
       return [{ of: tree.right, at: [0] }];
     case "comparison":
-      return tree.sides
-        .slice(1)
-        .map((right, i) => ({ of: { kind: "difference", left: tree.sides[i], right }, at: [0] }));
+      return tree.sides.slice(1).map((right, i) => ({
+        of: { kind: "difference", left: tree.sides[i], right },
+        at: [0],
+      }));
     default:
       return [];
   }

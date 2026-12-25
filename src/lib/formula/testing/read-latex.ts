@@ -63,7 +63,9 @@ export function readLatex(latex: string): Tree {
   let next = 0;
 
   const refuse = (why: string): never => {
-    throw new Error(`${why} before “${marks.slice(next).join(" ")}” in ${latex}`);
+    throw new Error(
+      `${why} before “${marks.slice(next).join(" ")}” in ${latex}`,
+    );
   };
   const isAhead = (...any: string[]) => any.includes(marks[next]);
   const isNumber = (mark = "") => /^\d/.test(mark);
@@ -78,13 +80,18 @@ export function readLatex(latex: string): Tree {
     skip(end);
     return tree;
   }
-  const call = (name: FunctionName, ...args: Tree[]): Tree => ({ kind: "call", name, args });
+  const call = (name: FunctionName, ...args: Tree[]): Tree => ({
+    kind: "call",
+    name,
+    args,
+  });
 
   function all(): Tree {
     const first = comparison();
     if (found("\\oplus")) return call("⊻", first, comparison());
     let either = conjunction(first);
-    while (found("\\lor")) either = call("∨", either, conjunction(comparison()));
+    while (found("\\lor"))
+      either = call("∨", either, conjunction(comparison()));
     return either;
   }
 
@@ -121,15 +128,21 @@ export function readLatex(latex: string): Tree {
 
   function product(first = factors()): Tree {
     let tree = first;
-    while (found("\\cdot")) tree = { kind: "product", left: tree, right: factors() };
+    while (found("\\cdot"))
+      tree = { kind: "product", left: tree, right: factors() };
     return tree;
   }
 
   function factors(): Tree {
     let tree = factor();
     while (startsFactor()) {
-      if (isNumber(marks[next]) && marks[next - 1] !== "\\right)") refuse("one number or two");
-      if (isNumber(marks[next - 1]) && isAhead("\\frac{") && isNumber(marks[next + 1]))
+      if (isNumber(marks[next]) && marks[next - 1] !== "\\right)")
+        refuse("one number or two");
+      if (
+        isNumber(marks[next - 1]) &&
+        isAhead("\\frac{") &&
+        isNumber(marks[next + 1])
+      )
         refuse("a mixed number");
       tree = { kind: "product", left: tree, right: factor() };
     }
@@ -154,7 +167,10 @@ export function readLatex(latex: string): Tree {
   function whole(): Tree {
     const mark = marks[next++] ?? refuse("something is missing");
     if (isNumber(mark))
-      return { kind: "number", value: Number(mark.replace(/\\cdot 10\^{(.*)}/, "e$1")) };
+      return {
+        kind: "number",
+        value: Number(mark.replace(/\\cdot 10\^{(.*)}/, "e$1")),
+      };
     const value = VALUES.get(mark);
     if (value) return value;
     const [after, name] = AROUND.get(mark) ?? [];

@@ -1,7 +1,15 @@
 // ohmtools/design: solid/src/components/ohmtools/area-parts.tsx (copied by `ohmtools-design add`, do not edit)
 import { Dynamic } from "@solidjs/web";
 import { ChevronRight, X } from "@lucide/solid";
-import { createEffect, createMemo, For, Loading, Show, untrack, useContext } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  For,
+  Loading,
+  Show,
+  untrack,
+  useContext,
+} from "solid-js";
 import { Button } from "~/components/ui/button";
 import { focusQuietly } from "~/lib/ohmtools/last-used";
 import { slideIn } from "~/lib/ohmtools/motion";
@@ -28,8 +36,10 @@ export function LateArea<Key extends string>(props: AreaProps<Key>) {
       (isDialog() ? props.sections[0] : undefined),
   );
   const shownValue = createMemo(() => shown()?.value);
-  const pageTitle = () => (isDialog() ? undefined : shown()?.label) ?? props.title;
-  const goBack = () => (shown() ? props.onSectionChange(undefined) : props.onClose());
+  const pageTitle = () =>
+    (isDialog() ? undefined : shown()?.label) ?? props.title;
+  const goBack = () =>
+    shown() ? props.onSectionChange(undefined) : props.onClose();
 
   let frame: HTMLElement | undefined;
   const rows = new Map<string | undefined, HTMLElement>();
@@ -37,14 +47,23 @@ export function LateArea<Key extends string>(props: AreaProps<Key>) {
   createEffect(
     () => ({ opening: opening(), section: shownValue(), isDialog: isDialog() }),
     (now, before) => {
-      const sameWindow = now.opening === before?.opening && now.isDialog === before?.isDialog;
-      if (!frame || !now.opening || !sameWindow || now.section === before?.section) return;
+      const sameWindow =
+        now.opening === before?.opening && now.isDialog === before?.isDialog;
+      if (
+        !frame ||
+        !now.opening ||
+        !sameWindow ||
+        now.section === before?.section
+      )
+        return;
       const row = rows.get(now.section ?? before?.section);
       if (!now.isDialog && !swipedByBrowser)
         slideIn(frame, now.section === undefined ? -1 : 1, { distance: 48 });
       swipedByBrowser = false;
       if (now.isDialog || now.section === undefined) focusQuietly(row ?? frame);
-      else if (!frame.querySelector("[data-section]")?.contains(document.activeElement))
+      else if (
+        !frame.querySelector("[data-section]")?.contains(document.activeElement)
+      )
         focusQuietly(frame);
     },
   );
@@ -81,14 +100,20 @@ export function LateArea<Key extends string>(props: AreaProps<Key>) {
           ]}
         >
           <Show when={isDialog()}>
-            <h2 class="mb-3.5 px-2.5 pt-1.5 text-base font-semibold">{props.title}</h2>
+            <h2 class="mb-3.5 px-2.5 pt-1.5 text-base font-semibold">
+              {props.title}
+            </h2>
           </Show>
           <For each={props.sections} keyed={(section) => section.value}>
             {(section) => (
               <button
                 type="button"
                 ref={(element) => rows.set(section().value, element)}
-                aria-current={isDialog() && shownValue() === section().value ? "page" : undefined}
+                aria-current={
+                  isDialog() && shownValue() === section().value
+                    ? "page"
+                    : undefined
+                }
                 class="group flex h-14 w-full shrink-0 items-center gap-3 px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:bg-accent active:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-semibold compact:px-6 wide:h-9 wide:gap-2 wide:rounded-md wide:px-2.5 wide:focus-visible:ring-[3px] wide:focus-visible:ring-ring/50"
                 onClick={() => props.onSectionChange(section().value)}
               >
@@ -142,6 +167,7 @@ export function LateArea<Key extends string>(props: AreaProps<Key>) {
   );
 
   function workIn(section: Key) {
-    if (isDialog() && props.section === undefined) props.onSectionChange(section);
+    if (isDialog() && props.section === undefined)
+      props.onSectionChange(section);
   }
 }

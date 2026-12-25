@@ -1,10 +1,27 @@
-import { analyse, type Convolution, convolve, type Signal } from "./convolution";
+import {
+  analyse,
+  type Convolution,
+  convolve,
+  type Signal,
+} from "./convolution";
 import { type Problem, readFormula, type Tree } from "./formula";
 
 /** What is typed, exactly; `from` and `to` in multiples of T */
-export type Fields = { f: string; g: string; T: string; from: string; to: string };
+export type Fields = {
+  f: string;
+  g: string;
+  T: string;
+  from: string;
+  to: string;
+};
 
-export const START: Fields = { f: "rect(t/T)", g: "rect(t/T)", T: "1", from: "-2", to: "2" };
+export const START: Fields = {
+  f: "rect(t/T)",
+  g: "rect(t/T)",
+  T: "1",
+  from: "-2",
+  to: "2",
+};
 
 export type InputProblem =
   | { in: "f" | "g"; problem: Problem }
@@ -17,7 +34,8 @@ export function readNumber(typed: string): number {
   return text === "" ? NaN : Number(text);
 }
 
-type Reading<Value> = { value: Value; problem: null } | { value: null; problem: InputProblem };
+type Reading<Value> =
+  { value: Value; problem: null } | { value: null; problem: InputProblem };
 
 function readT(text: string): Reading<number> {
   const value = readNumber(text);
@@ -55,7 +73,8 @@ function readFunction(
   const { tree, problem } = readFormula(text);
   if (problem) return { value: null, problem: { in: name, problem } };
   const { signal, problem: onlySeenWithT } = analyse(tree, T);
-  if (onlySeenWithT) return { value: null, problem: { in: name, problem: onlySeenWithT } };
+  if (onlySeenWithT)
+    return { value: null, problem: { in: name, problem: onlySeenWithT } };
   return { value: { formula: { text, tree }, signal }, problem: null };
 }
 
@@ -115,7 +134,20 @@ export type Drawing = {
   convolution: Convolution;
 };
 
-export function drawingOf({ signals: { f, g }, formulas, T, ...range }: Right): Drawing {
+export function drawingOf({
+  signals: { f, g },
+  formulas,
+  T,
+  ...range
+}: Right): Drawing {
   const [from, to] = [range.from * T, range.to * T];
-  return { f, g, formulas, T, from, to, convolution: convolve(f, g, { T, from, to }) };
+  return {
+    f,
+    g,
+    formulas,
+    T,
+    from,
+    to,
+    convolution: convolve(f, g, { T, from, to }),
+  };
 }

@@ -1,4 +1,11 @@
-import { dependsOnT, edgesOf, partsOf, valueOf, type Levels, type Tree } from "~/lib/formula";
+import {
+  dependsOnT,
+  edgesOf,
+  partsOf,
+  valueOf,
+  type Levels,
+  type Tree,
+} from "~/lib/formula";
 
 import { approximate, slopeOf, type Piece } from "./pieces";
 
@@ -18,7 +25,9 @@ export type Places<Found = Place> = {
 
 /** Without those that differ from the one before by no more than `gap`, by default none */
 export const inOrder = (places: number[], gap = 0) =>
-  places.toSorted((a, b) => a - b).filter((x, i, sorted) => i === 0 || x - sorted[i - 1] > gap);
+  places
+    .toSorted((a, b) => a - b)
+    .filter((x, i, sorted) => i === 0 || x - sorted[i - 1] > gap);
 
 type Line = { slope: number; offset: number };
 
@@ -55,7 +64,10 @@ function lineIn(tree: Tree, T: number): Line | null {
     case "quotient": {
       const [left, right] = [lineIn(tree.left, T), lineIn(tree.right, T)];
       if (!left || !right || right.slope) return null;
-      return { slope: left.slope / right.offset, offset: left.offset / right.offset };
+      return {
+        slope: left.slope / right.offset,
+        offset: left.offset / right.offset,
+      };
     }
     default:
       return null;
@@ -66,8 +78,13 @@ function lineIn(tree: Tree, T: number): Line | null {
 const MOST_PLACES = 2000;
 
 /** The levels from `min` to `max`, or null if they are too many */
-function levelsBetween(levels: Levels, min: number, max: number): number[] | null {
-  if (!("from" in levels)) return levels.filter((level) => min <= level && level <= max);
+function levelsBetween(
+  levels: Levels,
+  min: number,
+  max: number,
+): number[] | null {
+  if (!("from" in levels))
+    return levels.filter((level) => min <= level && level <= max);
   const { from, every } = levels;
   const first = Math.ceil((min - from) / every);
   const count = Math.floor((max - from) / every) - first + 1;
@@ -90,7 +107,9 @@ function placesOnLine({ slope, offset }: Line, levels: Levels): Places {
     all: "from" in levels ? null : levels.map(placeOf),
     between: (from, to) => {
       const ends = [from * slope + offset, to * slope + offset];
-      return (levelsBetween(levels, Math.min(...ends), Math.max(...ends)) ?? []).map(placeOf);
+      return (
+        levelsBetween(levels, Math.min(...ends), Math.max(...ends)) ?? []
+      ).map(placeOf);
     },
   };
 }
@@ -144,12 +163,19 @@ function placesOnCurve(tree: Tree, levels: Levels, T: number): Places {
       if (value(middle) < level === isBelow) near = middle;
       else far = middle;
     }
-    const [offNear, offFar] = [Math.abs(value(near) - level), Math.abs(value(far) - level)];
+    const [offNear, offFar] = [
+      Math.abs(value(near) - level),
+      Math.abs(value(far) - level),
+    ];
     if (offNear + offFar > 1e-6 * Math.max(a.spread, b.spread)) return null;
     const at = (offNear < offFar ? near : far) + 0;
     const { piece, spread } = at <= a.piece.to ? a : b;
     const slope = slopeOf(piece, at);
-    return { at, slope, isCrossed: Math.abs(slope) * piece.half > 1e-6 * spread };
+    return {
+      at,
+      slope,
+      isCrossed: Math.abs(slope) * piece.half > 1e-6 * spread,
+    };
   }
 
   /** Where it comes closest to the level around a sample, by the golden section */
@@ -158,7 +184,10 @@ function placesOnCurve(tree: Tree, levels: Levels, T: number): Places {
     const off = (x: number) => Math.abs(value(x) - level);
     let [from, to] = [a.x, c.x];
     for (let i = 0; i < 80; i++) {
-      const [left, right] = [to - RATIO * (to - from), from + RATIO * (to - from)];
+      const [left, right] = [
+        to - RATIO * (to - from),
+        from + RATIO * (to - from),
+      ];
       if (off(left) < off(right)) to = right;
       else from = left;
     }
@@ -175,9 +204,15 @@ function placesOnCurve(tree: Tree, levels: Levels, T: number): Places {
     return samples.flatMap((b, i) => {
       if (i === 0) return [];
       const [a, c] = [samples[i - 1], samples[i + 1]];
-      const [offA, offB, offC] = [a, b, c].map((sample) => sample && Math.abs(sample.y - level));
+      const [offA, offB, offC] = [a, b, c].map(
+        (sample) => sample && Math.abs(sample.y - level),
+      );
       const mayTouch =
-        c && isBelow(a) === isBelow(b) && isBelow(b) === isBelow(c) && offB < offA && offB <= offC;
+        c &&
+        isBelow(a) === isBelow(b) &&
+        isBelow(b) === isBelow(c) &&
+        offB < offA &&
+        offB <= offC;
       if (!mayTouch || offB > b.spread / 4) return between(a, b);
       const nearest = closest(a, c, level);
       if (Math.abs(nearest.y - level) <= 1e-12 * b.spread)
@@ -213,8 +248,10 @@ function placesOnCurve(tree: Tree, levels: Levels, T: number): Places {
         within([...WHOLE_LINE.map((x) => x * T), ...inner.finite], -far, far),
         PIECES_OF_THE_WHOLE_LINE,
       );
-  const all = everywhere && everywhere.length <= PLACES_WITHOUT_END ? everywhere : null;
-  if (all) return { all, between: (from, to) => all.filter(isBetween(from, to)) };
+  const all =
+    everywhere && everywhere.length <= PLACES_WITHOUT_END ? everywhere : null;
+  if (all)
+    return { all, between: (from, to) => all.filter(isBetween(from, to)) };
 
   /** A search is dear: the last one answers for all that lies within it, one without success for all around it. */
   let found = { from: 0, to: 0, places: [] as Place[] };
@@ -225,8 +262,14 @@ function placesOnCurve(tree: Tree, levels: Levels, T: number): Places {
       if (from < found.from || found.to < to) {
         if (from <= tooWide.from && tooWide.to <= to) return [];
         // A little more, so that what lies at an end is between two looks, too
-        const [start, end] = [from - A_LITTLE * (to - from), to + A_LITTLE * (to - from)];
-        const places = search(within(inner.between(start, end), start, end), PIECES_OF_A_RANGE);
+        const [start, end] = [
+          from - A_LITTLE * (to - from),
+          to + A_LITTLE * (to - from),
+        ];
+        const places = search(
+          within(inner.between(start, end), start, end),
+          PIECES_OF_A_RANGE,
+        );
         if (!places) {
           tooWide = { from, to };
           return [];
@@ -276,7 +319,9 @@ export function breaksOf(tree: Tree, T: number): Breaks {
     between: (from, to) => {
       const known = finite.filter((at) => from <= at && at <= to);
       if (!endless.length) return known;
-      const more = endless.flatMap(({ between }) => between(from, to).map(({ at }) => at));
+      const more = endless.flatMap(({ between }) =>
+        between(from, to).map(({ at }) => at),
+      );
       return more.length > MOST_PLACES ? known : inOrder([...known, ...more]);
     },
   };

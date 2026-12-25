@@ -62,7 +62,10 @@ function Previews(props: { functions: Functions }) {
           <Button
             variant="outline"
             class="h-auto min-w-0 flex-col items-stretch gap-1 p-2 text-xs aria-[current=step]:border-foreground"
-            aria-label={text("stepAria", { n: i() + 1, name: inLanguage(step.title) })}
+            aria-label={text("stepAria", {
+              n: i() + 1,
+              name: inLanguage(step.title),
+            })}
             aria-current={guide.step() === i() ? "step" : undefined}
             onClick={() => guide.goTo(i())}
           >

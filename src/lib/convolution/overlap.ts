@@ -10,7 +10,10 @@ const GAUSS = Array.from({ length: 18 }, (_, n) => {
     for (let round = 0; round < 6; round++) {
       let [before, here] = [1, x];
       for (let k = 2; k <= n; k++)
-        [before, here] = [here, ((2 * k - 1) * x * here - (k - 1) * before) / k];
+        [before, here] = [
+          here,
+          ((2 * k - 1) * x * here - (k - 1) * before) / k,
+        ];
       slope = (n * (x * here - before)) / (x * x - 1);
       x -= here / slope;
     }
@@ -21,7 +24,13 @@ const GAUSS = Array.from({ length: 18 }, (_, n) => {
 });
 
 /** ∫ p(τ)·q(t − τ) dτ, exactly */
-export function areaOfProduct(p: Piece, q: Piece, t: number, from: number, to: number): number {
+export function areaOfProduct(
+  p: Piece,
+  q: Piece,
+  t: number,
+  from: number,
+  to: number,
+): number {
   const { nodes, weights } = GAUSS[(p.series.length + q.series.length) >> 1];
   const middle = (from + to) / 2;
   const half = (to - from) / 2;

@@ -14,7 +14,8 @@ export function createLevel(level: Accessor<Level | undefined>): void {
   createEffect(createMemo(level, { equals: isSame }), (now) => {
     if (!now) return undefined;
     const { layer, isPage, opening } = now;
-    const back = (shownByBrowser: boolean) => level()?.back(shownByBrowser) ?? false;
+    const back = (shownByBrowser: boolean) =>
+      level()?.back(shownByBrowser) ?? false;
     return openLevel({ layer, isPage, order: opening.order, back });
   });
 }

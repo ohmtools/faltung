@@ -18,8 +18,12 @@ export function createOpening(
   return createMemo<Opening | undefined>((before) => {
     if (!shown()) return undefined;
     const used = lastUsed();
-    if (!before) return { order: ++openings, opener: () => used.find(takesFocus) };
+    if (!before)
+      return { order: ++openings, opener: () => used.find(takesFocus) };
     const switched = used.slice(0, 1);
-    return { order: before.order, opener: () => switched.find(takesFocus) ?? before.opener() };
+    return {
+      order: before.order,
+      opener: () => switched.find(takesFocus) ?? before.opener(),
+    };
   });
 }

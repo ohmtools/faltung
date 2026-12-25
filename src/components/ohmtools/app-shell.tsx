@@ -48,7 +48,12 @@ export function AppShell(props: {
   const { createColumn } = createColumns();
   const covered = () => top() !== undefined;
 
-  const [widths, setWidths] = createSignal({ header: 0, brand: 0, views: 0, actions: 0 });
+  const [widths, setWidths] = createSignal({
+    header: 0,
+    brand: 0,
+    views: 0,
+    actions: 0,
+  });
   const width = (element: HTMLElement | undefined) => element?.offsetWidth ?? 0;
   createResizeObserver(
     () => [root(), brand(), views(), actions()],
@@ -72,7 +77,16 @@ export function AppShell(props: {
   return (
     <WordsContext value={() => WORDS[props.locale]}>
       <ShellContext
-        value={{ views, viewsScroller, main, aside, covers, top, createCover, createColumn }}
+        value={{
+          views,
+          viewsScroller,
+          main,
+          aside,
+          covers,
+          top,
+          createCover,
+          createColumn,
+        }}
       >
         <div
           ref={setRoot}
@@ -132,7 +146,11 @@ export function AppShell(props: {
                 {props.children}
               </main>
             </div>
-            <div ref={setAside} data-vt="panel" class="flex max-w-1/2 shrink-0 empty:hidden" />
+            <div
+              ref={setAside}
+              data-vt="panel"
+              class="flex max-w-1/2 shrink-0 empty:hidden"
+            />
           </div>
           <div ref={setCovers} class="contents" />
           {/* iOS blurs the top of an installed app unless a fixed box over 10px high has one colour
@@ -140,10 +158,14 @@ export function AppShell(props: {
           <div
             aria-hidden="true"
             class="fixed inset-x-0 top-0 hidden h-[calc(env(safe-area-inset-top)+12px)] bg-background supports-[-webkit-touch-callout:none]:[@media(display-mode:standalone)]:[@media(height>=600px),(orientation:portrait)]:block"
-            style={{ "z-index": covered() && top()?.as !== "page" ? 0 : 2 ** 31 - 1 }}
+            style={{
+              "z-index": covered() && top()?.as !== "page" ? 0 : 2 ** 31 - 1,
+            }}
           />
         </div>
-        <For each={TOASTERS}>{(place) => <Dynamic component={parts()?.Toaster} {...place} />}</For>
+        <For each={TOASTERS}>
+          {(place) => <Dynamic component={parts()?.Toaster} {...place} />}
+        </For>
       </ShellContext>
     </WordsContext>
   );

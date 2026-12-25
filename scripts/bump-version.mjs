@@ -52,8 +52,12 @@ function gitCommitArgs() {
 // as the real index: without the new version in both, the index stays one version behind HEAD.
 function indexes() {
   const current = process.env.GIT_INDEX_FILE;
-  if (!current || !path.basename(current).startsWith("next-index-")) return [undefined];
-  return [current, path.join(git(["rev-parse", "--absolute-git-dir"]), "index.lock")];
+  if (!current || !path.basename(current).startsWith("next-index-"))
+    return [undefined];
+  return [
+    current,
+    path.join(git(["rev-parse", "--absolute-git-dir"]), "index.lock"),
+  ];
 }
 
 function setStaged(version, index) {
@@ -62,8 +66,13 @@ function setStaged(version, index) {
   if (!entry) return;
   const text = git(["show", `:${FILE}`], { env });
   if (versionOf(text) === version) return;
-  const blob = git(["hash-object", "-w", "--stdin"], { input: withVersion(text, version) });
-  git(["update-index", "--cacheinfo", `${entry.split(" ")[0]},${blob},${FILE}`], { env });
+  const blob = git(["hash-object", "-w", "--stdin"], {
+    input: withVersion(text, version),
+  });
+  git(
+    ["update-index", "--cacheinfo", `${entry.split(" ")[0]},${blob},${FILE}`],
+    { env },
+  );
 }
 
 if (process.env.SKIP_VERSION_BUMP) process.exit(0);
@@ -80,7 +89,9 @@ let target = staged;
 if (staged === old) {
   const parts = /^(\d+)\.(\d+)\.(\d+)$/.exec(old ?? "");
   if (!parts) {
-    console.warn(`bump-version: "${old}" is not major.minor.patch, left alone.`);
+    console.warn(
+      `bump-version: "${old}" is not major.minor.patch, left alone.`,
+    );
     process.exit(0);
   }
   target = `${parts[1]}.${parts[2]}.${Number(parts[3]) + 1}`;
@@ -90,7 +101,11 @@ if (target !== staged) {
   for (const index of indexes()) setStaged(target, index);
 
   const work = fs.readFileSync(FILE, "utf8");
-  if (versionOf(work) === staged) fs.writeFileSync(FILE, withVersion(work, target));
-  else console.warn(`bump-version: ${FILE} has an unstaged version change, left alone.`);
+  if (versionOf(work) === staged)
+    fs.writeFileSync(FILE, withVersion(work, target));
+  else
+    console.warn(
+      `bump-version: ${FILE} has an unstaged version change, left alone.`,
+    );
   console.log(`bump-version: ${old} -> ${target}`);
 }

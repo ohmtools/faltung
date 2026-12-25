@@ -31,7 +31,12 @@ export default function App() {
   return (
     <AppContext value={app}>
       <GuideContext value={createGuide()}>
-        <AppShell locale={language()} title="Faltung" brand={<Brand />} actions={<HeaderActions />}>
+        <AppShell
+          locale={language()}
+          title="Faltung"
+          brand={<Brand />}
+          actions={<HeaderActions />}
+        >
           <Views
             label={text("pagesLabel")}
             views={[

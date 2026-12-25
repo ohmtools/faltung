@@ -21,7 +21,10 @@ function areaOf(f: Signal, g: Signal, span: Span) {
   const integral = integralOf(f, g, span);
   if (!integral) return null;
   const breaks = inOrder(integral.breaks ?? [], 1e-12 * (to - from));
-  const most = Math.min(MOST_PIECES, MOST_WORK / (VALUES_OF_A_PIECE * integral.cost));
+  const most = Math.min(
+    MOST_PIECES,
+    MOST_WORK / (VALUES_OF_A_PIECE * integral.cost),
+  );
   // Without all of the breaks a wide piece could miss what lies between them.
   const canBeRead = integral.breaks && breaks.length < most;
   const { pieces, isDone } = canBeRead
@@ -39,13 +42,18 @@ function areaOf(f: Signal, g: Signal, span: Span) {
 }
 
 /** Where impulses of f meet those of g */
-function meetings(f: Signal, g: Signal, { from, to, T }: Span): Impulse[] | null {
+function meetings(
+  f: Signal,
+  g: Signal,
+  { from, to, T }: Span,
+): Impulse[] | null {
   const [few, many] = f.impulses.all ? [f, g] : [g, f];
   if (!few.impulses.all) return null;
   const all = few.impulses.all.flatMap((one) =>
-    many
-      .impulsesIn(from - one.at, to - one.at)
-      .map(({ at, weight }) => ({ at: one.at + at, weight: one.weight * weight })),
+    many.impulsesIn(from - one.at, to - one.at).map(({ at, weight }) => ({
+      at: one.at + at,
+      weight: one.weight * weight,
+    })),
   );
   return mergedImpulses(all, T);
 }
@@ -53,7 +61,10 @@ function meetings(f: Signal, g: Signal, { from, to, T }: Span): Impulse[] | null
 function resultOf(f: Signal, g: Signal, span: Span) {
   const { T, from, to } = span;
   const area = areaOf(f, g, span);
-  const [ofF, ofG] = [impulsesFor(g, f.impulses, span), impulsesFor(f, g.impulses, span)];
+  const [ofF, ofG] = [
+    impulsesFor(g, f.impulses, span),
+    impulsesFor(f, g.impulses, span),
+  ];
   const impulses = meetings(f, g, span);
   if (!area || !ofF || !ofG || !impulses) return null;
 
@@ -67,10 +78,15 @@ function resultOf(f: Signal, g: Signal, span: Span) {
   };
   const breaks = inOrder([
     ...area.breaks,
-    ...ofF.flatMap(({ at }) => g.breaksIn(from - at, to - at).map((x) => x + at)),
-    ...ofG.flatMap(({ at }) => f.breaksIn(from - at, to - at).map((x) => x + at)),
+    ...ofF.flatMap(({ at }) =>
+      g.breaksIn(from - at, to - at).map((x) => x + at),
+    ),
+    ...ofG.flatMap(({ at }) =>
+      f.breaksIn(from - at, to - at).map((x) => x + at),
+    ),
   ]);
-  const values = MOST_WORK / (area.cost + COST_OF_A_VALUE * (1 + ofF.length + ofG.length));
+  const values =
+    MOST_WORK / (area.cost + COST_OF_A_VALUE * (1 + ofF.length + ofG.length));
   return { at, impulses, isInT, ...drawn(at, breaks, from, to, values) };
 }
 
@@ -86,7 +102,10 @@ export function convolve(f: Signal, g: Signal, span: Span): Convolution {
   if (!found) return { shows: rangeOf(heights, impulses), result: null };
   const { heights: ofResult, ...result } = found;
   return {
-    shows: rangeOf([...heights, ...ofResult], [...impulses, ...result.impulses]),
+    shows: rangeOf(
+      [...heights, ...ofResult],
+      [...impulses, ...result.impulses],
+    ),
     result: { ...result, shows: rangeOf(ofResult, result.impulses) },
   };
 }

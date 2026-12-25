@@ -30,13 +30,21 @@ const SIGNS: Record<ComparisonSign, string> = {
 
 const inBrackets = (tex: string) => `\\left(${tex}\\right)`;
 
-const within = ({ tex, binds }: Written, least: number) => (binds < least ? inBrackets(tex) : tex);
+const within = ({ tex, binds }: Written, least: number) =>
+  binds < least ? inBrackets(tex) : tex;
 
 /** Beside another sign a minus is hard to read: 2·(−t), (−t) mod 2 */
 const besideSign = (written: Written, least: number) =>
-  written.tex.startsWith("-") ? inBrackets(written.tex) : within(written, least);
+  written.tex.startsWith("-")
+    ? inBrackets(written.tex)
+    : within(written, least);
 
-const inARow = (left: Tree, sign: string, right: Tree, binds: number): Written => ({
+const inARow = (
+  left: Tree,
+  sign: string,
+  right: Tree,
+  binds: number,
+): Written => ({
   tex: `${within(write(left), binds)} ${sign} ${besideSign(write(right), binds + 1)}`,
   binds,
 });
@@ -60,7 +68,10 @@ function number(value: number): Written {
 /** The first row that holds counts, so what is left for the last one needs no words */
 function cases(tree: Tree): string[] {
   if (tree.kind !== "condition") return [write(tree).tex];
-  return [`${write(tree.yes).tex} & ${write(tree.when).tex}`, ...cases(tree.no)];
+  return [
+    `${write(tree.yes).tex} & ${write(tree.when).tex}`,
+    ...cases(tree.no),
+  ];
 }
 
 function call({ name, args }: Call): Written {
@@ -71,7 +82,10 @@ function call({ name, args }: Call): Written {
       return { tex: `${within(first, WHOLE)}^{${second.tex}}`, binds: POWER };
     case "%":
       if (args[0].kind === "negative")
-        return write({ kind: "negative", of: { kind: "call", name, args: [args[0].of] } });
+        return write({
+          kind: "negative",
+          of: { kind: "call", name, args: [args[0].of] },
+        });
       return { tex: `${within(first, WHOLE)}\\,\\%`, binds: POWER };
     case "¬":
       return { tex: `\\lnot ${besideSign(first, PREFIX)}`, binds: PREFIX };
@@ -131,7 +145,10 @@ function write(tree: Tree): Written {
     case "comparison":
       return {
         tex: tree.sides
-          .map((side, i) => `${i ? `${SIGNS[tree.signs[i - 1]]} ` : ""}${within(write(side), MOD)}`)
+          .map(
+            (side, i) =>
+              `${i ? `${SIGNS[tree.signs[i - 1]]} ` : ""}${within(write(side), MOD)}`,
+          )
           .join(" "),
         binds: COMPARISON,
       };

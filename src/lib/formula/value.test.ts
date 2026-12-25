@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readFormula, valueOf } from ".";
 
-const valueAt = (formula: string, t: number, T = 1) => valueOf(readFormula(formula).tree!, T)(t);
+const valueAt = (formula: string, t: number, T = 1) =>
+  valueOf(readFormula(formula).tree!, T)(t);
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -156,7 +157,9 @@ describe("the value of a formula", () => {
     });
     vi.stubGlobal("eval", forbidden);
     vi.stubGlobal("Function", forbidden);
-    expect(valueAt("0 < t < T ? sin(2pi t/T)^2 : max(t, -2)", 0.25)).toBeCloseTo(1);
+    expect(
+      valueAt("0 < t < T ? sin(2pi t/T)^2 : max(t, -2)", 0.25),
+    ).toBeCloseTo(1);
     expect(forbidden).not.toHaveBeenCalled();
   });
 });

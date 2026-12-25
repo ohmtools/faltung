@@ -1,4 +1,9 @@
-import { type Impulse, lineOfProduct, type Point, type Result } from "~/lib/convolution";
+import {
+  type Impulse,
+  lineOfProduct,
+  type Point,
+  type Result,
+} from "~/lib/convolution";
 import type { Axes } from "./axes";
 import { begin, type Paper } from "./paper";
 import type { Functions, Layers } from "./types";
@@ -13,16 +18,31 @@ type Ink = { colour: string; wide: number };
 /** Where a line `wide` pixels wide begins, and how wide it is, to fill whole pixels of the screen */
 function crisp({ density }: Paper, middle: number, wide: number) {
   const pixels = Math.max(1, Math.round(wide * density));
-  return { start: Math.round(middle * density - pixels / 2) / density, size: pixels / density };
+  return {
+    start: Math.round(middle * density - pixels / 2) / density,
+    size: pixels / density,
+  };
 }
 
-function upright(paper: Paper, x: number, wide: number, top: number, bottom: number) {
+function upright(
+  paper: Paper,
+  x: number,
+  wide: number,
+  top: number,
+  bottom: number,
+) {
   const { start, size } = crisp(paper, x, wide);
   paper.context.fillRect(start, top, size, bottom - top);
   return start + size / 2;
 }
 
-function level(paper: Paper, y: number, wide: number, left: number, right: number) {
+function level(
+  paper: Paper,
+  y: number,
+  wide: number,
+  left: number,
+  right: number,
+) {
   const { start, size } = crisp(paper, y, wide);
   paper.context.fillRect(left, start, right - left, size);
 }
@@ -40,14 +60,20 @@ function pathThrough(points: Point[], x: View["x"], y: View["y"]) {
 }
 
 /** An arrow for each impulse in sight, from 0 to its weight */
-function arrows({ context }: Paper, view: View, impulses: Impulse[], { colour, wide }: Ink) {
+function arrows(
+  { context }: Paper,
+  view: View,
+  impulses: Impulse[],
+  { colour, wide }: Ink,
+) {
   const zero = view.y(0);
   const half = Math.max(HEAD / 2, 1.5 * wide);
   context.fillStyle = colour;
   for (const { at, weight } of impulses) {
     if (at < view.from || at > view.to) continue;
     const [x, tip] = [view.x(at), view.y(weight)];
-    const neck = tip + Math.sign(zero - tip) * Math.min(HEAD, Math.abs(zero - tip));
+    const neck =
+      tip + Math.sign(zero - tip) * Math.min(HEAD, Math.abs(zero - tip));
     context.fillRect(x - wide / 2, neck, wide, zero - neck);
     context.beginPath();
     context.moveTo(x, tip);
@@ -80,7 +106,8 @@ const TOO_FLAT_TO_SEE = 0.25;
 function areaUnder(points: Point[], view: View) {
   const path = new Path2D();
   const zero = view.y(0);
-  const isSeen = (point: Point) => Math.abs(view.y(point.y) - zero) > TOO_FLAT_TO_SEE;
+  const isSeen = (point: Point) =>
+    Math.abs(view.y(point.y) - zero) > TOO_FLAT_TO_SEE;
   let isOpen = false;
   let before: Point | undefined;
   const close = (last: Point) => {
@@ -125,12 +152,22 @@ export type Curves = {
   hatching: Path2D;
 };
 
-export function curvesOf(paper: Paper, view: View, { f, g, from, to }: Functions): Curves {
+export function curvesOf(
+  paper: Paper,
+  view: View,
+  { f, g, from, to }: Functions,
+): Curves {
   const { x, y } = view;
   // As it is and mirrored, and wherever t takes it
-  const [first, last] = [Math.min(from - to, from, -to), Math.max(to - from, to, -from)];
+  const [first, last] = [
+    Math.min(from - to, from, -to),
+    Math.max(to - from, to, -from),
+  ];
   return {
-    f: { path: pathThrough(f.line(from, to), x, y), impulses: f.impulsesIn(from, to) },
+    f: {
+      path: pathThrough(f.line(from, to), x, y),
+      impulses: f.impulsesIn(from, to),
+    },
     g: {
       path: pathThrough(g.line(first, last), (t) => x(t) - x(0), y),
       impulses: g.impulsesIn(first, last),
@@ -142,22 +179,32 @@ export function curvesOf(paper: Paper, view: View, { f, g, from, to }: Functions
 /** f∗g as it is drawn for every t, null without a finite value */
 export type ResultCurve = { path: Path2D; area: Path2D; result: Result };
 
-export const resultCurveOf = (view: View, { convolution: { result } }: Functions) =>
+export const resultCurveOf = (
+  view: View,
+  { convolution: { result } }: Functions,
+) =>
   result && {
     path: pathThrough(result.line, view.x, view.y),
     area: areaUnder(result.line, view),
     result,
   };
 
-function drawAxes(paper: Paper, view: View, { across, left, right }: Axes, isNumbered: boolean) {
+function drawAxes(
+  paper: Paper,
+  view: View,
+  { across, left, right }: Axes,
+  isNumbered: boolean,
+) {
   const { context, colours, font } = paper;
   const { top, bottom, from, to } = view;
-  const isInSight = (value: number) => view.y(value) >= top - 0.5 && view.y(value) <= bottom + 0.5;
+  const isInSight = (value: number) =>
+    view.y(value) >= top - 0.5 && view.y(value) <= bottom + 0.5;
   const levels = left.filter(({ at }) => isInSight(at));
 
   context.fillStyle = colours.grid;
   for (const { at } of across) upright(paper, view.x(at), 1, top, bottom);
-  for (const { at } of levels) level(paper, view.y(at), 1, view.left, view.right);
+  for (const { at } of levels)
+    level(paper, view.y(at), 1, view.left, view.right);
   context.fillStyle = colours.axis;
   if (from <= 0 && to >= 0) upright(paper, view.x(0), 1, top, bottom);
   level(paper, view.y(0), 1, view.left, view.right);
@@ -167,9 +214,11 @@ function drawAxes(paper: Paper, view: View, { across, left, right }: Axes, isNum
   context.fillStyle = colours.number;
   context.textBaseline = "middle";
   context.textAlign = "center";
-  for (const { at, text } of across) context.fillText(text, view.x(at), bottom + 15);
+  for (const { at, text } of across)
+    context.fillText(text, view.x(at), bottom + 15);
   context.textAlign = "right";
-  for (const { at, text } of levels) context.fillText(text, view.left - 8, view.y(at));
+  for (const { at, text } of levels)
+    context.fillText(text, view.left - 8, view.y(at));
   context.textAlign = "left";
   for (const { at, text } of right)
     if (isInSight(at)) context.fillText(text, view.right + 8, view.y(at));
@@ -211,7 +260,13 @@ function drawResult(
 }
 
 /** f(τ)·g(t − τ): its area, and an arrow for each impulse times the other function */
-function drawProduct(paper: Paper, view: View, curves: Curves, { f, g }: Functions, t: number) {
+function drawProduct(
+  paper: Paper,
+  view: View,
+  curves: Curves,
+  { f, g }: Functions,
+  t: number,
+) {
   const { context, colours } = paper;
   const area = areaUnder(lineOfProduct(f, g, t, view.from, view.to), view);
   context.fillStyle = colours.area;
@@ -224,14 +279,25 @@ function drawProduct(paper: Paper, view: View, curves: Curves, { f, g }: Functio
   context.restore();
   context.stroke(area);
   const products = [
-    ...curves.f.impulses.map(({ at, weight }) => ({ at, weight: weight * g.at(t - at) })),
-    ...curves.g.impulses.map(({ at, weight }) => ({ at: t - at, weight: weight * f.at(t - at) })),
+    ...curves.f.impulses.map(({ at, weight }) => ({
+      at,
+      weight: weight * g.at(t - at),
+    })),
+    ...curves.g.impulses.map(({ at, weight }) => ({
+      at: t - at,
+      weight: weight * f.at(t - at),
+    })),
   ];
   arrows(paper, view, products, { colour: colours.hatching, wide: 4 });
 }
 
 /** What is worked out before t is known */
-export type Ground = { paper: Paper; view: View; axes: Axes; result: ResultCurve | null };
+export type Ground = {
+  paper: Paper;
+  view: View;
+  axes: Axes;
+  result: ResultCurve | null;
+};
 
 export function drawPlot(
   { paper, view, axes, result, curves }: Ground & { curves: Curves },
@@ -254,21 +320,32 @@ export function drawPlot(
     path.addPath(curves.g.path, { a: turn, d: 1, e: view.x(shift) });
     return path;
   };
-  if (hasOriginal) curve(paper, placed(1, 0), view, { colour: colours.rest, wide: FAINT });
-  const [inkOfF, inkOfG] = [colours.f, colours.g].map((colour) => ({ colour, wide: 2 }));
+  if (hasOriginal)
+    curve(paper, placed(1, 0), view, { colour: colours.rest, wide: FAINT });
+  const [inkOfF, inkOfG] = [colours.f, colours.g].map((colour) => ({
+    colour,
+    wide: 2,
+  }));
   curve(paper, curves.f.path, view, inkOfF);
   arrows(paper, view, curves.f.impulses, inkOfF);
   curve(paper, placed(turn, shift), view, inkOfG);
-  const moved = curves.g.impulses.map(({ at, weight }) => ({ at: shift + turn * at, weight }));
+  const moved = curves.g.impulses.map(({ at, weight }) => ({
+    at: shift + turn * at,
+    weight,
+  }));
   arrows(paper, view, moved, inkOfG);
 
   if (hasResult && result) drawResult(paper, view, result, t);
   if (hasLineOfT) drawLineOfT(paper, view, t, !isPreview);
-  if (hasResult && result && !isPreview) drawValue(paper, view, t, result.result.at(t));
+  if (hasResult && result && !isPreview)
+    drawValue(paper, view, t, result.result.at(t));
 }
 
 /** f∗g alone, as far as t has come */
-export function drawResultPlot({ paper, view, axes, result }: Ground, t: number) {
+export function drawResultPlot(
+  { paper, view, axes, result }: Ground,
+  t: number,
+) {
   begin(paper);
   drawAxes(paper, view, axes, true);
   if (result) drawResult(paper, view, result, t, { hasRest: false });
@@ -276,7 +353,12 @@ export function drawResultPlot({ paper, view, axes, result }: Ground, t: number)
   if (result) drawValue(paper, view, t, result.result.at(t));
 }
 
-export function drawTimeline(paper: Paper, view: View, result: ResultCurve | null, t: number) {
+export function drawTimeline(
+  paper: Paper,
+  view: View,
+  result: ResultCurve | null,
+  t: number,
+) {
   const { context, colours } = paper;
   begin(paper);
   if (result) {

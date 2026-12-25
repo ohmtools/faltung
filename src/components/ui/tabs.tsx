@@ -25,7 +25,10 @@ const Tabs = <Value extends string>(props: TabsProps<Value>) => (
 
 const MarkContext = createContext<(mark: HTMLElement) => void>();
 
-type TabsListProps = Omit<ComponentProps<typeof TabsPrimitive.TabsList>, "class"> & {
+type TabsListProps = Omit<
+  ComponentProps<typeof TabsPrimitive.TabsList>,
+  "class"
+> & {
   class?: string;
 };
 
@@ -48,7 +51,10 @@ const TabsList = (props: TabsListProps) => {
   );
 };
 
-type TabsTriggerProps = Omit<ComponentProps<typeof TabsPrimitive.TabsTab>, "class" | "children"> & {
+type TabsTriggerProps = Omit<
+  ComponentProps<typeof TabsPrimitive.TabsTab>,
+  "class" | "children"
+> & {
   class?: string;
   children?: JSX.Element;
 };
@@ -87,7 +93,8 @@ const Mark = (props: { picked: boolean }) => {
       aria-hidden="true"
       class={cn(
         "absolute -inset-px -z-10 rounded-md border border-transparent",
-        props.picked && "bg-background shadow-sm dark:border-input dark:bg-input/30",
+        props.picked &&
+          "bg-background shadow-sm dark:border-input dark:bg-input/30",
       )}
     />
   );
@@ -97,10 +104,20 @@ function glide(from: HTMLElement, to: HTMLElement) {
   const start = from.getBoundingClientRect();
   for (const animation of to.getAnimations()) animation.cancel();
   const end = to.getBoundingClientRect();
-  to.animate([{ translate: `${start.x - end.x}px`, width: `${start.width}px` }, {}], {
-    duration: DURATION_IN,
-    easing: EASE,
-  });
+  to.animate(
+    [{ translate: `${start.x - end.x}px`, width: `${start.width}px` }, {}],
+    {
+      duration: DURATION_IN,
+      easing: EASE,
+    },
+  );
 }
 
-export { Tabs, TabsList, TabsTrigger, type TabsListProps, type TabsProps, type TabsTriggerProps };
+export {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  type TabsListProps,
+  type TabsProps,
+  type TabsTriggerProps,
+};

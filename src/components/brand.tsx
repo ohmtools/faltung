@@ -18,10 +18,36 @@ function Logo() {
         {gradient("blue", "#4C8DF6", "#1D4ED8")}
         {gradient("violet", "#9166F8", "#6D28D9")}
       </defs>
-      <rect x="128" y="180" width="160" height="160" rx="22" fill={fill("blue")} />
-      <rect x="224" y="180" width="160" height="160" rx="22" fill={fill("orange")} />
-      <rect x="224" y="180" width="64" height="160" rx="22" fill={fill("violet")} />
-      <path d="M112 386H400" stroke="currentColor" stroke-width="36" stroke-linecap="round" />
+      <rect
+        x="128"
+        y="180"
+        width="160"
+        height="160"
+        rx="22"
+        fill={fill("blue")}
+      />
+      <rect
+        x="224"
+        y="180"
+        width="160"
+        height="160"
+        rx="22"
+        fill={fill("orange")}
+      />
+      <rect
+        x="224"
+        y="180"
+        width="64"
+        height="160"
+        rx="22"
+        fill={fill("violet")}
+      />
+      <path
+        d="M112 386H400"
+        stroke="currentColor"
+        stroke-width="36"
+        stroke-linecap="round"
+      />
       <circle cx="112" cy="386" r="30" fill="currentColor" />
       <circle cx="400" cy="386" r="30" fill={fill("red")} />
     </svg>

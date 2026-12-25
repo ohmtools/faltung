@@ -10,9 +10,17 @@ const NEARER_BY = 2 ** 15;
  * How fast a function grows towards a break, seen from one side: like 1/xᵃ with the `a` that is given back.
  * 0 is a value to end at; from 1 on the area below it is without end.
  */
-export function growthTowards(value: Value, x: number, side: 1 | -1, scale: number): number {
+export function growthTowards(
+  value: Value,
+  x: number,
+  side: 1 | -1,
+  scale: number,
+): number {
   const near = side * NEAR * Math.max(Math.abs(x), scale);
-  const [closest, close] = [Math.abs(value(x + near)), Math.abs(value(x + near * NEARER_BY))];
+  const [closest, close] = [
+    Math.abs(value(x + near)),
+    Math.abs(value(x + near * NEARER_BY)),
+  ];
   return closest > 0 ? Math.log2(closest / close) / Math.log2(NEARER_BY) : 0;
 }
 
@@ -38,7 +46,8 @@ export function drawn(
   const width = to - from;
   const points = Math.min(POINTS, Math.ceil(values));
   const inner = breaks.filter((x) => from < x && x < to);
-  const areFew = inner.length < Math.min(MOST_BREAKS, values / VALUES_AT_A_BREAK);
+  const areFew =
+    inner.length < Math.min(MOST_BREAKS, values / VALUES_AT_A_BREAK);
   const ends = inOrder([from, ...(areFew ? inner : []), to]);
   const near = NEAR * Math.max(Math.abs(from), Math.abs(to));
   const poles: number[] = [];
@@ -61,13 +70,24 @@ export function drawn(
 
 /** What a line reaches, but for its last bit before a pole, which has no end */
 const heightsOf = (line: Point[], poles: number[], near: number) =>
-  line.filter(({ x }) => !poles.some((pole) => Math.abs(x - pole) < near)).map(({ y }) => y);
+  line
+    .filter(({ x }) => !poles.some((pole) => Math.abs(x - pole) < near))
+    .map(({ y }) => y);
 
 /** f(τ)·g(t − τ) from τ = `from` to `to`: the area that f∗g at t is */
-export const lineOfProduct = (f: Signal, g: Signal, t: number, from: number, to: number) =>
+export const lineOfProduct = (
+  f: Signal,
+  g: Signal,
+  t: number,
+  from: number,
+  to: number,
+) =>
   drawn(
     (x) => f.at(x) * g.at(t - x),
-    [...f.breaksIn(from, to), ...g.breaksIn(t - to, t - from).map((x) => t - x)],
+    [
+      ...f.breaksIn(from, to),
+      ...g.breaksIn(t - to, t - from).map((x) => t - x),
+    ],
     from,
     to,
   ).line;

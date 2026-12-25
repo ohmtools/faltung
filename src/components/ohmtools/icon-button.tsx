@@ -8,7 +8,10 @@ import { QUERIES } from "~/lib/ohmtools/steps";
 
 const parts = late(() => import("./icon-button-tip"));
 
-export type IconButtonProps = Omit<ButtonProps, "children" | "aria-label" | "size" | "style"> & {
+export type IconButtonProps = Omit<
+  ButtonProps,
+  "children" | "aria-label" | "size" | "style"
+> & {
   name: string;
   /** Says more than the name, such as the key that does the same */
   tip?: string;
@@ -19,7 +22,10 @@ export type IconButtonProps = Omit<ButtonProps, "children" | "aria-label" | "siz
 export function IconButton(props: IconButtonProps) {
   const button = omit(props, "name", "tip", "children");
   const hover = createMediaQuery(QUERIES.hover);
-  const [tipped, setTipped] = createSignal<ButtonProps>({}, { ownedWrite: true });
+  const [tipped, setTipped] = createSignal<ButtonProps>(
+    {},
+    { ownedWrite: true },
+  );
   const both = merge(button, () => tipped(), {
     // Both may come later than the button.
     get ref() {

@@ -42,7 +42,11 @@ export const REFERENCE: { input: string; formula?: string; text: Both }[] = [
       en: "The usual functions, plus asin, acos, atan, sinh, cosh, tanh, ln, floor, ceil, round, min, max, mod",
     },
   },
-  { input: "pi, e", formula: "\\pi,\\ e", text: { de: "Konstanten", en: "Constants" } },
+  {
+    input: "pi, e",
+    formula: "\\pi,\\ e",
+    text: { de: "Konstanten", en: "Constants" },
+  },
   {
     input: "t^2, 2t, 2(t+1)",
     formula: "t^2,\\ 2t,\\ 2(t+1)",

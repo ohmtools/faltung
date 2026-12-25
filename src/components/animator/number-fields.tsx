@@ -11,7 +11,8 @@ import { TYPED_EXACTLY } from "./typed-exactly";
 export function NumberFields(props: { isRow: boolean }) {
   const { functions } = useContext(AppContext);
   const id = createUniqueId();
-  const mistake = (part: "T" | "range") => functions.problems().find((one) => one.in === part);
+  const mistake = (part: "T" | "range") =>
+    functions.problems().find((one) => one.in === part);
 
   function NumberField(field: {
     name: "T" | "from" | "to";
@@ -64,7 +65,9 @@ export function NumberFields(props: { isRow: boolean }) {
         <For each={["T", "range"] as const}>
           {(part) => (
             <Show keyed when={mistake(part)}>
-              {(mistake) => <p id={`${id}-${part}`}>{textOfProblem(mistake)}</p>}
+              {(mistake) => (
+                <p id={`${id}-${part}`}>{textOfProblem(mistake)}</p>
+              )}
             </Show>
           )}
         </For>

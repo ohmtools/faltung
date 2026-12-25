@@ -7,7 +7,10 @@ const here = import.meta.dirname;
 const root = path.resolve(here, "../..");
 const font = path.relative(
   here,
-  path.join(root, "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"),
+  path.join(
+    root,
+    "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+  ),
 );
 
 // Copied from src/styles/ohmtools.css
@@ -38,7 +41,10 @@ const themes = {
 
 const logo = fs.readFileSync(path.join(root, "public", "logo.svg"), "utf8");
 function glyph(t, x, y, size) {
-  let svg = logo.replace(/viewBox="[^"]*" width="512" height="512"/, 'viewBox="78 84 356 356"');
+  let svg = logo.replace(
+    /viewBox="[^"]*" width="512" height="512"/,
+    'viewBox="78 84 356 356"',
+  );
   if (t === themes.light) {
     svg = svg
       .replace(
@@ -68,7 +74,9 @@ function plot(t, box) {
     );
   }
   const resultAfterT = `M${x(1)} ${r(1)}L${x(2)} ${base}H${x(to)}`;
-  out.push(`<path d="${resultAfterT}" fill="none" stroke="${t.ring}" stroke-width="2"/>`);
+  out.push(
+    `<path d="${resultAfterT}" fill="none" stroke="${t.ring}" stroke-width="2"/>`,
+  );
   out.push(
     `<defs><pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" stroke="${t.area[1]}" stroke-width="3"/></pattern></defs>`,
   );
@@ -80,7 +88,9 @@ function plot(t, box) {
   );
   const f = `M${x(from)} ${base}H${x(0)}V${y(1)}H${x(1)}V${base}H${x(to)}`;
   const gMirroredAndShifted = `M${x(T - 1)} ${base}V${y(1)}H${x(T)}V${base}`;
-  out.push(`<path d="${f}" fill="none" stroke="${t.f}" stroke-width="4" stroke-linejoin="round"/>`);
+  out.push(
+    `<path d="${f}" fill="none" stroke="${t.f}" stroke-width="4" stroke-linejoin="round"/>`,
+  );
   out.push(
     `<path d="${gMirroredAndShifted}" fill="none" stroke="${t.g}" stroke-width="4" stroke-linejoin="round"/>`,
   );
@@ -102,8 +112,16 @@ function plot(t, box) {
 }
 
 const layouts = {
-  card: { glyph: [104, 77, 112], name: [232, 157, 60], art: { x: 668, y: 117, w: 500, h: 406 } },
-  banner: { glyph: [56, 56, 96], name: [168, 124, 52], art: { x: 704, y: 56, w: 508, h: 296 } },
+  card: {
+    glyph: [104, 77, 112],
+    name: [232, 157, 60],
+    art: { x: 668, y: 117, w: 500, h: 406 },
+  },
+  banner: {
+    glyph: [56, 56, 96],
+    name: [168, 124, 52],
+    art: { x: 704, y: 56, w: 508, h: 296 },
+  },
 };
 
 function card({ size: [width, height], theme, layout, lines }) {
@@ -141,7 +159,13 @@ function card({ size: [width, height], theme, layout, lines }) {
 const bannerLines = [
   [222, 34, 600, "text", "Faltung zweier Funktionen,"],
   [266, 34, 600, "text", "Schritt für Schritt animiert"],
-  [328, 22, 500, "muted", "Läuft im Browser, auch offline, auf Deutsch und Englisch"],
+  [
+    328,
+    22,
+    500,
+    "muted",
+    "Läuft im Browser, auch offline, auf Deutsch und Englisch",
+  ],
 ];
 const drawnAtTwiceTheSize = (svg) =>
   svg.replace('width="1280" height="400"', 'width="2560" height="800"');
@@ -163,13 +187,23 @@ const cards = {
   ],
   "banner-dark": [
     drawnAtTwiceTheSize(
-      card({ size: [1280, 400], theme: "dark", layout: "banner", lines: bannerLines }),
+      card({
+        size: [1280, 400],
+        theme: "dark",
+        layout: "banner",
+        lines: bannerLines,
+      }),
     ),
     "2560x800",
   ],
   "banner-light": [
     drawnAtTwiceTheSize(
-      card({ size: [1280, 400], theme: "light", layout: "banner", lines: bannerLines }),
+      card({
+        size: [1280, 400],
+        theme: "light",
+        layout: "banner",
+        lines: bannerLines,
+      }),
     ),
     "2560x800",
   ],
@@ -178,7 +212,11 @@ const cards = {
 for (const [name, [svg, size]] of Object.entries(cards)) {
   const source = path.join(here, `${name}.svg`);
   fs.writeFileSync(source, svg);
-  execFileSync("web-shot", ["-t", "-s", size, source, path.join(here, `${name}.png`)], {
-    stdio: "inherit",
-  });
+  execFileSync(
+    "web-shot",
+    ["-t", "-s", size, source, path.join(here, `${name}.png`)],
+    {
+      stdio: "inherit",
+    },
+  );
 }

@@ -11,7 +11,11 @@ describe("polynomials in place of a function", () => {
   it.each<[string, (t: number) => number, number[]]>([
     ["cos", Math.cos, [-20, 20]],
     ["exp", Math.exp, [-20, 20]],
-    ["a bell, far narrower than the range", (t) => Math.exp(-((100 * t) ** 2)), [-3, 0, 3]],
+    [
+      "a bell, far narrower than the range",
+      (t) => Math.exp(-((100 * t) ** 2)),
+      [-3, 0, 3],
+    ],
     ["a root", (t) => Math.sqrt(Math.abs(t)), [-1, 0, 1]],
     ["a jump at a break", Math.sign, [-1, 0, 1]],
   ])("are as close as asked: %s", (_, value, breaks) => {
@@ -33,7 +37,11 @@ describe("polynomials in place of a function", () => {
   });
 
   it("give up what would take too many of them, and say so", () => {
-    const { pieces, isDone } = approximate((t) => Math.sin(1e6 * t), [0, 1], precision);
+    const { pieces, isDone } = approximate(
+      (t) => Math.sin(1e6 * t),
+      [0, 1],
+      precision,
+    );
     expect(isDone).toBe(false);
     expect(pieces.length).toBeLessThanOrEqual(precision.most);
     expect(pieces.some(({ isClose }) => !isClose)).toBe(true);

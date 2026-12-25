@@ -7,7 +7,10 @@ test("another formula changes the plot, the values and the title", async ({
   isMobile,
 }) => {
   await app.openAt(0.5);
-  const [drawn, curve] = [await stillPictureOf(app.plot), await stillPictureOf(app.timeline)];
+  const [drawn, curve] = [
+    await stillPictureOf(app.plot),
+    await stillPictureOf(app.timeline),
+  ];
   const title = page.getByRole("heading", { name: "Rechteck ∗ Rechteck" });
   if (!isMobile) await expect(title).toBeVisible();
 
@@ -16,19 +19,31 @@ test("another formula changes the plot, the values and the title", async ({
   await app.closeEditor();
 
   await eventually(() => numberIn(app.result)).toBeCloseTo(1.75, 1);
-  await eventually(async () => (await pictureOf(app.timeline)).equals(curve)).toBe(false);
-  await eventually(async () => (await pictureOf(app.plot)).equals(drawn)).toBe(false);
+  await eventually(async () =>
+    (await pictureOf(app.timeline)).equals(curve),
+  ).toBe(false);
+  await eventually(async () => (await pictureOf(app.plot)).equals(drawn)).toBe(
+    false,
+  );
   await expect(title).toHaveCount(0);
 });
 
-test("an example brings its functions and range and plays from the start", async ({ app }) => {
+test("an example brings its functions and range and plays from the start", async ({
+  app,
+}) => {
   await app.openAt(0.9);
   await app.chooseExample("RC-Glied ∗ Sprung");
   await expect(app.pause).toBeVisible();
   await eventually(() => numberIn(app.t)).toBeLessThan(1);
   const t = await numberIn(app.t);
   await eventually(() => numberIn(app.t)).toBeGreaterThan(t);
-  await app.expectFields({ f: "u(t)*exp(-t/T)/T", g: "u(t)", T: "1", a: "-1", b: "5" });
+  await app.expectFields({
+    f: "u(t)*exp(-t/T)/T",
+    g: "u(t)",
+    T: "1",
+    a: "-1",
+    b: "5",
+  });
 });
 
 test.describe("without motion", () => {
@@ -40,7 +55,10 @@ test.describe("without motion", () => {
     isMobile,
   }) => {
     await app.openAt(0.4);
-    const [drawn, value] = [await stillPictureOf(app.plot), await app.result.innerText()];
+    const [drawn, value] = [
+      await stillPictureOf(app.plot),
+      await app.result.innerText(),
+    ];
 
     await app.openEditor();
     await app.field("g").fill("3 rect(t/T) + foo");
@@ -48,23 +66,31 @@ test.describe("without motion", () => {
     await expect(app.field("g")).toHaveAttribute("aria-invalid", "true");
     await expect(app.field("f")).not.toHaveAttribute("aria-invalid", "true");
     await app.closeEditor();
-    if (isMobile) await expect(page.getByText("g: Unbekannt: foo")).toBeVisible();
+    if (isMobile)
+      await expect(page.getByText("g: Unbekannt: foo")).toBeVisible();
     await expect(app.result).toHaveText(value);
 
     await app.openEditor();
     await app.field("g").fill("rect(t/T)");
     await expect(page.getByText("Unbekannt: foo")).toHaveCount(0);
     await app.closeEditor();
-    await eventually(async () => (await pictureOf(app.plot)).equals(drawn)).toBe(true);
+    await eventually(async () =>
+      (await pictureOf(app.plot)).equals(drawn),
+    ).toBe(true);
   });
 
   test("the field in which the mistake is says what it is", async ({ app }) => {
     await app.open({ f: "rect(t/T", g: "rect(t/T)" });
     await app.openEditor();
-    await expect(app.field("f")).toHaveAccessibleDescription(/Formel fehlerhaft bei Zeichen 9\./);
+    await expect(app.field("f")).toHaveAccessibleDescription(
+      /Formel fehlerhaft bei Zeichen 9\./,
+    );
   });
 
-  test("each mistake in a formula has its own message", async ({ app, page }) => {
+  test("each mistake in a formula has its own message", async ({
+    app,
+    page,
+  }) => {
     await app.open();
     await app.openEditor();
     for (const [formula, message] of [
@@ -86,7 +112,10 @@ test.describe("without motion", () => {
 
   test("swapping exchanges f and g, not the result", async ({ app, page }) => {
     await app.openAt(0.5, { f: "rect(t/T)", g: "2 u(t)*exp(-t/T)" });
-    const [drawn, value] = [await stillPictureOf(app.plot), await app.result.innerText()];
+    const [drawn, value] = [
+      await stillPictureOf(app.plot),
+      await app.result.innerText(),
+    ];
 
     await app.openEditor();
     await page.getByRole("button", { name: m.swap }).click();
@@ -94,11 +123,16 @@ test.describe("without motion", () => {
     await expect(app.field("g")).toHaveValue("rect(t/T)");
     await app.closeEditor();
 
-    await eventually(async () => (await pictureOf(app.plot)).equals(drawn)).toBe(false);
+    await eventually(async () =>
+      (await pictureOf(app.plot)).equals(drawn),
+    ).toBe(false);
     await expect(app.result).toHaveText(value);
   });
 
-  test("range and T say where t runs, and wrong ones are refused", async ({ app, page }) => {
+  test("range and T say where t runs, and wrong ones are refused", async ({
+    app,
+    page,
+  }) => {
     await app.openAt(0, { f: "rect(t)", g: "rect(t/T)" });
     await app.openEditor();
     await app.field("from").fill("-1,5");
@@ -132,7 +166,10 @@ test.describe("without motion", () => {
     await expect(app.t).toHaveText("t = 4,000 T");
   });
 
-  test("what was entered is still there after reloading, but t", async ({ app, page }) => {
+  test("what was entered is still there after reloading, but t", async ({
+    app,
+    page,
+  }) => {
     const edited = { f: "tri(t/T)", g: "2*rect(t/T)", T: "2", a: "-3", b: "3" };
     await app.openAt(1);
     await app.openEditor();

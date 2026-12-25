@@ -17,7 +17,10 @@ const DropdownMenuRadioGroup = MenuPrimitive.MenuRadioGroup;
 const entryClass =
   "relative flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-hidden select-none wrap-anywhere data-disabled:pointer-events-none data-disabled:opacity-50 narrow:min-h-11 narrow:rounded-md narrow:py-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
-type DropdownMenuItemProps = Omit<ComponentProps<typeof MenuPrimitive.MenuItem>, "class"> & {
+type DropdownMenuItemProps = Omit<
+  ComponentProps<typeof MenuPrimitive.MenuItem>,
+  "class"
+> & {
   class?: string;
 };
 const DropdownMenuItem = (props: DropdownMenuItemProps) => (
@@ -59,7 +62,10 @@ const DropdownMenuRadioItem = (props: DropdownMenuRadioItemProps) => {
   );
 };
 
-type DropdownMenuLabelProps = Omit<ComponentProps<typeof MenuPrimitive.MenuGroupLabel>, "class"> & {
+type DropdownMenuLabelProps = Omit<
+  ComponentProps<typeof MenuPrimitive.MenuGroupLabel>,
+  "class"
+> & {
   class?: string;
 };
 const DropdownMenuLabel = (props: DropdownMenuLabelProps) => (

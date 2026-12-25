@@ -16,11 +16,17 @@ const ToggleGroup = <Value extends string>(props: ToggleGroupProps<Value>) => (
   <TogglePrimitive.ToggleGroup<Value>
     {...props}
     multiple
-    class={cn("rounded-md flex w-fit flex-row flex-wrap items-center gap-2", props.class)}
+    class={cn(
+      "rounded-md flex w-fit flex-row flex-wrap items-center gap-2",
+      props.class,
+    )}
   />
 );
 
-type ToggleGroupItemProps = Omit<ComponentProps<typeof TogglePrimitive.Toggle>, "class"> & {
+type ToggleGroupItemProps = Omit<
+  ComponentProps<typeof TogglePrimitive.Toggle>,
+  "class"
+> & {
   value: string;
   class?: string;
 };
@@ -38,4 +44,9 @@ const ToggleGroupItem = (props: ToggleGroupItemProps) => (
   />
 );
 
-export { ToggleGroup, ToggleGroupItem, type ToggleGroupItemProps, type ToggleGroupProps };
+export {
+  ToggleGroup,
+  ToggleGroupItem,
+  type ToggleGroupItemProps,
+  type ToggleGroupProps,
+};

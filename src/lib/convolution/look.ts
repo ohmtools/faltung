@@ -11,14 +11,23 @@ export const PRECISION = 1e-7;
 
 /** Places between two ends that keep no step which a periodic function could have */
 export const irregular = (from: number, to: number, count: number) =>
-  Array.from({ length: count }, (_, i) => from + (to - from) * (((i + 0.5) * 0.6180339887) % 1));
+  Array.from(
+    { length: count },
+    (_, i) => from + (to - from) * (((i + 0.5) * 0.6180339887) % 1),
+  );
 
 /** In multiples of T: over more, breaks without end are too many to look at each. */
 const CLOSE_ENOUGH = 16;
 
 /** Where to look at a function without missing what lies beside a break or between two; never at a break */
-export function placesToLook({ breaks }: Curve, from: number, to: number, T: number): number[] {
-  const nearby = to - from <= CLOSE_ENOUGH * T ? breaks.between(from, to) : breaks.finite;
+export function placesToLook(
+  { breaks }: Curve,
+  from: number,
+  to: number,
+  T: number,
+): number[] {
+  const nearby =
+    to - from <= CLOSE_ENOUGH * T ? breaks.between(from, to) : breaks.finite;
   const inner = nearby.filter((x) => from < x && x < to);
   const ends = [from, ...inner.slice(0, 100), to];
   const beside = 1e-9 * (to - from);
@@ -29,8 +38,15 @@ export function placesToLook({ breaks }: Curve, from: number, to: number, T: num
   ];
 }
 
-export const largestBetween = (curve: Curve, from: number, to: number, T: number) =>
-  Math.max(...placesToLook(curve, from, to, T).map((t) => Math.abs(curve.at(t))));
+export const largestBetween = (
+  curve: Curve,
+  from: number,
+  to: number,
+  T: number,
+) =>
+  Math.max(
+    ...placesToLook(curve, from, to, T).map((t) => Math.abs(curve.at(t))),
+  );
 
 /** How far out one looks, in multiples of T */
 export const DISTANCES = Array.from({ length: 50 }, (_, i) => 2 ** (i - 4));
@@ -39,11 +55,16 @@ export const DISTANCES = Array.from({ length: 50 }, (_, i) => 2 ** (i - 4));
 export function supportOf(curve: Curve, T: number): [from: number, to: number] {
   const { finite } = curve.breaks;
   const [first, last] = [finite[0], finite.at(-1)!];
-  const isThere = (from: number, to: number) => largestBetween(curve, from, to, T) > 0;
+  const isThere = (from: number, to: number) =>
+    largestBetween(curve, from, to, T) > 0;
   const isThereBetween = finite.slice(1).map((x, i) => isThere(finite[i], x));
   const beyond = [0, ...DISTANCES].map((distance) => distance * T);
-  const goesLeft = DISTANCES.some((d, i) => isThere(first - d * T, first - beyond[i]));
-  const goesRight = DISTANCES.some((d, i) => isThere(last + beyond[i], last + d * T));
+  const goesLeft = DISTANCES.some((d, i) =>
+    isThere(first - d * T, first - beyond[i]),
+  );
+  const goesRight = DISTANCES.some((d, i) =>
+    isThere(last + beyond[i], last + d * T),
+  );
   const begin = isThereBetween.indexOf(true);
   const end = isThereBetween.lastIndexOf(true) + 1;
   return [
@@ -72,6 +93,12 @@ export function piecesOf(
   precision: Parameters<typeof approximate>[2],
   bends: number[] = [],
 ) {
-  const inner = [...breaks.between(from, to), ...bends].filter((x) => from < x && x < to);
-  return approximate(at, inOrder([from, ...inner, to], 1e-12 * (to - from)), precision);
+  const inner = [...breaks.between(from, to), ...bends].filter(
+    (x) => from < x && x < to,
+  );
+  return approximate(
+    at,
+    inOrder([from, ...inner, to], 1e-12 * (to - from)),
+    precision,
+  );
 }

@@ -5,7 +5,8 @@ const DARK = "(prefers-color-scheme: dark)";
 
 /** Keeps the class `dark` in step with the device. Called once, before anything is shown. */
 export function followColorScheme() {
-  const set = (dark: boolean) => document.documentElement.classList.toggle("dark", dark);
+  const set = (dark: boolean) =>
+    document.documentElement.classList.toggle("dark", dark);
   set(matchMedia(DARK).matches);
   makeMediaQueryListener(DARK, ({ matches }) => set(matches));
 }

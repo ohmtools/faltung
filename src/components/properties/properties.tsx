@@ -5,7 +5,9 @@ import { type Example, EXAMPLES } from "~/lib/examples";
 import { PROPERTIES } from "~/lib/texts/properties";
 import { inLanguage, text } from "~/state/language";
 
-export default function Properties(props: { onShowInAnimator: (example: Example) => void }) {
+export default function Properties(props: {
+  onShowInAnimator: (example: Example) => void;
+}) {
   return (
     <div
       class={[

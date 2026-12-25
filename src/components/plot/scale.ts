@@ -1,4 +1,9 @@
-import { type Accessor, createEffect, createMemo, createSignal } from "solid-js";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from "solid-js";
 
 import type { Range } from "~/lib/convolution";
 import { DURATION_IN, wantsLessMotion } from "~/lib/ohmtools/motion";

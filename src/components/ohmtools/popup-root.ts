@@ -36,12 +36,15 @@ type Change = { reason: string; event?: Event | undefined; cancel: () => void };
 /** The press that has left a popup. It leaves no second one, neither one beside both nor a held Esc. */
 let spent: Event | undefined;
 const isSpent = (event: Event | undefined) =>
-  event !== undefined && (event === spent || (event instanceof KeyboardEvent && event.repeat));
+  event !== undefined &&
+  (event === spent || (event instanceof KeyboardEvent && event.repeat));
 
 type Shown = { order: number; place: PopupOptions["place"] };
 /** One for all, as the browser's top layer is */
 const [popups, setPopups] = createRoot(() =>
-  createSignal<readonly Accessor<Shown | undefined>[]>([], { ownedWrite: true }),
+  createSignal<readonly Accessor<Shown | undefined>[]>([], {
+    ownedWrite: true,
+  }),
 );
 
 /** What lies under an open popup, also while that moves out: something dark or only what hangs at a trigger */
@@ -52,7 +55,9 @@ function createUnder(popup: Accessor<Shown | undefined>) {
     const own = popup();
     if (!own) return before;
     const under = popups().flatMap((other) => other() ?? []);
-    const places = under.filter(({ order }) => order < own.order).map(({ place }) => place);
+    const places = under
+      .filter(({ order }) => order < own.order)
+      .map(({ place }) => place);
     if (places.length === 0) return undefined;
     return places.every((place) => place === "anchored") ? "anchored" : "dark";
   });
@@ -65,7 +70,9 @@ export function createPopup(options: PopupOptions) {
   const leavable = () => options.leavable?.() ?? true;
   const page = () => options.page?.() ?? false;
   const opening = createOpening(options.open);
-  const lastOpening = createMemo<Opening | undefined>((before) => opening() ?? before);
+  const lastOpening = createMemo<Opening | undefined>(
+    (before) => opening() ?? before,
+  );
   const under = createUnder(
     createMemo(() => {
       const now = opening();
@@ -129,9 +136,13 @@ export function createPopup(options: PopupOptions) {
   });
 
   createEffect(
-    () => ({ narrow: narrow(), anchor: options.open() ? options.anchor?.() : undefined }),
+    () => ({
+      narrow: narrow(),
+      anchor: options.open() ? options.anchor?.() : undefined,
+    }),
     ({ narrow, anchor }, before) => {
-      if (before?.narrow && !narrow) anchor?.scrollIntoView({ block: "nearest" });
+      if (before?.narrow && !narrow)
+        anchor?.scrollIntoView({ block: "nearest" });
     },
   );
 
@@ -174,7 +185,10 @@ export function createPopup(options: PopupOptions) {
     /** For the time the content is there */
     attach() {
       if (!surface) return undefined;
-      swipeAway(surface, { may: () => narrow() && !page() && leavable(), leave });
+      swipeAway(surface, {
+        may: () => narrow() && !page() && leavable(),
+        leave,
+      });
       // A dialog's part does this itself.
       return options.place === "anchored" ? bindViewport(surface) : undefined;
     },

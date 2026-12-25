@@ -1,7 +1,8 @@
 import { richText } from "@solid-primitives/i18n";
 import { Errored, lazy, Loading } from "solid-js";
 
-const nextPicture = () => new Promise((shown) => requestAnimationFrame(() => setTimeout(shown)));
+const nextPicture = () =>
+  new Promise((shown) => requestAnimationFrame(() => setTimeout(shown)));
 
 // Asks again for each formula as long as it could not be loaded.
 const Katex = lazy(async () => {
@@ -14,7 +15,9 @@ const Katex = lazy(async () => {
 export function Formula(props: { tex: string; source: string }) {
   return (
     // With a parameter Solid leaves the error out of the console: to be offline is no mistake.
-    <Errored fallback={(_error) => <span class="font-mono">{props.source}</span>}>
+    <Errored
+      fallback={(_error) => <span class="font-mono">{props.source}</span>}
+    >
       <Loading>
         <Katex tex={props.tex} />
       </Loading>
@@ -26,7 +29,9 @@ export function Formula(props: { tex: string; source: string }) {
 export const MathText = (props: { text: string }) => (
   <>
     {richText(props.text, {
-      m: (letter) => <i class="font-[KaTeX_Math,'Times_New_Roman',serif]">{letter}</i>,
+      m: (letter) => (
+        <i class="font-[KaTeX_Math,'Times_New_Roman',serif]">{letter}</i>
+      ),
       code: (typed) => <code class="font-mono text-xs">{typed}</code>,
     })}
   </>

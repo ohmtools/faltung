@@ -60,7 +60,13 @@ it("forgets what was typed just before an example, a link or a swap", () => {
     dispatchEvent(new HashChangeEvent("hashchange"));
   });
   wait(1000);
-  expect(functions.fields()).toEqual({ f: "u(t)", g: "tri(t/T)", T: "2", from: "-1", to: "5" });
+  expect(functions.fields()).toEqual({
+    f: "u(t)",
+    g: "tri(t/T)",
+    T: "2",
+    from: "-1",
+    to: "5",
+  });
   expect(functions.drawn()).toMatchObject({ T: 2, from: -2, to: 10 });
 });
 

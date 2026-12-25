@@ -32,14 +32,21 @@ describe("a line", () => {
   });
 
   it("of f(τ)·g(t − τ) jumps where either of them does", () => {
-    const line = lineOfProduct(signalOf("rect(t)")!, signalOf("t*u(t)")!, 0.25, -2, 2);
+    const line = lineOfProduct(
+      signalOf("rect(t)")!,
+      signalOf("t*u(t)")!,
+      0.25,
+      -2,
+      2,
+    );
     expect(at(line, -0.5)).toEqual([0, expect.closeTo(0.75)]);
     expect(at(line, 0.25)).toEqual([expect.closeTo(0), 0]);
   });
 });
 
 describe("the axis of the amplitudes", () => {
-  const near = (range: readonly number[]) => range.map((value) => Number(value.toFixed(2)));
+  const near = (range: readonly number[]) =>
+    range.map((value) => Number(value.toFixed(2)));
 
   it("goes from 0, with a little room above for the dot of t", () => {
     const { shows, result } = convolved({ f: "rect(t)", g: "rect(t)" });
@@ -54,11 +61,15 @@ describe("the axis of the amplitudes", () => {
   });
 
   it("counts the result in T, so that T does not change the picture", () => {
-    expect(near(convolved({ f: "rect(t/T)", g: "rect(t/T)", T: 100 }).shows)).toEqual([0, 1.05]);
+    expect(
+      near(convolved({ f: "rect(t/T)", g: "rect(t/T)", T: 100 }).shows),
+    ).toEqual([0, 1.05]);
   });
 
   it("goes as high as the longest arrow", () => {
-    expect(near(convolved({ f: "3delta(t)", g: "delta(t)" }).shows)).toEqual([0, 3.15]);
+    expect(near(convolved({ f: "3delta(t)", g: "delta(t)" }).shows)).toEqual([
+      0, 3.15,
+    ]);
   });
 
   it("goes to 1 when everything is 0", () => {

@@ -6,17 +6,32 @@ import { cn } from "~/lib/utils";
 type TableProps = ComponentProps<"table">;
 
 const Table = (props: TableProps) => (
-  <div class="relative min-h-fit w-full overflow-x-auto" data-slot="table-container">
-    <table data-slot="table" {...props} class={cn("w-full text-sm", props.class)} />
+  <div
+    class="relative min-h-fit w-full overflow-x-auto"
+    data-slot="table-container"
+  >
+    <table
+      data-slot="table"
+      {...props}
+      class={cn("w-full text-sm", props.class)}
+    />
   </div>
 );
 
 const TableHeader = (props: ComponentProps<"thead">) => (
-  <thead data-slot="table-header" {...props} class={cn("[&_tr]:border-b", props.class)} />
+  <thead
+    data-slot="table-header"
+    {...props}
+    class={cn("[&_tr]:border-b", props.class)}
+  />
 );
 
 const TableBody = (props: ComponentProps<"tbody">) => (
-  <tbody data-slot="table-body" {...props} class={cn("[&_tr:last-child]:border-0", props.class)} />
+  <tbody
+    data-slot="table-body"
+    {...props}
+    class={cn("[&_tr:last-child]:border-0", props.class)}
+  />
 );
 
 const TableRow = (props: ComponentProps<"tr">) => (
@@ -42,8 +57,19 @@ const TableCell = (props: ComponentProps<"td">) => (
   <td
     data-slot="table-cell"
     {...props}
-    class={cn("p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0", props.class)}
+    class={cn(
+      "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0",
+      props.class,
+    )}
   />
 );
 
-export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableProps };
+export {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  type TableProps,
+};

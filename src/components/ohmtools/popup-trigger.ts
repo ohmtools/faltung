@@ -23,7 +23,10 @@ export type LateTrigger = {
  * The state of a popup and its trigger, which stands from the start and becomes a real one with the popup's
  * code. A press before that counts.
  */
-export function createTrigger(props: OpenState, kind: "menu" | "dialog" | "listbox") {
+export function createTrigger(
+  props: OpenState,
+  kind: "menu" | "dialog" | "listbox",
+) {
   const [own, setOwn] = createSignal(false);
   const isOpen = () => props.open ?? own();
   const onOpenChange = (open: boolean, event?: Event) => {

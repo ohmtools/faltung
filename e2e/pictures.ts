@@ -42,9 +42,16 @@ export class Picture {
   }
 
   /** Every spot drawn with `ink`, blended edges left out, from the left to the right */
-  spots(ink: Ink, { above = Infinity, from = -Infinity, to = Infinity } = {}): Spot[] {
+  spots(
+    ink: Ink,
+    { above = Infinity, from = -Infinity, to = Infinity } = {},
+  ): Spot[] {
     const found: Spot[] = [];
-    for (let x = Math.max(0, Math.ceil(from)); x < Math.min(this.width, to); x++)
+    for (
+      let x = Math.max(0, Math.ceil(from));
+      x < Math.min(this.width, to);
+      x++
+    )
       for (let y = 0; y < Math.min(this.height, above); y++)
         if (this.inkAt(x, y) === ink) found.push({ x, y });
     return found;
@@ -54,8 +61,8 @@ export class Picture {
   touchesItsSides() {
     const ground = this.rgb(0, 0);
     return [0, this.width - 1].some((x) =>
-      Array.from({ length: this.height }, (_, y) => this.rgb(x, y)).some((spot) =>
-        spot.some((value, i) => Math.abs(value - ground[i]) > 5),
+      Array.from({ length: this.height }, (_, y) => this.rgb(x, y)).some(
+        (spot) => spot.some((value, i) => Math.abs(value - ground[i]) > 5),
       ),
     );
   }
@@ -72,7 +79,10 @@ export class Picture {
 }
 
 export async function decode(png: Buffer): Promise<Picture> {
-  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(png)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   return new Picture(data, info.width, info.height);
 }
 
@@ -103,12 +113,23 @@ export async function movementOf(region: Locator, action: () => Promise<void>) {
       ? [element]
       : [...element.querySelectorAll("canvas")];
     const drawn = () =>
-      (canvases as HTMLCanvasElement[]).map((canvas) => canvas.toDataURL()).join();
-    const seen = { last: drawn(), since: performance.now(), changes: 0, stopped: false };
+      (canvases as HTMLCanvasElement[])
+        .map((canvas) => canvas.toDataURL())
+        .join();
+    const seen = {
+      last: drawn(),
+      since: performance.now(),
+      changes: 0,
+      stopped: false,
+    };
     const look = () => {
       const now = drawn();
       if (now !== seen.last)
-        Object.assign(seen, { last: now, since: performance.now(), changes: seen.changes + 1 });
+        Object.assign(seen, {
+          last: now,
+          since: performance.now(),
+          changes: seen.changes + 1,
+        });
       if (!seen.stopped) requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
@@ -129,7 +150,11 @@ export async function movementOf(region: Locator, action: () => Promise<void>) {
 /** How far from the region's left edge the red line of t stands */
 export function lineOfT(picture: Picture): number {
   const inColumn = new Map<number, number>();
-  for (const { x } of picture.spots("t")) inColumn.set(x, (inColumn.get(x) ?? 0) + 1);
-  const [x, height] = [...inColumn].reduce((a, b) => (b[1] > a[1] ? b : a), [NaN, 0]);
+  for (const { x } of picture.spots("t"))
+    inColumn.set(x, (inColumn.get(x) ?? 0) + 1);
+  const [x, height] = [...inColumn].reduce(
+    (a, b) => (b[1] > a[1] ? b : a),
+    [NaN, 0],
+  );
   return height > picture.height / 2 ? x + 0.5 : NaN;
 }

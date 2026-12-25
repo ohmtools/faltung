@@ -38,7 +38,8 @@ const buttonVariants = cva(
     },
   },
 );
-type ButtonProps = ComponentProps<"button"> & VariantProps<typeof buttonVariants>;
+type ButtonProps = ComponentProps<"button"> &
+  VariantProps<typeof buttonVariants>;
 
 const refuse = (event: Event) => {
   if ((event.currentTarget as Element).ariaDisabled !== "true") return;
@@ -56,8 +57,14 @@ const Button = (props: ButtonProps) => {
       data-variant={props.variant ?? "default"}
       data-size={props.size ?? "default"}
       {...rest}
-      ref={[(button) => button.addEventListener("click", refuse, { capture: true }), props.ref]}
-      class={cn(buttonVariants({ variant: props.variant, size: props.size }), props.class)}
+      ref={[
+        (button) => button.addEventListener("click", refuse, { capture: true }),
+        props.ref,
+      ]}
+      class={cn(
+        buttonVariants({ variant: props.variant, size: props.size }),
+        props.class,
+      )}
     />
   );
 };

@@ -6,11 +6,13 @@ import { breaksOf } from "./places";
 import type { Signal } from "./types";
 
 type Analysis =
-  { signal: Signal; problem: null } | { signal: null; problem: { kind: "impulse-out-of-place" } };
+  | { signal: Signal; problem: null }
+  | { signal: null; problem: { kind: "impulse-out-of-place" } };
 
 export function analyse(tree: Tree, T: number): Analysis {
   const impulses = impulsesOf(tree, T);
-  if (!impulses) return { signal: null, problem: { kind: "impulse-out-of-place" } };
+  if (!impulses)
+    return { signal: null, problem: { kind: "impulse-out-of-place" } };
   const at = valueOf(tree, T);
   const breaks = breaksOf(tree, T);
   const signal: Signal = {

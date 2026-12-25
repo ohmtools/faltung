@@ -1,7 +1,13 @@
 import type { Page } from "@playwright/test";
 
 import { expect, linkTo, test, WITHOUT_MOTION } from "./app";
-import { misplaced, offStyle, outsideOfLandmarks, settled, violations } from "./look-checks";
+import {
+  misplaced,
+  offStyle,
+  outsideOfLandmarks,
+  settled,
+  violations,
+} from "./look-checks";
 import { pictureOf } from "./pictures";
 import { de, en } from "./texts";
 
@@ -37,7 +43,9 @@ for (const size of SIZES)
         await page.goto("/");
         const plot = page.getByRole("img", { name: m.plot });
         await expect(plot).toBeInViewport({ ratio: 1 });
-        await expect(page.getByRole("slider", { name: m.time })).toBeInViewport({ ratio: 1 });
+        await expect(page.getByRole("slider", { name: m.time })).toBeInViewport(
+          { ratio: 1 },
+        );
         await look(page);
         expect((await pictureOf(plot)).touchesItsSides()).toBe(false);
       });
@@ -45,7 +53,9 @@ for (const size of SIZES)
       test("the functions, with a mistake in them", async ({ page }) => {
         await page.goto(linkTo({ f: "rect(t/T", g: "(t>0)*(t<T)*t/T" }));
         if (!isWide) await page.getByRole("button", { name: m.edit }).click();
-        await expect(page.getByRole("textbox", { name: /^g\(t\)/ })).toBeInViewport({ ratio: 1 });
+        await expect(
+          page.getByRole("textbox", { name: /^g\(t\)/ }),
+        ).toBeInViewport({ ratio: 1 });
         await look(page, { covered: !isWide });
         await page.getByRole("button", { name: m.reference }).click();
         await expect(page.getByText("t > 0 ? t : 0")).toBeVisible();
@@ -67,7 +77,9 @@ for (const size of SIZES)
       test("the properties", async ({ page }) => {
         await page.goto("/");
         await page.getByRole("tab", { name: m.properties }).click();
-        await expect(page.getByRole("heading", { name: m.propertiesTitle })).toBeInViewport({
+        await expect(
+          page.getByRole("heading", { name: m.propertiesTitle }),
+        ).toBeInViewport({
           ratio: 1,
         });
         await expect(page.getByRole("math").first()).toBeVisible();
@@ -77,10 +89,14 @@ for (const size of SIZES)
       test("the settings", async ({ page }) => {
         await page.goto("/");
         await page.getByRole("button", { name: m.settings }).click();
-        await expect(page.getByRole("button", { name: m.about })).toBeInViewport({ ratio: 1 });
+        await expect(
+          page.getByRole("button", { name: m.about }),
+        ).toBeInViewport({ ratio: 1 });
         await look(page, { covered: true });
         await page.getByRole("button", { name: m.about }).click();
-        await expect(page.getByRole("link", { name: m.sourceCode })).toBeInViewport({ ratio: 1 });
+        await expect(
+          page.getByRole("link", { name: m.sourceCode }),
+        ).toBeInViewport({ ratio: 1 });
         await look(page, { covered: true });
       });
 
@@ -92,7 +108,10 @@ for (const size of SIZES)
         await page.getByRole("tab", { name: m.guide }).click();
         await page.getByRole("button", { name: m.example("") }).click();
         await expect(
-          page.getByRole("dialog").or(page.getByRole("menu")).or(page.getByRole("listbox")),
+          page
+            .getByRole("dialog")
+            .or(page.getByRole("menu"))
+            .or(page.getByRole("listbox")),
         ).toBeVisible();
         await look(page, { covered: true });
         await page.keyboard.press("Escape");
@@ -106,7 +125,9 @@ for (const size of SIZES)
         await look(page, { covered: true });
         await page.keyboard.press("Escape");
 
-        await page.evaluate(() => (navigator.clipboard.writeText = async () => {}));
+        await page.evaluate(
+          () => (navigator.clipboard.writeText = async () => {}),
+        );
         await page.getByRole("button", { name: m.copyLink }).click();
         await expect(app.toast(m.linkCopied)).toBeVisible();
         await look(page, { covered: true });
@@ -114,7 +135,9 @@ for (const size of SIZES)
     });
   }
 
-test("everything lies in a landmark, so that a screen reader can jump to it", async ({ page }) => {
+test("everything lies in a landmark, so that a screen reader can jump to it", async ({
+  page,
+}) => {
   await page.setViewportSize(SIZES[0].viewport);
   await page.goto("/");
   for (const name of [de.guide, de.properties, de.animator]) {

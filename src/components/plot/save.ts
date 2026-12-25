@@ -24,14 +24,19 @@ const share = makeWebShare();
 
 /** The plot on the page as it is seen: to the system's share sheet on touch devices that have one, else a download */
 export async function savePicture() {
-  const plot = document.querySelector<HTMLCanvasElement>("canvas[data-slot=plot]");
+  const plot = document.querySelector<HTMLCanvasElement>(
+    "canvas[data-slot=plot]",
+  );
   if (!plot) return;
-  const file = new File([await onItsGround(plot)], "faltung.png", { type: "image/png" });
+  const file = new File([await onItsGround(plot)], "faltung.png", {
+    type: "image/png",
+  });
   if (!matchMedia(QUERIES.coarse).matches) return download(file);
   try {
     await share({ files: [file] });
   } catch (error) {
-    const isClosed = error instanceof DOMException && error.name === "AbortError";
+    const isClosed =
+      error instanceof DOMException && error.name === "AbortError";
     if (!isClosed) download(file);
   }
 }

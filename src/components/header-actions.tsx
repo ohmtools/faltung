@@ -28,11 +28,16 @@ const ACTION = { variant: "ghost", class: "narrow:size-10" } as const;
 function OfTheAnimator() {
   const { functions, show } = useContext(AppContext);
   const step = createStep();
-  const copyLink = () => copy(new URL(linkOf(functions.fields()), location.href).href);
+  const copyLink = () =>
+    copy(new URL(linkOf(functions.fields()), location.href).href);
   return (
     <>
       <Show when={step() === "wide"}>
-        <ExamplesMenu label={text("examples")} picked={functions.example()} onPick={show} />
+        <ExamplesMenu
+          label={text("examples")}
+          picked={functions.example()}
+          onPick={show}
+        />
       </Show>
       <IconButton {...ACTION} name={text("copyLink")} onClick={copyLink}>
         <Link />

@@ -25,10 +25,14 @@ export function FunctionField(props: {
   onFocus: () => void;
 }) {
   const { functions } = useContext(AppContext);
-  const problem = () => functions.problems().find((problem) => problem.in === props.name);
+  const problem = () =>
+    functions.problems().find((problem) => problem.in === props.name);
   const formula = () => functions.drawn().formulas[props.name];
   return (
-    <Field invalid={!!problem()} class="relative min-w-0 flex-1 gap-1 wide:max-w-85 wide:gap-0">
+    <Field
+      invalid={!!problem()}
+      class="relative min-w-0 flex-1 gap-1 wide:max-w-85 wide:gap-0"
+    >
       <div class="flex items-center gap-2">
         <CurveMark of={props.name} />
         <FieldLabel class="block shrink-0">

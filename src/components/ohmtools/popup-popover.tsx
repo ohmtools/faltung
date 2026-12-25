@@ -2,7 +2,11 @@
 import { Dynamic } from "@solidjs/web";
 import { late } from "~/lib/ohmtools/late";
 import type { PopoverProps } from "./popup-popover-parts";
-import { createTrigger, type OpenState, type PopupTrigger } from "./popup-trigger";
+import {
+  createTrigger,
+  type OpenState,
+  type PopupTrigger,
+} from "./popup-trigger";
 
 const parts = late(() => import("./popup-popover-parts"));
 
@@ -11,7 +15,10 @@ export function PopupPopover(
   props: Omit<PopoverProps, "anchor"> &
     (
       | (OpenState & { trigger: PopupTrigger; anchor?: never })
-      | (Required<OpenState> & { anchor: PopoverProps["anchor"]; trigger?: never })
+      | (Required<OpenState> & {
+          anchor: PopoverProps["anchor"];
+          trigger?: never;
+        })
     ),
 ) {
   const { trigger, late } = createTrigger(props, "dialog");

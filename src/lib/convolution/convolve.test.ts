@@ -15,17 +15,34 @@ const { PI, abs, cos, exp, floor, log, max, min, sin, sqrt } = Math;
 const sinc = (t: number) => (t ? sin(PI * t) / (PI * t) : 1);
 const areaUntil = (t: number) => (t ? t * log(abs(t)) - t : 0);
 
-const areaOfAbsSinUntil = (t: number) => (2 * floor(t) + 1 - cos(PI * (t - floor(t)))) / PI;
+const areaOfAbsSinUntil = (t: number) =>
+  (2 * floor(t) + 1 - cos(PI * (t - floor(t)))) / PI;
 
 const CLOSED_FORMS: Case[] = [
-  { f: "exp(-abs(t))", g: "exp(-abs(t))", is: (t) => (1 + abs(t)) * exp(-abs(t)) },
+  {
+    f: "exp(-abs(t))",
+    g: "exp(-abs(t))",
+    is: (t) => (1 + abs(t)) * exp(-abs(t)),
+  },
   { f: "t^2", g: "gauss(t)", is: (t) => t * t + 1 / (2 * PI) },
   { f: "exp(t)", g: "u(t)", is: exp },
   { f: "exp(t)*u(-t)", g: "u(t)", is: (t) => min(1, exp(t)) },
   { f: "1/(1+t^2)", g: "1", is: () => PI },
   { f: "1/(1+t^2)", g: "1/(1+t^2)", is: (t) => (2 * PI) / (4 + t * t) },
-  { f: "rect(t^2-25)", g: "u(t)", from: 5.1, to: 9, is: () => 2 * (sqrt(25.5) - sqrt(24.5)) },
-  { f: "tan(t)", g: "rect(t)", from: -1, to: 1, is: (t) => log(cos(t - 0.5) / cos(t + 0.5)) },
+  {
+    f: "rect(t^2-25)",
+    g: "u(t)",
+    from: 5.1,
+    to: 9,
+    is: () => 2 * (sqrt(25.5) - sqrt(24.5)),
+  },
+  {
+    f: "tan(t)",
+    g: "rect(t)",
+    from: -1,
+    to: 1,
+    is: (t) => log(cos(t - 0.5) / cos(t + 0.5)),
+  },
   { f: "floor(t)", g: "rect(t)", from: 1, to: 1.5, is: (t) => t - 0.5 },
   {
     f: "ln(abs(t))",
@@ -50,7 +67,13 @@ const NARROW_OR_FAR_AWAY: Case[] = [
     T: 1000,
     is: (t) => exp((-PI * (1000 * (t - 0.137)) ** 2) / 2) / sqrt(2),
   },
-  { f: "rect(10t)", g: "sin(t)", from: -100, to: 100, is: (t) => 2 * sin(0.05) * sin(t) },
+  {
+    f: "rect(10t)",
+    g: "sin(t)",
+    from: -100,
+    to: 100,
+    is: (t) => 2 * sin(0.05) * sin(t),
+  },
   {
     f: "rect(t)",
     g: "rect(t/8)*abs(sin(pi t))",
@@ -67,11 +90,18 @@ const NARROW_OR_FAR_AWAY: Case[] = [
     from: -100,
     to: 100,
     is: (t) => {
-      const until = (end: number) => exp(min(0, min(4, end) - t)) - exp(min(0, -4 - t));
-      return (t < -4 ? 0 : until(t)) + (t < 0 ? 0 : (exp(-t) - exp(-9 * t)) / 8);
+      const until = (end: number) =>
+        exp(min(0, min(4, end) - t)) - exp(min(0, -4 - t));
+      return (
+        (t < -4 ? 0 : until(t)) + (t < 0 ? 0 : (exp(-t) - exp(-9 * t)) / 8)
+      );
     },
   },
-  { f: "1000rect(1000(t-77))", g: "u(t+80)", is: (t) => min(1, max(0, 1000 * (t + 3) + 0.5)) },
+  {
+    f: "1000rect(1000(t-77))",
+    g: "u(t+80)",
+    is: (t) => min(1, max(0, 1000 * (t + 3) + 0.5)),
+  },
   {
     f: "400t*exp(-20t)*u(t)",
     g: "u(t)",
@@ -99,24 +129,41 @@ const SLOW: Case[] = [
 ];
 
 describe.each([
-  { name: "the integral over everything, worked out by hand", off: 0.0005, cases: CLOSED_FORMS },
-  { name: "what is narrow, or far from what is drawn", off: 0.0005, cases: NARROW_OR_FAR_AWAY },
+  {
+    name: "the integral over everything, worked out by hand",
+    off: 0.0005,
+    cases: CLOSED_FORMS,
+  },
+  {
+    name: "what is narrow, or far from what is drawn",
+    off: 0.0005,
+    cases: NARROW_OR_FAR_AWAY,
+  },
   { name: "what fades slowly", off: 0.005, cases: SLOW },
 ])("$name", ({ off, cases }) => {
-  it.each(cases.map((one) => ({ name: nameOf(one), one })))("$name", ({ one }) => {
-    const { from = -2, to = 2, is } = one;
-    const { at, line } = convolved(one).result!;
-    const places = Array.from({ length: 50 }, (_, i) => from + (to - from) * ((i * 0.618) % 1));
-    for (const t of places) expect(abs(at(t) - is(t)), `at ${t}`).toBeLessThanOrEqual(off);
-    for (const { x, y } of line) expect(abs(y - is(x)), `at ${x}`).toBeLessThanOrEqual(off);
-  });
+  it.each(cases.map((one) => ({ name: nameOf(one), one })))(
+    "$name",
+    ({ one }) => {
+      const { from = -2, to = 2, is } = one;
+      const { at, line } = convolved(one).result!;
+      const places = Array.from(
+        { length: 50 },
+        (_, i) => from + (to - from) * ((i * 0.618) % 1),
+      );
+      for (const t of places)
+        expect(abs(at(t) - is(t)), `at ${t}`).toBeLessThanOrEqual(off);
+      for (const { x, y } of line)
+        expect(abs(y - is(x)), `at ${x}`).toBeLessThanOrEqual(off);
+    },
+  );
 });
 
 /** `is` need not hold anywhere but at these places. */
 type AtPlaces = Case & { at: number[] };
 
 const tri = (t: number) => max(0, 1 - abs(t));
-const decay = (t: number) => (t < -0.5 ? 0 : (exp(-2 * max(0, t - 0.5)) - exp(-2 * (t + 0.5))) / 2);
+const decay = (t: number) =>
+  t < -0.5 ? 0 : (exp(-2 * max(0, t - 0.5)) - exp(-2 * (t + 0.5))) / 2;
 
 const SMOOTH: AtPlaces[] = [
   {
@@ -217,7 +264,14 @@ const BESIDE_THE_PLOT: AtPlaces[] = [
     is: (t) => 1 - exp(-t),
     at: [4, 4.5, 5],
   },
-  { f: "u(t)*exp(-t/T)/T", g: "u(t)", from: 40, to: 50, is: () => 1, at: [40, 50] },
+  {
+    f: "u(t)*exp(-t/T)/T",
+    g: "u(t)",
+    from: 40,
+    to: 50,
+    is: () => 1,
+    at: [40, 50],
+  },
   { f: "u(t)", g: "u(t)", from: 9, to: 11, is: (t) => t, at: [9, 10, 11] },
   { f: "rect(t-20)", g: "rect(t+20)", is: tri, at: [-0.5, 0, 0.5] },
   {
@@ -228,7 +282,14 @@ const BESIDE_THE_PLOT: AtPlaces[] = [
     is: () => 0.1,
     at: [0, 0.25],
   },
-  { f: "rect(10t - 1)", g: "rect(t)", from: -100, to: 100, is: () => 0.1, at: [0] },
+  {
+    f: "rect(10t - 1)",
+    g: "rect(t)",
+    from: -100,
+    to: 100,
+    is: () => 0.1,
+    at: [0],
+  },
 ];
 
 describe.each([
@@ -242,12 +303,16 @@ describe.each([
     cases: BESIDE_THE_PLOT,
   },
 ])("$name", ({ cases }) => {
-  it.each(cases.map((one) => ({ name: nameOf(one), one })))("$name", ({ one }) => {
-    const { at, isInT, impulses } = convolved(one).result!;
-    for (const t of one.at) expect(abs(at(t) - one.is(t)), `at ${t}`).toBeLessThanOrEqual(0.0005);
-    expect(isInT).toBe(true);
-    expect(impulses).toEqual([]);
-  });
+  it.each(cases.map((one) => ({ name: nameOf(one), one })))(
+    "$name",
+    ({ one }) => {
+      const { at, isInT, impulses } = convolved(one).result!;
+      for (const t of one.at)
+        expect(abs(at(t) - one.is(t)), `at ${t}`).toBeLessThanOrEqual(0.0005);
+      expect(isInT).toBe(true);
+      expect(impulses).toEqual([]);
+    },
+  );
 });
 
 it.each([
@@ -277,7 +342,13 @@ describe("an impulse puts the other function where it stands, exactly", () => {
       ],
     },
     {
-      functions: { f: "rect(2t)", g: "delta(t) + delta(t-T) + delta(t-2T)", T: 2, from: -1, to: 3 },
+      functions: {
+        f: "rect(2t)",
+        g: "delta(t) + delta(t-T) + delta(t-2T)",
+        T: 2,
+        from: -1,
+        to: 3,
+      },
       at: [
         [0, 1],
         [0.15, 0],
@@ -292,7 +363,12 @@ describe("an impulse puts the other function where it stands, exactly", () => {
       impulses: [{ at: 1.5, weight: 2 }],
     },
     {
-      functions: { f: "delta(t) + delta(t-1)", g: "delta(t) - delta(t-1)", from: -1, to: 3 },
+      functions: {
+        f: "delta(t) + delta(t-1)",
+        g: "delta(t) - delta(t-1)",
+        from: -1,
+        to: 3,
+      },
       impulses: [
         { at: 0, weight: 1 },
         { at: 2, weight: -1 },
@@ -314,7 +390,10 @@ describe("an impulse puts the other function where it stands, exactly", () => {
         [0, 1],
       ],
     },
-    { functions: { f: "delta(t-20)", g: "delta(t+20)" }, impulses: [{ at: 0, weight: 1 }] },
+    {
+      functions: { f: "delta(t-20)", g: "delta(t+20)" },
+      impulses: [{ at: 0, weight: 1 }],
+    },
     {
       functions: { f: "delta(3t)", g: "tri(t)" },
       at: [
@@ -336,7 +415,9 @@ describe("an impulse puts the other function where it stands, exactly", () => {
           expect(Math.abs(result.at(t) - value)).toBeLessThanOrEqual(0.004);
         // Those that cancel each other may be left in with the weight 0
         const found = sumUp(result.impulses);
-        expect(found.map(({ at }) => Number(at.toFixed(6)))).toEqual(impulses.map(({ at }) => at));
+        expect(found.map(({ at }) => Number(at.toFixed(6)))).toEqual(
+          impulses.map(({ at }) => at),
+        );
         for (const [i, { weight }] of impulses.entries())
           expect(found[i].weight).toBeCloseTo(weight, 6);
         expect(result.isInT).toBe(false);
@@ -355,8 +436,13 @@ describe("an impulse puts the other function where it stands, exactly", () => {
   }
 });
 
-const casesOf = (all: [f: string, g: string, others?: Omit<Convolved, "f" | "g">][]) =>
-  all.map(([f, g, others]) => ({ name: nameOf({ f, g, ...others }), one: { f, g, ...others } }));
+const casesOf = (
+  all: [f: string, g: string, others?: Omit<Convolved, "f" | "g">][],
+) =>
+  all.map(([f, g, others]) => ({
+    name: nameOf({ f, g, ...others }),
+    one: { f, g, ...others },
+  }));
 
 describe("whether the integral has a finite value", () => {
   it.each(
@@ -461,6 +547,8 @@ describe("nonsense stays harmless", () => {
     const { from = -2, to = 2 } = one;
     const values = [from, 0, 0.3, to].map((t) => result?.at(t) ?? 0);
     const drawn = result?.line.flatMap(({ x, y }) => [x, y]) ?? [];
-    expect([...values, ...drawn, ...(result?.shows ?? [])].every(Number.isFinite)).toBe(true);
+    expect(
+      [...values, ...drawn, ...(result?.shows ?? [])].every(Number.isFinite),
+    ).toBe(true);
   });
 });

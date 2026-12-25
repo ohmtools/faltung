@@ -48,7 +48,8 @@ export const GUIDE_STEPS: {
   },
   {
     title: { de: "Integrieren", en: "Integrate" },
-    formula: "(f*g)(t) = \\int_{-\\infty}^{\\infty} f(\\tau)\\,g(t-\\tau)\\,\\mathrm d\\tau",
+    formula:
+      "(f*g)(t) = \\int_{-\\infty}^{\\infty} f(\\tau)\\,g(t-\\tau)\\,\\mathrm d\\tau",
     shortFormula: "(f*g)(t) = \\textstyle\\int \\dots\\, \\mathrm d\\tau",
     text: {
       de: "Die Fläche (mit Vorzeichen) ist der Wert der Faltung bei t. Läuft t weiter, entsteht Punkt für Punkt die Kurve (f∗g)(t).",

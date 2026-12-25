@@ -4,7 +4,8 @@ export const EASE = "cubic-bezier(0.2, 0, 0, 1)";
 export const DURATION_IN = 560;
 export const DURATION_OUT = 400;
 
-export const wantsLessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const wantsLessMotion = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const POPUP = "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
 
@@ -16,14 +17,18 @@ let running: ViewTransition | undefined;
  * as `change` returns, in Solid by `flush`.
  */
 export function moveColumns(change: () => void) {
-  if (document.hidden || wantsLessMotion() || !document.startViewTransition) return change();
+  if (document.hidden || wantsLessMotion() || !document.startViewTransition)
+    return change();
   const { dataset } = document.documentElement;
   const transition = document.startViewTransition(change);
   running = transition;
   dataset.transition = "panel";
   // The pictures lie over everything, a popup in the top layer too.
   const onPopup = (event: Event) => {
-    if ((event as ToggleEvent).newState === "open" && (event.target as Element).matches(POPUP))
+    if (
+      (event as ToggleEvent).newState === "open" &&
+      (event.target as Element).matches(POPUP)
+    )
       transition.skipTransition();
   };
   document.addEventListener("beforetoggle", onPopup, true);
@@ -44,12 +49,15 @@ export function slideIn(
   { distance = 24, delay = 0, duration = DURATION_IN }: SlideOptions = {},
 ) {
   if (wantsLessMotion()) return;
-  element.animate([{ opacity: 0, transform: `translateX(${direction * distance}px)` }, {}], {
-    duration,
-    delay,
-    easing: EASE,
-    fill: "backwards",
-  });
+  element.animate(
+    [{ opacity: 0, transform: `translateX(${direction * distance}px)` }, {}],
+    {
+      duration,
+      delay,
+      easing: EASE,
+      fill: "backwards",
+    },
+  );
 }
 
 /** CSS's `cubic-bezier()` as a function from time to progress, both from 0 to 1 */
@@ -74,4 +82,5 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
 export const ease = cubicBezier(0.2, 0, 0, 1);
 
 /** Slow at both ends, for animations that explain something */
-export const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
+export const easeInOut = (x: number) =>
+  x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2;

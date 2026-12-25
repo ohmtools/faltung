@@ -21,7 +21,8 @@ function seriesThrough(values: Float64Array): Float64Array {
   const series = new Float64Array(degree + 1);
   for (let k = 0; k <= degree; k++) {
     let sum = (values[0] + (k % 2 ? -1 : 1) * values[degree]) / 2;
-    for (let j = 1; j < degree; j++) sum += values[j] * COSINES[(j * k * stride) % (2 * DEGREE)];
+    for (let j = 1; j < degree; j++)
+      sum += values[j] * COSINES[(j * k * stride) % (2 * DEGREE)];
     series[k] = (k === 0 || k === degree ? 1 : 2) * (sum / degree);
   }
   return series;
@@ -121,18 +122,34 @@ export function approximate(
     return { ...coarse, values, largest };
   };
 
-  const cell = (given: Pick<Cell, "from" | "to" | "halvings" | "fromBreak" | "toBreak">) => {
+  const cell = (
+    given: Pick<Cell, "from" | "to" | "halvings" | "fromBreak" | "toBreak">,
+  ) => {
     const { from, to } = given;
-    const inside = Math.max(1e-9 * (to - from), 2e-15 * Math.max(Math.abs(from), Math.abs(to)));
+    const inside = Math.max(
+      1e-9 * (to - from),
+      2e-15 * Math.max(Math.abs(from), Math.abs(to)),
+    );
     const [middle, half] = [(from + to) / 2, (to - from) / 2 - inside];
-    return sample({ ...given, middle, half, values: new Float64Array(), largest: 0 }, DEGREE / 2);
+    return sample(
+      { ...given, middle, half, values: new Float64Array(), largest: 0 },
+      DEGREE / 2,
+    );
   };
 
-  const isRightNearBreaks = (piece: Piece, { fromBreak, toBreak }: Cell, tolerance: number) => {
+  const isRightNearBreaks = (
+    piece: Piece,
+    { fromBreak, toBreak }: Cell,
+    tolerance: number,
+  ) => {
     const { from, to } = piece;
-    const isRightAt = (t: number) => Math.abs(valueInPiece(piece, t) - value(t)) <= 4 * tolerance;
+    const isRightAt = (t: number) =>
+      Math.abs(valueInPiece(piece, t) - value(t)) <= 4 * tolerance;
     for (let near = (to - from) / 8; near > 1e-6 * (to - from); near /= 8)
-      if ((fromBreak && !isRightAt(from + near)) || (toBreak && !isRightAt(to - near)))
+      if (
+        (fromBreak && !isRightAt(from + near)) ||
+        (toBreak && !isRightAt(to - near))
+      )
         return false;
     return true;
   };
@@ -143,23 +160,38 @@ export function approximate(
     const tolerance = off(sampled.largest, to - from, largestOfAll);
     const series = seriesThrough(sampled.values);
     const degree = series.length - 1;
-    if (!(Math.abs(series[degree]) + Math.abs(series[degree - 1]) <= tolerance)) return null;
+    if (!(Math.abs(series[degree]) + Math.abs(series[degree - 1]) <= tolerance))
+      return null;
     let length = series.length;
     for (let left = tolerance / 4; length > 1; length--) {
       left -= Math.abs(series[length - 1]);
       if (left < 0) break;
     }
-    const piece = { from, to, middle, half, series: series.slice(0, length), isClose: true };
+    const piece = {
+      from,
+      to,
+      middle,
+      half,
+      series: series.slice(0, length),
+      isClose: true,
+    };
     return isRightNearBreaks(piece, sampled, tolerance) ? piece : null;
   };
 
   const pieces: Piece[] = [];
   let isDone = true;
-  let cells = breaks
-    .slice(1)
-    .map((to, i) => cell({ from: breaks[i], to, halvings: 0, fromBreak: true, toBreak: true }));
+  let cells = breaks.slice(1).map((to, i) =>
+    cell({
+      from: breaks[i],
+      to,
+      halvings: 0,
+      fromBreak: true,
+      toBreak: true,
+    }),
+  );
   while (cells.length) {
-    for (const { largest } of cells) largestOfAll = Math.max(largestOfAll, largest);
+    for (const { largest } of cells)
+      largestOfAll = Math.max(largestOfAll, largest);
     const isFull = pieces.length + 2 * cells.length > most;
     cells = cells.flatMap((coarse) => {
       let piece = fitted(coarse);

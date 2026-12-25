@@ -1,5 +1,10 @@
 import { createRAF } from "@solid-primitives/raf";
-import { type Accessor, createEffect, createMemo, createSignal } from "solid-js";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from "solid-js";
 
 import { DURATION_IN, wantsLessMotion } from "~/lib/ohmtools/motion";
 
@@ -36,7 +41,10 @@ export type Player = {
   /** Plays from the start, with less motion only goes there */
   startAnew: () => void;
   /** What a key does; false if it means nothing here */
-  press: (key: string, options?: { shiftKey?: boolean; ms?: number }) => boolean;
+  press: (
+    key: string,
+    options?: { shiftKey?: boolean; ms?: number },
+  ) => boolean;
 };
 
 export function createPlayer(options: {
@@ -63,7 +71,8 @@ export function createPlayer(options: {
   const [, start, stop] = createRAF((now) => {
     const passed = Math.min(now - (before ?? now), LONGEST_FRAME);
     before = now;
-    const next = t() + (width() * passed * speed()) / (1000 * SECONDS_FOR_THE_RANGE);
+    const next =
+      t() + (width() * passed * speed()) / (1000 * SECONDS_FOR_THE_RANGE);
     setPlace({ t: next > range().to ? range().from : next, in: range() });
   });
   const isRunning = createMemo(() => isPlaying() && options.isInSight());

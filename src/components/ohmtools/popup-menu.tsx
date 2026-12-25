@@ -2,13 +2,19 @@
 import { type ComponentProps, Dynamic } from "@solidjs/web";
 import { late } from "~/lib/ohmtools/late";
 import type { MenuProps } from "./popup-menu-parts";
-import { createTrigger, type OpenState, type PopupTrigger } from "./popup-trigger";
+import {
+  createTrigger,
+  type OpenState,
+  type PopupTrigger,
+} from "./popup-trigger";
 
 type Parts = typeof import("./popup-menu-parts");
 const parts = late(() => import("./popup-menu-parts"));
 
 /** What can be done with something. Choosing an entry runs it and closes the menu. */
-export function PopupMenu(props: OpenState & MenuProps & { trigger: PopupTrigger }) {
+export function PopupMenu(
+  props: OpenState & MenuProps & { trigger: PopupTrigger },
+) {
   const { trigger, late } = createTrigger(props, "menu");
   return (
     <>
@@ -27,7 +33,9 @@ export const PopupGroup = (props: ComponentProps<Parts["PopupGroup"]>) => (
   <Dynamic component={parts()?.PopupGroup} {...props} />
 );
 
-export const PopupSeparator = () => <Dynamic component={parts()?.PopupSeparator} />;
+export const PopupSeparator = () => (
+  <Dynamic component={parts()?.PopupSeparator} />
+);
 
 /** One choice among `PopupOption`s: the picked one has a tick, and the menu opens at it. */
 export const PopupChoice = (props: ComponentProps<Parts["PopupChoice"]>) => (

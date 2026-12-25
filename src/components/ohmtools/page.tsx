@@ -35,7 +35,9 @@ export function Page(props: {
         onBack={() => (props.onBack ?? props.onClose)()}
         actions={props.actions}
       />
-      <PageContent inSubView={props.onBack !== undefined}>{props.children}</PageContent>
+      <PageContent inSubView={props.onBack !== undefined}>
+        {props.children}
+      </PageContent>
     </Cover>
   );
 }
@@ -64,12 +66,16 @@ export function PageHeader(props: {
         </Button>
       </Show>
       <div class="min-w-0 flex-1">
-        <h2 class="truncate text-base leading-6 font-semibold">{props.title}</h2>
+        <h2 class="truncate text-base leading-6 font-semibold">
+          {props.title}
+        </h2>
         <Show when={props.subtitle}>
           <p class="truncate text-xs text-muted-foreground">{props.subtitle}</p>
         </Show>
       </div>
-      <div class="-mr-2 flex items-center gap-2 empty:hidden">{props.actions}</div>
+      <div class="-mr-2 flex items-center gap-2 empty:hidden">
+        {props.actions}
+      </div>
     </div>
   );
 }
@@ -94,7 +100,11 @@ export function PageContent(props: {
   createEffect(
     () => ({ isSub: isSub(), main: main() }),
     ({ isSub, main }, before) => {
-      if (element && before && (isSub !== before.isSub || main.of !== before.main.of))
+      if (
+        element &&
+        before &&
+        (isSub !== before.isSub || main.of !== before.main.of)
+      )
         element.scrollTop = isSub ? 0 : main.top;
     },
   );

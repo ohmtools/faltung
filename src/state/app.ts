@@ -28,7 +28,8 @@ export function createApp() {
   const player = createPlayer({
     range: functions.drawn,
     start: startOf(readFields(fieldsInAddress()).right),
-    isInSight: () => page() === "animator" && !(settings.open() && step() !== "wide"),
+    isInSight: () =>
+      page() === "animator" && !(settings.open() && step() !== "wide"),
   });
 
   /** Plays it from the start */

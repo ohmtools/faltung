@@ -25,24 +25,36 @@ export const misplaced = (page: Page, { covered = false } = {}) =>
     ({ covered, FORMULA }) => {
       const problems = new Set<string>();
       const { documentElement: root } = document;
-      if (root.scrollWidth > innerWidth) problems.add(`the page is ${root.scrollWidth}px wide`);
-      if (root.scrollHeight > innerHeight) problems.add(`the page is ${root.scrollHeight}px tall`);
+      if (root.scrollWidth > innerWidth)
+        problems.add(`the page is ${root.scrollWidth}px wide`);
+      if (root.scrollHeight > innerHeight)
+        problems.add(`the page is ${root.scrollHeight}px tall`);
       if (scrollX || scrollY) problems.add("the page has scrolled");
 
       const shown = (element: Element) => {
-        if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+        if (
+          !element.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          })
+        )
           return false;
         for (let one: Element | null = element; one; one = one.parentElement) {
           const { width, height } = one.getBoundingClientRect();
           const forScreenReaders = width <= 1 && height <= 1;
-          if (forScreenReaders && getComputedStyle(one).overflow !== "visible") return false;
+          if (forScreenReaders && getComputedStyle(one).overflow !== "visible")
+            return false;
         }
         return true;
       };
       for (const box of document.body.querySelectorAll("*")) {
         const { overflowX, overflowY } = getComputedStyle(box);
-        const goesDown = /auto|scroll/.test(overflowY) && box.scrollHeight > box.clientHeight + 1;
-        const goesAcross = /auto|scroll/.test(overflowX) && box.scrollWidth > box.clientWidth + 1;
+        const goesDown =
+          /auto|scroll/.test(overflowY) &&
+          box.scrollHeight > box.clientHeight + 1;
+        const goesAcross =
+          /auto|scroll/.test(overflowX) &&
+          box.scrollWidth > box.clientWidth + 1;
         if (goesDown && goesAcross && shown(box))
           problems.add("a region scrolls in both directions");
       }
@@ -59,34 +71,57 @@ export const misplaced = (page: Page, { covered = false } = {}) =>
           around && around !== root;
           around = around.parentElement
         ) {
-          const { overflowX, overflowY, textOverflow } = getComputedStyle(around);
+          const { overflowX, overflowY, textOverflow } =
+            getComputedStyle(around);
           const edge = around.getBoundingClientRect();
           if (/auto|scroll/.test(overflowX)) ({ left, right } = edge);
-          else if (overflowX !== "visible" && (left < edge.left - 1 || right > edge.right + 1)) {
-            problems.add(`"${text}" is ${textOverflow === "ellipsis" ? "shortened" : "cut off"}`);
+          else if (
+            overflowX !== "visible" &&
+            (left < edge.left - 1 || right > edge.right + 1)
+          ) {
+            problems.add(
+              `"${text}" is ${textOverflow === "ellipsis" ? "shortened" : "cut off"}`,
+            );
             ({ left, right } = edge);
           }
           if (/auto|scroll/.test(overflowY)) ({ top, bottom } = edge);
-          else if (overflowY !== "visible" && (top < edge.top - 1 || bottom > edge.bottom + 1)) {
+          else if (
+            overflowY !== "visible" &&
+            (top < edge.top - 1 || bottom > edge.bottom + 1)
+          ) {
             problems.add(`"${text}" is cut off above or below`);
             ({ top, bottom } = edge);
           }
           if (escapesClipping(around)) break;
         }
-        if (left < -1 || right > innerWidth + 1 || top < -1 || bottom > innerHeight + 1)
+        if (
+          left < -1 ||
+          right > innerWidth + 1 ||
+          top < -1 ||
+          bottom > innerHeight + 1
+        )
           problems.add(`"${text}" leaves the window`);
       };
-      const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const texts = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+      );
       while (texts.nextNode()) {
         const text = texts.currentNode.nodeValue!.trim();
         const parent = texts.currentNode.parentElement!;
-        if (!text || parent.closest(`script, style, ${FORMULA}`) || !shown(parent)) continue;
+        if (
+          !text ||
+          parent.closest(`script, style, ${FORMULA}`) ||
+          !shown(parent)
+        )
+          continue;
         const range = document.createRange();
         range.selectNodeContents(texts.currentNode);
         checkPlace(text, parent, range.getBoundingClientRect());
       }
       for (const formula of document.querySelectorAll(FORMULA)) {
-        if (formula.parentElement!.closest(FORMULA) || !shown(formula)) continue;
+        if (formula.parentElement!.closest(FORMULA) || !shown(formula))
+          continue;
         checkPlace(
           formula.textContent!.trim(),
           formula.parentElement!,
@@ -97,15 +132,22 @@ export const misplaced = (page: Page, { covered = false } = {}) =>
       if (covered) return [...problems];
       const scroller = (element: Element) => {
         let box = element.parentElement;
-        while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+        while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY))
+          box = box.parentElement;
         return box;
       };
       const controls = [
-        ...document.querySelectorAll("a[href], button, input, textarea, [role=tab], [role=slider]"),
+        ...document.querySelectorAll(
+          "a[href], button, input, textarea, [role=tab], [role=slider]",
+        ),
       ].filter(shown);
       const places = controls.map((control) => ({
         control,
-        name: (control.getAttribute("aria-label") || control.textContent || control.id).trim(),
+        name: (
+          control.getAttribute("aria-label") ||
+          control.textContent ||
+          control.id
+        ).trim(),
         box: control.getBoundingClientRect(),
         within: scroller(control),
       }));
@@ -117,9 +159,14 @@ export const misplaced = (page: Page, { covered = false } = {}) =>
             b.control.contains(a.control)
           )
             continue;
-          const across = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
-          const down = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
-          if (across > 1 && down > 1) problems.add(`"${b.name}" lies on "${a.name}"`);
+          const across =
+            Math.min(a.box.right, b.box.right) -
+            Math.max(a.box.left, b.box.left);
+          const down =
+            Math.min(a.box.bottom, b.box.bottom) -
+            Math.max(a.box.top, b.box.top);
+          if (across > 1 && down > 1)
+            problems.add(`"${b.name}" lies on "${a.name}"`);
         }
       return [...problems];
     },
@@ -130,7 +177,9 @@ export const misplaced = (page: Page, { covered = false } = {}) =>
 export const offStyle = (page: Page) =>
   page.evaluate((FORMULA) => {
     const problems = new Set<string>();
-    const pixel = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
+    const pixel = new OffscreenCanvas(1, 1).getContext("2d", {
+      willReadFrequently: true,
+    })!;
     const paints = (colour: string) => {
       pixel.clearRect(0, 0, 1, 1);
       pixel.fillStyle = colour;
@@ -139,9 +188,19 @@ export const offStyle = (page: Page) =>
     };
     for (const element of document.body.querySelectorAll("*")) {
       if (element.closest(`script, style, ${FORMULA}`)) continue;
-      if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      if (
+        !element.checkVisibility({
+          opacityProperty: true,
+          visibilityProperty: true,
+        })
+      )
+        continue;
       const style = getComputedStyle(element);
-      const text = (element.getAttribute("aria-label") ?? element.textContent ?? "").trim();
+      const text = (
+        element.getAttribute("aria-label") ??
+        element.textContent ??
+        ""
+      ).trim();
       const what = `<${element.localName}> "${text.slice(0, 40)}"`;
 
       const hasText = [...element.childNodes].some(
@@ -150,19 +209,25 @@ export const offStyle = (page: Page) =>
       if (hasText || element.matches("input, textarea")) {
         if (!["12px", "14px", "16px"].includes(style.fontSize))
           problems.add(`${what} is set in ${style.fontSize}`);
-        if (style.textTransform !== "none") problems.add(`${what} is ${style.textTransform}`);
+        if (style.textTransform !== "none")
+          problems.add(`${what} is ${style.textTransform}`);
         // A letter in a text looks as it does in a formula
         if (!/^"?(Geist|KaTeX)/.test(style.fontFamily))
           problems.add(`${what} is set in ${style.fontFamily}`);
       }
 
-      const { left, right, top, bottom, width, height } = element.getBoundingClientRect();
+      const { left, right, top, bottom, width, height } =
+        element.getBoundingClientRect();
       const isLine = width < 4 || height < 4;
-      const isClipped = getComputedStyle(element.parentElement!).overflow !== "visible";
+      const isClipped =
+        getComputedStyle(element.parentElement!).overflow !== "visible";
       const framed = (["Top", "Right", "Bottom", "Left"] as const).every(
-        (side) => parseFloat(style[`border${side}Width`]) && paints(style[`border${side}Color`]),
+        (side) =>
+          parseFloat(style[`border${side}Width`]) &&
+          paints(style[`border${side}Color`]),
       );
-      if (isLine || isClipped || !(framed || paints(style.backgroundColor))) continue;
+      if (isLine || isClipped || !(framed || paints(style.backgroundColor)))
+        continue;
       const [atLeft, atRight] = [left <= 0, right >= innerWidth];
       const [atTop, atBottom] = [top <= 0, bottom >= innerHeight];
       const sharp = [
@@ -178,7 +243,9 @@ export const offStyle = (page: Page) =>
 
 /** What axe finds, as "rule: element, message" */
 export async function violations(page: Page) {
-  const menu = page.locator("[role=menu], [role=listbox]").filter({ visible: true });
+  const menu = page
+    .locator("[role=menu], [role=listbox]")
+    .filter({ visible: true });
   const rules = {
     "target-size": { enabled: true },
     // Has a test of its own
@@ -190,11 +257,15 @@ export async function violations(page: Page) {
 }
 
 /** What a screen reader cannot jump to, because it lies in no landmark */
-export const outsideOfLandmarks = (page: Page) => found(page, { runOnly: ["region"] });
+export const outsideOfLandmarks = (page: Page) =>
+  found(page, { runOnly: ["region"] });
 
 async function found(page: Page, options: RunOptions) {
   // In the page itself, not in a second one: that takes half as long
-  const { violations } = await new AxeBuilder({ page }).setLegacyMode().options(options).analyze();
+  const { violations } = await new AxeBuilder({ page })
+    .setLegacyMode()
+    .options(options)
+    .analyze();
   return violations.flatMap(({ id, nodes }) =>
     nodes.map(({ html, any, failureSummary }) =>
       [id, html.slice(0, 160), any[0]?.message ?? failureSummary].join(": "),

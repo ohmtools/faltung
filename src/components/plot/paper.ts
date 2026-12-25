@@ -1,7 +1,15 @@
-import { makeMediaQueryListener, usePrefersDark } from "@solid-primitives/media";
+import {
+  makeMediaQueryListener,
+  usePrefersDark,
+} from "@solid-primitives/media";
 import { createResizeObserver } from "@solid-primitives/resize-observer";
 import { isServer } from "@solidjs/web";
-import { type Accessor, createEffect, createMemo, createSignal } from "solid-js";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from "solid-js";
 
 const TOKENS = {
   grid: "--grid",
@@ -32,13 +40,18 @@ export type Paper = {
 
 const coloursOf = (style: CSSStyleDeclaration) =>
   Object.fromEntries(
-    Object.entries(TOKENS).map(([name, token]) => [name, style.getPropertyValue(token)]),
+    Object.entries(TOKENS).map(([name, token]) => [
+      name,
+      style.getPropertyValue(token),
+    ]),
   ) as Paper["colours"];
 
 function createDensity() {
   const [density, setDensity] = createSignal(isServer ? 1 : devicePixelRatio);
   createEffect(density, (now) =>
-    makeMediaQueryListener(`(resolution: ${now}dppx)`, () => setDensity(devicePixelRatio)),
+    makeMediaQueryListener(`(resolution: ${now}dppx)`, () =>
+      setDensity(devicePixelRatio),
+    ),
   );
   return density;
 }
@@ -68,7 +81,16 @@ export function createPaper(canvas: Accessor<HTMLCanvasElement | undefined>) {
       return context.measureText(text).width;
     };
     const colours = coloursOf(style);
-    return { canvas: element, context, width, height, density: density(), colours, font, widthOf };
+    return {
+      canvas: element,
+      context,
+      width,
+      height,
+      density: density(),
+      colours,
+      font,
+      widthOf,
+    };
   });
   // A canvas neither waits for a web font nor is drawn anew with it, and WebKit does not tell when it is there.
   const font = createMemo(() => paper()?.font);
@@ -84,7 +106,10 @@ export function createPaper(canvas: Accessor<HTMLCanvasElement | undefined>) {
 
 /** Clears the paper, which is as large as whole pixels of the screen allow: else the browser would blur it */
 export function begin({ canvas, context, width, height, density }: Paper) {
-  const [across, down] = [Math.round(width * density), Math.round(height * density)];
+  const [across, down] = [
+    Math.round(width * density),
+    Math.round(height * density),
+  ];
   if (canvas.width !== across || canvas.height !== down) {
     canvas.width = across;
     canvas.height = down;

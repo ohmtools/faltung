@@ -13,9 +13,14 @@ export const withPanel = <Key>(open: readonly Key[], panel: Key, room: Room) =>
 export const withoutPanel = <Key>(open: readonly Key[], panel: Key) =>
   open.includes(panel) ? open.filter((one) => one !== panel) : open;
 
-export const movesColumns = <Key>(step: Step, before: readonly Key[], after: readonly Key[]) =>
+export const movesColumns = <Key>(
+  step: Step,
+  before: readonly Key[],
+  after: readonly Key[],
+) =>
   step === "wide" &&
-  (before.length !== after.length || before.some((panel, i) => panel !== after[i]));
+  (before.length !== after.length ||
+    before.some((panel, i) => panel !== after[i]));
 
 export type AreaPlace<Section> = {
   readonly open: boolean;
@@ -28,7 +33,11 @@ export type AreaPlace<Section> = {
 export const reopened = <Section>(
   { seen }: AreaPlace<Section>,
   step: Step,
-): AreaPlace<Section> => ({ open: true, section: step === "wide" ? seen : undefined, seen });
+): AreaPlace<Section> => ({
+  open: true,
+  section: step === "wide" ? seen : undefined,
+  seen,
+});
 
 export const inSection = <Section>(section: Section): AreaPlace<Section> => ({
   open: true,
@@ -36,12 +45,17 @@ export const inSection = <Section>(section: Section): AreaPlace<Section> => ({
   seen: section,
 });
 
-export const inList = <Section>({ open, seen }: AreaPlace<Section>): AreaPlace<Section> => ({
+export const inList = <Section>({
+  open,
+  seen,
+}: AreaPlace<Section>): AreaPlace<Section> => ({
   open,
   seen,
 });
 
-export const closedArea = <Section>(place: AreaPlace<Section>): AreaPlace<Section> => ({
+export const closedArea = <Section>(
+  place: AreaPlace<Section>,
+): AreaPlace<Section> => ({
   ...place,
   open: false,
 });
@@ -50,9 +64,16 @@ export const closedArea = <Section>(place: AreaPlace<Section>): AreaPlace<Sectio
 export type Column = { readonly min: number; readonly asks: number };
 
 /** `sized` is the column the person made wider or narrower last: it has its width before the other. */
-type Beside = { other?: Column | undefined; sized?: Column | undefined; room: number };
+type Beside = {
+  other?: Column | undefined;
+  sized?: Column | undefined;
+  room: number;
+};
 
-export function shownWidth(column: Column, { other, sized, room }: Beside): number {
+export function shownWidth(
+  column: Column,
+  { other, sized, room }: Beside,
+): number {
   const together = column.asks + (other?.asks ?? 0);
   const share =
     !other || together <= room || sized === column
@@ -60,7 +81,9 @@ export function shownWidth(column: Column, { other, sized, room }: Beside): numb
       : sized === other
         ? room - other.asks
         : (room * column.asks) / together;
-  return Math.floor(Math.max(column.min, Math.min(share, room - (other?.min ?? 0))));
+  return Math.floor(
+    Math.max(column.min, Math.min(share, room - (other?.min ?? 0))),
+  );
 }
 
 export function sizedTo(
@@ -68,10 +91,15 @@ export function sizedTo(
   { min, max }: { min: number; max: number },
   { other, room }: Omit<Beside, "sized">,
 ): number {
-  return Math.floor(Math.max(min, Math.min(Math.round(width), max, room - (other?.min ?? 0))));
+  return Math.floor(
+    Math.max(min, Math.min(Math.round(width), max, room - (other?.min ?? 0))),
+  );
 }
 
-type Key = Pick<KeyboardEvent, "key" | "shiftKey" | "altKey" | "ctrlKey" | "metaKey">;
+type Key = Pick<
+  KeyboardEvent,
+  "key" | "shiftKey" | "altKey" | "ctrlKey" | "metaKey"
+>;
 
 /** A column stands at the right of the content: it grows to the left. */
 export function widthByKey(

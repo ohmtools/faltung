@@ -44,7 +44,8 @@ describe("a random formula", () => {
     for (let i = 0; i < 2000; i++) {
       const formula = randomFormula(random, ["delta", "δ", "dirac"]);
       const { tree, problem } = readFormula(formula);
-      if (problem) expect(problem, formula).toEqual({ kind: "impulse-out-of-place" });
+      if (problem)
+        expect(problem, formula).toEqual({ kind: "impulse-out-of-place" });
       else {
         if (hasImpulse(tree)) good++;
         expectToBeRight(formula, tree);

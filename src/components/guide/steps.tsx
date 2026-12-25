@@ -19,7 +19,9 @@ function Progress() {
 const Explanation = (props: { step: number }) => (
   <>
     <p>{inLanguage(GUIDE_STEPS[props.step].text)}</p>
-    <p class="text-xs text-muted-foreground">{inLanguage(GUIDE_STEPS[props.step].hint)}</p>
+    <p class="text-xs text-muted-foreground">
+      {inLanguage(GUIDE_STEPS[props.step].hint)}
+    </p>
   </>
 );
 
@@ -52,12 +54,18 @@ export function StepList(props: { explanation: Ref }) {
                   <span class="flex min-w-0 flex-col">
                     {inLanguage(step.title)}
                     <span class="min-h-5 font-normal text-muted-foreground">
-                      <Formula tex={step.shortFormula} source={step.shortFormula} />
+                      <Formula
+                        tex={step.shortFormula}
+                        source={step.shortFormula}
+                      />
                     </span>
                   </span>
                 </Button>
                 <Show when={isCurrent()}>
-                  <div ref={props.explanation} class="flex flex-col gap-2 pt-1 pr-2.5 pb-3 pl-11.5">
+                  <div
+                    ref={props.explanation}
+                    class="flex flex-col gap-2 pt-1 pr-2.5 pb-3 pl-11.5"
+                  >
                     <Explanation step={i()} />
                   </div>
                 </Show>
@@ -80,7 +88,10 @@ export function CurrentStep(props: { ref: Ref }) {
         <Repeat count={GUIDE_STEPS.length}>
           {(i) => (
             <div
-              class={["h-1 flex-1 rounded-full", i <= guide.step() ? "bg-primary" : "bg-muted"]}
+              class={[
+                "h-1 flex-1 rounded-full",
+                i <= guide.step() ? "bg-primary" : "bg-muted",
+              ]}
             />
           )}
         </Repeat>

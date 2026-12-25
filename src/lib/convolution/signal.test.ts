@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { Impulse } from ".";
 import { signalOf } from "./testing";
 
-const impulsesOf = (text: string, T = 1) => signalOf(text, T)?.impulsesIn(-3 * T, 3 * T);
+const impulsesOf = (text: string, T = 1) =>
+  signalOf(text, T)?.impulsesIn(-3 * T, 3 * T);
 
 describe("impulses", () => {
   const expectImpulses = (text: string, expected: Impulse[], T?: number) => {
@@ -19,8 +20,14 @@ describe("impulses", () => {
     ["delta(exp(t)-1)", [{ at: 0, weight: 1 }]],
     ["delta(ln(t))", [{ at: 1, weight: 1 }]],
     ["delta(sqrt(t)-1)", [{ at: 1, weight: 2 }]],
-    ["delta(t^2-1e-6)", [-1, 1].map((side) => ({ at: side * 1e-3, weight: 500 }))],
-    ["t>0 ? delta(t-1) : 2delta(t+1)", [-1, 1].map((at) => ({ at, weight: at < 0 ? 2 : 1 }))],
+    [
+      "delta(t^2-1e-6)",
+      [-1, 1].map((side) => ({ at: side * 1e-3, weight: 500 })),
+    ],
+    [
+      "t>0 ? delta(t-1) : 2delta(t+1)",
+      [-1, 1].map((at) => ({ at, weight: at < 0 ? 2 : 1 })),
+    ],
     ["t>0 ? 0 : delta(t-1)", []],
     // a function that jumps where the impulse stands, though neither place can be written down exactly
     ["rect(t-0.2)*delta(t-0.7)", [{ at: 0.7, weight: 0.5 }]],
@@ -87,7 +94,10 @@ describe("impulses", () => {
       name: "stand at every zero of the argument",
       cases: [
         ["delta(t^2 - 1)", [...one(-1, 1 / 2), ...one(1, 1 / 2)]],
-        ["delta(sin(pi t))*rect(t/3)", [-1, 0, 1].flatMap((at) => one(at, 1 / Math.PI))],
+        [
+          "delta(sin(pi t))*rect(t/3)",
+          [-1, 0, 1].flatMap((at) => one(at, 1 / Math.PI)),
+        ],
       ],
     },
   ])("$name", ({ cases }) => {
@@ -102,12 +112,17 @@ describe("impulses", () => {
     "delta(rect(t)-1)",
     "delta(floor(t))",
     "delta(0t)",
-  ])("%s means nothing: it rests at 0", (text) => expect(signalOf(text)).toBeNull());
+  ])("%s means nothing: it rests at 0", (text) =>
+    expect(signalOf(text)).toBeNull(),
+  );
 });
 
 describe("breaks", () => {
   it.each<[string, number[]]>([
-    ["rect(t^2-1)", [-Math.sqrt(1.5), -Math.sqrt(0.5), 0, Math.sqrt(0.5), Math.sqrt(1.5)]],
+    [
+      "rect(t^2-1)",
+      [-Math.sqrt(1.5), -Math.sqrt(0.5), 0, Math.sqrt(0.5), Math.sqrt(1.5)],
+    ],
     ["abs(sin(pi t))", [-3, -2, -1, 0, 1, 2, 3]],
     ["rect(1000(t-2))", [0, 1.9995, 2, 2.0005]],
     ["max(t, 1)", [0, 1]],
@@ -115,6 +130,7 @@ describe("breaks", () => {
   ])("of %s", (text, expected) => {
     const found = signalOf(text)!.breaksIn(-3, 3);
     expect(found).toHaveLength(expected.length);
-    for (const [i, at] of expected.entries()) expect(found[i]).toBeCloseTo(at, 9);
+    for (const [i, at] of expected.entries())
+      expect(found[i]).toBeCloseTo(at, 9);
   });
 });

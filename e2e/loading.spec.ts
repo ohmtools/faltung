@@ -8,7 +8,8 @@ import { expect, m, test } from "./app";
 const MOST_KB = 353;
 
 const isKatex = (code: string) => code.includes("KaTeX parse error");
-const isItsStyle = (code: string) => /font-family:\s*"?KaTeX/.test(code) && !/Geist/.test(code);
+const isItsStyle = (code: string) =>
+  /font-family:\s*"?KaTeX/.test(code) && !/Geist/.test(code);
 
 test("what the plot needs is small", async ({ app, page }) => {
   const sizes: Promise<[string, number]>[] = [];
@@ -35,7 +36,8 @@ test("what the plot needs is small", async ({ app, page }) => {
 const insteadOfKatex = (page: Page, answer: () => Promise<"abort" | "go on">) =>
   page.route("**/*.js", async (route) => {
     const response = await route.fetch();
-    if (isKatex(await response.text()) && (await answer()) === "abort") await route.abort();
+    if (isKatex(await response.text()) && (await answer()) === "abort")
+      await route.abort();
     else await route.fulfill({ response });
   });
 

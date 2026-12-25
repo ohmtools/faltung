@@ -17,15 +17,20 @@ describe("on wide screens", () => {
     open();
     await expect.element(field(/^f\(t\)/)).toHaveAccessibleDescription(/rect/);
     await field(/^f\(t\)/).fill("foo(t)");
-    await expect.element(field(/^f\(t\)/)).toHaveAccessibleDescription("Unknown function: foo");
+    await expect
+      .element(field(/^f\(t\)/))
+      .toHaveAccessibleDescription("Unknown function: foo");
     await field("T").fill("0");
-    await expect.element(field("T")).toHaveAccessibleDescription("T must be greater than 0.");
+    await expect
+      .element(field("T"))
+      .toHaveAccessibleDescription("T must be greater than 0.");
     await expect.element(field(/^From/)).not.toHaveAccessibleDescription();
   });
 
   it("the fields of numbers are small, the functions have the rest", () => {
     open();
-    const widthOf = (name: RegExp | string) => field(name).element().getBoundingClientRect().width;
+    const widthOf = (name: RegExp | string) =>
+      field(name).element().getBoundingClientRect().width;
     expect(["T", /^From/, /^To/].map(widthOf)).toEqual([64, 64, 64]);
     expect(widthOf(/^f\(t\)/)).toBeGreaterThan(200);
   });
@@ -34,7 +39,9 @@ describe("on wide screens", () => {
     const { change } = open();
     for (const example of EXAMPLES.slice(0, 3)) {
       change(({ show }) => show(example));
-      await expect.element(page.getByRole("heading", { name: example.name.en })).toBeVisible();
+      await expect
+        .element(page.getByRole("heading", { name: example.name.en }))
+        .toBeVisible();
     }
     await field(/^f\(t\)/).fill("2 rect(t/T)");
     const name = "f(t) = 2 rect(t/T), g(t) = u(t)*exp(-2t/T)";
@@ -50,10 +57,16 @@ it.each([
   open();
   if (size === PHONE) await page.getByRole("button", { name: "Edit" }).click();
   await field(/^g\(t\)/).fill("foo(t)");
-  await expect.element(field(/^g\(t\)/)).toHaveAccessibleDescription("Unknown function: foo");
+  await expect
+    .element(field(/^g\(t\)/))
+    .toHaveAccessibleDescription("Unknown function: foo");
   await new Promise((resolve) => setTimeout(resolve, 300));
-  const said = [...document.querySelectorAll("[aria-live=polite], [aria-live=assertive]")].filter(
-    (region) => !region.closest("[inert], [aria-hidden=true]") && /foo/.test(region.textContent),
+  const said = [
+    ...document.querySelectorAll("[aria-live=polite], [aria-live=assertive]"),
+  ].filter(
+    (region) =>
+      !region.closest("[inert], [aria-hidden=true]") &&
+      /foo/.test(region.textContent),
   );
   expect(said).toHaveLength(1);
 });
@@ -69,8 +82,13 @@ it("the function reference hangs at its button, which has a tooltip, too", async
   await button.click();
   await expect.element(page.getByRole("dialog")).toBeVisible();
   const boxOf = (one: Locator) => one.element().getBoundingClientRect();
-  await expect.poll(() => boxOf(page.getByRole("dialog")).top - boxOf(button).bottom).toBe(4);
-  expect(boxOf(page.getByRole("dialog")).right).toBeCloseTo(boxOf(button).right, 0);
+  await expect
+    .poll(() => boxOf(page.getByRole("dialog")).top - boxOf(button).bottom)
+    .toBe(4);
+  expect(boxOf(page.getByRole("dialog")).right).toBeCloseTo(
+    boxOf(button).right,
+    0,
+  );
 });
 
 const [start] = EXAMPLES;
@@ -78,19 +96,27 @@ it.each([
   { from: start, to: { ...start, f: "tri(t/T)" } },
   { from: start, to: { ...start, f: "1", g: "1" } },
   { from: { ...start, f: "foo", from: 3 }, to: start },
-])("what goes while the next page loads is no mistake: $from.f to $to.f", async ({ from, to }) => {
-  const { change } = open();
-  change(({ functions }) => functions.setExample(from));
-  await expect.element(field(/^f\(t\)/)).toHaveValue(from.f);
-  change(({ setPage }) => setPage("guide"));
-  change(({ functions }) => functions.setExample(to));
-  await expect.element(page.getByText("The guide")).toBeVisible();
-});
+])(
+  "what goes while the next page loads is no mistake: $from.f to $to.f",
+  async ({ from, to }) => {
+    const { change } = open();
+    change(({ functions }) => functions.setExample(from));
+    await expect.element(field(/^f\(t\)/)).toHaveValue(from.f);
+    change(({ setPage }) => setPage("guide"));
+    change(({ functions }) => functions.setExample(to));
+    await expect.element(page.getByText("The guide")).toBeVisible();
+  },
+);
 
 describe("keys", () => {
   const press = (key: string, repeat = false) =>
     document.activeElement!.dispatchEvent(
-      new KeyboardEvent("keydown", { key, repeat, bubbles: true, cancelable: true }),
+      new KeyboardEvent("keydown", {
+        key,
+        repeat,
+        bubbles: true,
+        cancelable: true,
+      }),
     );
 
   it("a held Space changes between playing and pausing once, a held arrow goes on", async () => {
@@ -139,8 +165,13 @@ it.each([
     const changed = new Set<string>();
     const observer = new MutationObserver((records) => {
       for (const { target, attributeName } of records) {
-        const element = target instanceof Element ? target : target.parentElement!;
-        changed.add(attributeName ?? element.closest("p")?.textContent.replace(/=.*/, "=") ?? "?");
+        const element =
+          target instanceof Element ? target : target.parentElement!;
+        changed.add(
+          attributeName ??
+            element.closest("p")?.textContent.replace(/=.*/, "=") ??
+            "?",
+        );
       }
     });
     observer.observe(document.body, {
@@ -151,12 +182,17 @@ it.each([
     });
     const { artifact } = await captureArtifact(
       () => {
-        for (let i = 1; i <= 10; i++) change(({ player }) => player.setT(i / 100));
+        for (let i = 1; i <= 10; i++)
+          change(({ player }) => player.setT(i / 100));
       },
       { scenario: "t-runs" },
     );
     observer.disconnect();
-    expect([...changed].sort()).toEqual(["(f∗g)(t) =", "aria-valuetext", "t ="]);
+    expect([...changed].sort()).toEqual([
+      "(f∗g)(t) =",
+      "aria-valuetext",
+      "t =",
+    ]);
     expect(artifact).toHaveNoDiagnostics();
     // t, the drawing of the plot, that of the timeline, its slider and the two values
     expect(artifact).toStayWithinRerunBudget(6 * 10);

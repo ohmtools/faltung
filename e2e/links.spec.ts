@@ -1,6 +1,14 @@
 import type { Dialog } from "@playwright/test";
 
-import { expect, linkTo, m, test, WITHOUT_MOTION, type App, type Functions } from "./app";
+import {
+  expect,
+  linkTo,
+  m,
+  test,
+  WITHOUT_MOTION,
+  type App,
+  type Functions,
+} from "./app";
 
 test.use(WITHOUT_MOTION);
 
@@ -8,12 +16,26 @@ const DEFAULT = { f: "rect(t/T)", g: "rect(t/T)", T: "1", a: "-2", b: "2" };
 const OTHER = { f: "tri(t/T)", g: "2*rect(t/T) + 1", T: "2", a: "-3", b: "3" };
 
 const inAddress = (app: App) =>
-  Object.fromEntries(new URLSearchParams(new URL(app.page.url()).hash.slice(1)));
+  Object.fromEntries(
+    new URLSearchParams(new URL(app.page.url()).hash.slice(1)),
+  );
 
 const LINKS: [what: string, link: string, opens: Required<Functions>][] = [
-  ["as it is copied", "#f=tri%28t%2FT%29&g=2*rect%28t%2FT%29+%2B+1&T=2&a=-3&b=3", OTHER],
-  ["written by hand", "#f=tri(t/T)&g=2*rect(t/T)%20%2B%201&T=2&a=-3&b=3", OTHER],
-  ["in another order", "#b=3&a=-3&T=2&g=2*rect(t/T)%20%2B%201&f=tri(t/T)", OTHER],
+  [
+    "as it is copied",
+    "#f=tri%28t%2FT%29&g=2*rect%28t%2FT%29+%2B+1&T=2&a=-3&b=3",
+    OTHER,
+  ],
+  [
+    "written by hand",
+    "#f=tri(t/T)&g=2*rect(t/T)%20%2B%201&T=2&a=-3&b=3",
+    OTHER,
+  ],
+  [
+    "in another order",
+    "#b=3&a=-3&T=2&g=2*rect(t/T)%20%2B%201&f=tri(t/T)",
+    OTHER,
+  ],
   [
     "with the functions only",
     "#f=tri(t/T)&g=tri(t/T)",
@@ -32,7 +54,11 @@ const LINKS: [what: string, link: string, opens: Required<Functions>][] = [
   ["without g", "#f=tri(t/T)", DEFAULT],
   ["with nothing in it", "#", DEFAULT],
   ["of something else", "#about", DEFAULT],
-  ["with broken encoding", "#f=%E0%A4%A&g=%", { ...DEFAULT, f: "\uFFFD%A", g: "%" }],
+  [
+    "with broken encoding",
+    "#f=%E0%A4%A&g=%",
+    { ...DEFAULT, f: "\uFFFD%A", g: "%" },
+  ],
 ];
 
 for (const [what, link, opens] of LINKS)
@@ -48,7 +74,13 @@ test("a link with a mistake shows what was written, says what is wrong and draws
   app,
   page,
 }) => {
-  const functions = { f: "rect(t/T", g: "2*rect(t/T)", T: "1", a: "-3", b: "3" };
+  const functions = {
+    f: "rect(t/T",
+    g: "2*rect(t/T)",
+    T: "1",
+    a: "-3",
+    b: "3",
+  };
   await page.goto(linkTo(functions));
   await expect(page.getByText(/^f: /)).toBeVisible();
   await app.expectFields(functions);
@@ -56,7 +88,10 @@ test("a link with a mistake shows what was written, says what is wrong and draws
   await expect(app.result).toHaveText(/^\(f∗g\)\(t\) = 1,\d+ T$/);
 });
 
-test("the address follows the functions without an entry in the history", async ({ app, page }) => {
+test("the address follows the functions without an entry in the history", async ({
+  app,
+  page,
+}) => {
   await app.open();
   const entries = await page.evaluate(() => history.length);
   await app.field("f").fill(OTHER.f);
@@ -81,7 +116,12 @@ test("a link pasted into the address of the open app changes its functions", asy
   await expect(app.t).toHaveText("t = −1,500 T");
 });
 
-test("the copied link opens what is in the fields", async ({ app, page, context, browserName }) => {
+test("the copied link opens what is in the fields", async ({
+  app,
+  page,
+  context,
+  browserName,
+}) => {
   // WebKit does not know the permission: there a click is enough
   if (browserName === "chromium")
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -102,7 +142,8 @@ test("without access to the clipboard the link is shown for copying by hand", as
   page,
 }) => {
   await page.addInitScript(() => {
-    navigator.clipboard.writeText = () => Promise.reject(new DOMException("", "NotAllowedError"));
+    navigator.clipboard.writeText = () =>
+      Promise.reject(new DOMException("", "NotAllowedError"));
   });
   await app.open(OTHER);
   const asked: Dialog[] = [];
@@ -111,6 +152,8 @@ test("without access to the clipboard the link is shown for copying by hand", as
     await dialog.dismiss();
   });
   await page.getByRole("button", { name: m.copyLink }).click();
-  await expect.poll(() => asked.map((dialog) => dialog.type())).toEqual(["prompt"]);
+  await expect
+    .poll(() => asked.map((dialog) => dialog.type()))
+    .toEqual(["prompt"]);
   expect(new URL(asked[0].defaultValue()).hash).toBe(new URL(page.url()).hash);
 });

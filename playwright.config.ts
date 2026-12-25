@@ -1,4 +1,8 @@
-import { defineConfig, type PlaywrightTestProject, type ViewportSize } from "@playwright/test";
+import {
+  defineConfig,
+  type PlaywrightTestProject,
+  type ViewportSize,
+} from "@playwright/test";
 
 const PORT = Number(process.env.PORT ?? 4172);
 const DESKTOP: ViewportSize = { width: 1440, height: 900 };
@@ -6,11 +10,16 @@ const PHONE: ViewportSize = { width: 390, height: 844 };
 
 const PHONE_ONLY = "**/phone.spec.ts";
 // What is the same on every device needs only one of them
-const DESKTOP_ONLY = "**/{desktop,installing,links,loading,plot,stored,values}.spec.ts";
+const DESKTOP_ONLY =
+  "**/{desktop,installing,links,loading,plot,stored,values}.spec.ts";
 const SETS_ITS_OWN_SIZES = "**/sizes.spec.ts";
 
 const DEVICES: PlaywrightTestProject[] = [
-  { name: "desktop", use: { viewport: DESKTOP }, testIgnore: [PHONE_ONLY, SETS_ITS_OWN_SIZES] },
+  {
+    name: "desktop",
+    use: { viewport: DESKTOP },
+    testIgnore: [PHONE_ONLY, SETS_ITS_OWN_SIZES],
+  },
   {
     name: "phone",
     use: { viewport: PHONE, isMobile: true, hasTouch: true },

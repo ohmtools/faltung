@@ -49,7 +49,9 @@ describe("the mistake that is said", () => {
       { in: "range", problem: "too-wide" },
     ],
   ])("with %j in the fields: %j", (patch, problem) =>
-    expect(readFields({ ...START, ...patch }).problems[0] ?? null).toEqual(problem),
+    expect(readFields({ ...START, ...patch }).problems[0] ?? null).toEqual(
+      problem,
+    ),
   );
 });
 
@@ -79,14 +81,30 @@ describe("while something is wrong, the last that was right is drawn", () => {
     // One end alone would give a range that nobody has asked for
     [{ from: "-1", to: "" }, "the range"],
     [{ from: "1", to: "-1" }, "the range"],
-  ])("%j keeps %s", (wrong) => expect(drawnAfter(before, { ...before, ...wrong })).toEqual(drawn));
+  ])("%j keeps %s", (wrong) =>
+    expect(drawnAfter(before, { ...before, ...wrong })).toEqual(drawn),
+  );
 
   it("keeps only what is wrong", () => {
-    const next = drawnAfter(before, { f: "t +", g: "rect(t/T)", T: "2", from: "1", to: "-1" });
-    expect(next).toEqual({ f: drawn.f, g: drawnAfter(START).g, T: 2, from: -4, to: 5 });
+    const next = drawnAfter(before, {
+      f: "t +",
+      g: "rect(t/T)",
+      T: "2",
+      from: "1",
+      to: "-1",
+    });
+    expect(next).toEqual({
+      f: drawn.f,
+      g: drawnAfter(START).g,
+      T: 2,
+      from: -4,
+      to: 5,
+    });
   });
 
   it("starts with rectangle ∗ rectangle when a link is wrong", () => {
-    expect(drawnAfter({ f: "(", g: "(", T: "", from: "", to: "" })).toEqual(drawnAfter(START));
+    expect(drawnAfter({ f: "(", g: "(", T: "", from: "", to: "" })).toEqual(
+      drawnAfter(START),
+    );
   });
 });

@@ -1,5 +1,11 @@
 // ohmtools/design: solid/src/components/ohmtools/shell-context.ts (copied by `ohmtools-design add`, do not edit)
-import { type Accessor, createContext, createMemo, createSignal, onCleanup } from "solid-js";
+import {
+  type Accessor,
+  createContext,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from "solid-js";
 import { type Covering, inPlaceOfSheet, topmost } from "~/lib/ohmtools/covers";
 // With the shell, so that its listeners come before the app's.
 import "~/lib/ohmtools/page-history";
@@ -33,19 +39,26 @@ type Covers = { now: readonly Covering[]; inPlace: Covering | undefined };
 
 /** The part of a shell that knows what covers it, with the browser's back; `AppShell` calls it once. */
 export function createCovers(): Pick<Shell, "top" | "createCover"> {
-  const [all, setAll] = createSignal<readonly Accessor<Covering | undefined>[]>([], {
-    ownedWrite: true,
-  });
-  const covers = createMemo<Covers>((before = { now: [], inPlace: undefined }) => {
-    const now = all().flatMap((covering) => covering() ?? []);
-    return { now, inPlace: inPlaceOfSheet(before.now, now) };
-  });
+  const [all, setAll] = createSignal<readonly Accessor<Covering | undefined>[]>(
+    [],
+    {
+      ownedWrite: true,
+    },
+  );
+  const covers = createMemo<Covers>(
+    (before = { now: [], inPlace: undefined }) => {
+      const now = all().flatMap((covering) => covering() ?? []);
+      return { now, inPlace: inPlaceOfSheet(before.now, now) };
+    },
+  );
   const top = createMemo(() => topmost(covers().now));
   return {
     top,
     createCover: (covering) => {
       setAll((others) => [...others, covering]);
-      onCleanup(() => setAll((others) => others.filter((one) => one !== covering)));
+      onCleanup(() =>
+        setAll((others) => others.filter((one) => one !== covering)),
+      );
       const order = createMemo(() => covering()?.order);
       const inPlace = createMemo(
         () => order() !== undefined && order() === covers().inPlace?.order,

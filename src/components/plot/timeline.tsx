@@ -95,7 +95,10 @@ export function Timeline(props: TimelineProps) {
         // Its own way of following the pointer knows neither gliding nor, on an iPhone, a press beside the thumb.
         onMouseDown={(event) => {
           event.preventDefault();
-          event.currentTarget.focus({ focusVisible: false, preventScroll: true });
+          event.currentTarget.focus({
+            focusVisible: false,
+            preventScroll: true,
+          });
         }}
         onKeyDown={onKeyDown}
         // How a screen reader moves it

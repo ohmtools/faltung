@@ -2,7 +2,12 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, For } from "solid-js";
 import * as SelectPrimitive from "@ui-sdk/solid/select";
-import { Select, SelectContent, SelectItem, SelectList } from "~/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectList,
+} from "~/components/ui/select";
 import { scrollToPicked } from "./popup-focus";
 import { DrawerTitle, LIST, PopupFrame, PopupPlace } from "./popup-frame";
 import { createPopup } from "./popup-root";
@@ -10,7 +15,8 @@ import type { SelectOption, SelectProps } from "./popup-select";
 import type { LateTrigger } from "./popup-trigger";
 
 export function List(
-  props: SelectProps & LateTrigger & { labelOf: (option: SelectOption) => JSX.Element },
+  props: SelectProps &
+    LateTrigger & { labelOf: (option: SelectOption) => JSX.Element },
 ) {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const popup = createPopup({
@@ -59,7 +65,9 @@ export function List(
             >
               <For each={props.options} keyed={(option) => option.value}>
                 {(option) => (
-                  <SelectItem value={option().value}>{props.labelOf(option())}</SelectItem>
+                  <SelectItem value={option().value}>
+                    {props.labelOf(option())}
+                  </SelectItem>
                 )}
               </For>
             </SelectList>

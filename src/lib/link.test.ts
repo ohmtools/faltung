@@ -5,7 +5,13 @@ import { fieldsOf, linkOf } from "./link";
 
 describe("a link", () => {
   it("brings back what was typed, whatever is in it", () => {
-    const typed = { f: "t>0 && t<T ? 50% : δ(t)", g: "a+b=c#&f=1", T: "0,5", from: " −2", to: "" };
+    const typed = {
+      f: "t>0 && t<T ? 50% : δ(t)",
+      g: "a+b=c#&f=1",
+      T: "0,5",
+      from: " −2",
+      to: "",
+    };
     expect(fieldsOf(linkOf(typed))).toEqual(typed);
   });
 

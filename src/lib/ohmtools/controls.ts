@@ -6,7 +6,8 @@ const NO_KEYBOARD =
 
 /** The control that is or holds what an event hit */
 export const controlAt = (target: EventTarget | null) =>
-  (target instanceof Element && target.closest<HTMLElement>(CONTROL)) || undefined;
+  (target instanceof Element && target.closest<HTMLElement>(CONTROL)) ||
+  undefined;
 
 export const canHaveFocus = (one: Element) =>
   !one.matches(":disabled") &&
@@ -16,9 +17,12 @@ export const canHaveFocus = (one: Element) =>
 /** What can be used in an element and is reached by Tab, in this order */
 export const controlsIn = (element: Element) =>
   [...element.querySelectorAll<HTMLElement>(CONTROL)].filter(
-    (one) => !one.matches("[tabindex='-1'], [aria-disabled=true]") && canHaveFocus(one),
+    (one) =>
+      !one.matches("[tabindex='-1'], [aria-disabled=true]") &&
+      canHaveFocus(one),
   );
 
 /** Does a phone show its keyboard, or the wheel of a `select`, once this has the focus? */
 export const opensKeyboard = (one: Element) =>
-  one.matches(`input, select, textarea, ${EDITABLE}`) && !one.matches(NO_KEYBOARD);
+  one.matches(`input, select, textarea, ${EDITABLE}`) &&
+  !one.matches(NO_KEYBOARD);

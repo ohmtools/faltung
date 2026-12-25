@@ -9,7 +9,10 @@ type Changes = {
 };
 
 /** The app at an address of its own, served a little differently than by the server of the tests */
-export async function serve(app: string, { headers = {}, added = () => "" }: Changes) {
+export async function serve(
+  app: string,
+  { headers = {}, added = () => "" }: Changes,
+) {
   const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url!, app);
     const answer = await fetch(new URL(pathname, app));
@@ -20,7 +23,10 @@ export async function serve(app: string, { headers = {}, added = () => "" }: Cha
       ...headers,
     });
     response.end(
-      Buffer.concat([Buffer.from(await answer.arrayBuffer()), Buffer.from(added(pathname))]),
+      Buffer.concat([
+        Buffer.from(await answer.arrayBuffer()),
+        Buffer.from(added(pathname)),
+      ]),
     );
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

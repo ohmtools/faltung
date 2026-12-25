@@ -1,6 +1,11 @@
 import type { Both } from "../language";
 
-export const PROPERTIES: { name: Both; formula: string; text: Both; isFirstExample?: true }[] = [
+export const PROPERTIES: {
+  name: Both;
+  formula: string;
+  text: Both;
+  isFirstExample?: true;
+}[] = [
   {
     name: { de: "Kommutativ", en: "Commutative" },
     formula: "f*g = g*f",
@@ -43,7 +48,8 @@ export const PROPERTIES: { name: Both; formula: string; text: Both; isFirstExamp
   },
   {
     name: { de: "Faltungssatz", en: "Convolution theorem" },
-    formula: "\\mathcal F\\{f*g\\} = \\mathcal F\\{f\\}\\cdot\\mathcal F\\{g\\}",
+    formula:
+      "\\mathcal F\\{f*g\\} = \\mathcal F\\{f\\}\\cdot\\mathcal F\\{g\\}",
     text: {
       de: "Im Frequenzbereich wird aus der Faltung ein Produkt.",
       en: "In the frequency domain, convolution becomes a product.",

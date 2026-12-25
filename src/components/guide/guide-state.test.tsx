@@ -56,17 +56,20 @@ it("lets t be moved while a step builds up, and finishes it", () => {
 });
 
 describe("another example, and opening the page again,", () => {
-  it.each(["show", "open"] as const)("builds up the step again but for the last: %s", (what) => {
-    const guide = start();
-    const act = () => (what === "show" ? guide.show(gauss) : guide.open());
-    now(act);
-    expect(guide.scene().turn).toBe(1);
-    pass(5000);
-    now(() => guide.goTo(3));
-    pass(5000);
-    now(act);
-    expect(guide.scene().t).toBe(0.4);
-  });
+  it.each(["show", "open"] as const)(
+    "builds up the step again but for the last: %s",
+    (what) => {
+      const guide = start();
+      const act = () => (what === "show" ? guide.show(gauss) : guide.open());
+      now(act);
+      expect(guide.scene().turn).toBe(1);
+      pass(5000);
+      now(() => guide.goTo(3));
+      pass(5000);
+      now(act);
+      expect(guide.scene().t).toBe(0.4);
+    },
+  );
 });
 
 it("keeps t for another example as long as that shows it", () => {
@@ -80,7 +83,9 @@ it("keeps t for another example as long as that shows it", () => {
 });
 
 it("shows every step finished with less motion", () => {
-  vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
+  vi.spyOn(window, "matchMedia").mockReturnValue({
+    matches: true,
+  } as MediaQueryList);
   expect(motion.wantsLessMotion()).toBe(true);
   const guide = start();
   now(() => guide.goTo(3));

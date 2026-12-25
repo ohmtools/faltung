@@ -13,8 +13,23 @@ const CASES: Case[] = [
   { f: "rect(t/T)", g: "rect(t/T)", t: 0, is: 1 },
   { f: "rect(t/T)", g: "rect(t/T)", a: "-5", b: "5", t: 0, is: 1 },
   { f: "rect(t/T)", g: "rect(t/T)", a: "-50", b: "50", t: 0, is: 1 },
-  { f: "rect(t/T)", g: "-2*rect(t/T)", T: "2", a: "-2.5", b: "2.5", t: 0.5, is: -1 },
-  { f: "rect(t/T)", g: "u(t)*exp(-2t/T)", a: "-2.5", b: "2.5", t: 0.5, is: (1 - Math.exp(-2)) / 2 },
+  {
+    f: "rect(t/T)",
+    g: "-2*rect(t/T)",
+    T: "2",
+    a: "-2.5",
+    b: "2.5",
+    t: 0.5,
+    is: -1,
+  },
+  {
+    f: "rect(t/T)",
+    g: "u(t)*exp(-2t/T)",
+    a: "-2.5",
+    b: "2.5",
+    t: 0.5,
+    is: (1 - Math.exp(-2)) / 2,
+  },
   {
     f: "u(t)*exp(-t/T)/T",
     g: "u(t)",
@@ -42,10 +57,33 @@ const CASES: Case[] = [
     t: 0.5,
     is: 0.5,
   },
-  { f: "sin(t)", g: "rect(t)", a: "-2.5", b: "2.5", t: 1, is: 2 * Math.sin(0.5) * Math.sin(1) },
-  { f: "delta(t) + delta(t-T)", g: "tri(t/T)", a: "-2.5", b: "2.5", t: 1.5, is: 0.5, plain: true },
+  {
+    f: "sin(t)",
+    g: "rect(t)",
+    a: "-2.5",
+    b: "2.5",
+    t: 1,
+    is: 2 * Math.sin(0.5) * Math.sin(1),
+  },
+  {
+    f: "delta(t) + delta(t-T)",
+    g: "tri(t/T)",
+    a: "-2.5",
+    b: "2.5",
+    t: 1.5,
+    is: 0.5,
+    plain: true,
+  },
   { f: "delta(3t/T)", g: "tri(t/T)", t: 0, is: 1 / 3, plain: true },
-  { f: "u(t)", g: "delta(t) - delta(t-T)", a: "-2.5", b: "2.5", t: 0.5, is: 1, plain: true },
+  {
+    f: "u(t)",
+    g: "delta(t) - delta(t-T)",
+    a: "-2.5",
+    b: "2.5",
+    t: 0.5,
+    is: 1,
+    plain: true,
+  },
 ];
 
 const ONE_IN_THE_LAST_DIGIT = 0.001;
@@ -55,6 +93,8 @@ for (const { t, is, plain = false, ...functions } of CASES) {
   test(`${JSON.stringify(functions)} at ${t} T`, async ({ app }) => {
     await app.openAt((t - a) / (b - a), functions);
     await expect(app.result).toHaveText(plain ? /\d$/ : /\d T$/);
-    expect(Math.abs((await numberIn(app.result)) - is)).toBeLessThan(ONE_IN_THE_LAST_DIGIT + 1e-9);
+    expect(Math.abs((await numberIn(app.result)) - is)).toBeLessThan(
+      ONE_IN_THE_LAST_DIGIT + 1e-9,
+    );
   });
 }

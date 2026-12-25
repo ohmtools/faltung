@@ -1,7 +1,14 @@
 // ohmtools/design: solid/src/components/ohmtools/cover.tsx (copied by `ohmtools-design add`, do not edit)
 import { createEventListener } from "@solid-primitives/event-listener";
 import { type JSX, Portal } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, flush, Show, useContext } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  flush,
+  Show,
+  useContext,
+} from "solid-js";
 import { controlsIn, opensKeyboard } from "~/lib/ohmtools/controls";
 import { goesBack } from "~/lib/ohmtools/escape";
 import {
@@ -52,7 +59,9 @@ export function Cover(props: CoverProps) {
   const shown = createMemo<Opening | undefined>(
     (before) => props.opening ?? (before === gone() ? undefined : before),
   );
-  const covering = createMemo(() => (props.as === "column" ? undefined : props.opening));
+  const covering = createMemo(() =>
+    props.as === "column" ? undefined : props.opening,
+  );
   const isPage = () => props.as === "page";
   let shownByBrowser = false;
 
@@ -163,7 +172,8 @@ function Region(
         if (focusIsLost() || !element.contains(document.activeElement))
           focusQuietly(lastUsedIn(element) ?? firstFocus());
         // In its new form what was used last may be out of sight.
-        if (isTurned) document.activeElement?.scrollIntoView({ block: "nearest" });
+        if (isTurned)
+          document.activeElement?.scrollIntoView({ block: "nearest" });
       });
     },
   );
@@ -196,16 +206,26 @@ function Region(
     ({ left, covers, covered, pressed }, before) => {
       if (!left) return;
       const isNew = left !== before?.left;
-      if (isNew && (element.contains(document.activeElement) || (covers && focusIsLost()))) {
-        const wasPressed = (one: HTMLElement) => one.ariaPressed === "false" && takesFocus(one);
-        const next = lastUsedIn(topmost(), left.opener() ?? pressed.find(wasPressed));
+      if (
+        isNew &&
+        (element.contains(document.activeElement) || (covers && focusIsLost()))
+      ) {
+        const wasPressed = (one: HTMLElement) =>
+          one.ariaPressed === "false" && takesFocus(one);
+        const next = lastUsedIn(
+          topmost(),
+          left.opener() ?? pressed.find(wasPressed),
+        );
         if (next) focusQuietly(next);
       }
-      const moving = covers && !covered && !props.leavesAtOnce() ? element.getAnimations() : [];
+      const moving =
+        covers && !covered && !props.leavesAtOnce()
+          ? element.getAnimations()
+          : [];
       if (moving.length === 0) props.onGone(left);
       else
-        void Promise.allSettled(moving.map(({ finished }) => finished)).then(() =>
-          props.onGone(left),
+        void Promise.allSettled(moving.map(({ finished }) => finished)).then(
+          () => props.onGone(left),
         );
     },
   );
@@ -235,7 +255,9 @@ function Region(
         ref={element}
         data-surface=""
         data-cover={props.as}
-        role={props.as === "sheet" || props.as === "dialog" ? "dialog" : "region"}
+        role={
+          props.as === "sheet" || props.as === "dialog" ? "dialog" : "region"
+        }
         aria-label={props.title}
         tabindex={-1}
         inert={covered() || !props.opening}
@@ -244,7 +266,10 @@ function Region(
         class={cn(
           "outline-none",
           look() && ["transition-[translate,opacity,scale]", FADES],
-          props.as === "dialog" && [QUICKLY, "starting:scale-95 data-closing:scale-95"],
+          props.as === "dialog" && [
+            QUICKLY,
+            "starting:scale-95 data-closing:scale-95",
+          ],
           LOOK[props.as],
           props.class,
         )}

@@ -18,8 +18,13 @@ it.each([
   ["1e-7", "1\\cdot 10^{-7}"],
   ["log(t)", `\\ln${LEFT}t${RIGHT}`],
   // One brace, however many conditions
-  ["t>0 ? 1 : t<-1 ? 2 : 3", "\\begin{cases}1 & t > 0 \\\\ 2 & t < -1 \\\\ 3\\end{cases}"],
-])("%s is written as %s", (formula, tex) => expect(texOf(readFormula(formula).tree!)).toBe(tex));
+  [
+    "t>0 ? 1 : t<-1 ? 2 : 3",
+    "\\begin{cases}1 & t > 0 \\\\ 2 & t < -1 \\\\ 3\\end{cases}",
+  ],
+])("%s is written as %s", (formula, tex) =>
+  expect(texOf(readFormula(formula).tree!)).toBe(tex),
+);
 
 describe("a formula as it is written by hand", () => {
   /** What someone reads, without the marks that only steer how it is set */

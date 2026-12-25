@@ -16,12 +16,16 @@ export type FirstFocus = {
 };
 
 /** What has the focus first in a popup: something in sight, so that it opens at its beginning */
-export function firstFocus(popup: HTMLElement, { named, preferred, narrow }: FirstFocus) {
+export function firstFocus(
+  popup: HTMLElement,
+  { named, preferred, narrow }: FirstFocus,
+) {
   const wanted = named?.();
   if (wanted) return wanted;
   const scroller = popup.querySelector<HTMLElement>(SCROLLER)!;
   const now = document.activeElement;
-  if (now instanceof HTMLElement && now !== scroller && scroller.contains(now)) return now;
+  if (now instanceof HTMLElement && now !== scroller && scroller.contains(now))
+    return now;
   if (narrow) return scroller;
   const control = preferred?.() ?? controlsIn(scroller)[0];
   if (!control || !isInSight(control, scroller)) return scroller;
@@ -39,7 +43,10 @@ export function scrollToPicked(list: HTMLElement) {
   const picked = list.querySelector<HTMLElement>(PICKED);
   const scroller = picked && scrollerOf(picked);
   if (!scroller) return undefined;
-  const [entry, all] = [picked.getBoundingClientRect(), scroller.getBoundingClientRect()];
+  const [entry, all] = [
+    picked.getBoundingClientRect(),
+    scroller.getBoundingClientRect(),
+  ];
   scroller.scrollTop += entry.top - all.top - (all.height - entry.height) / 2;
   return picked;
 }

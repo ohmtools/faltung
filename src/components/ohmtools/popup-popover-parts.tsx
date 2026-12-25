@@ -2,7 +2,12 @@
 import type { JSX } from "@solidjs/web";
 import { sourceOf } from "@ui-sdk/core";
 import { createSignal, Loading, Show } from "solid-js";
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "~/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTitle,
+  PopoverTrigger,
+} from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
 import { PopupFrame, PopupPlace } from "./popup-frame";
 import { createPopup } from "./popup-root";
@@ -28,15 +33,19 @@ export type PopoverProps = {
   children: JSX.Element;
 };
 
-export function LatePopover(props: PopoverProps & LateTrigger & { hasTrigger: boolean }) {
+export function LatePopover(
+  props: PopoverProps & LateTrigger & { hasTrigger: boolean },
+) {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const popup = createPopup({
     place: "anchored",
-    open: () => (!props.hasTrigger || trigger() !== undefined) && props.isOpen(),
+    open: () =>
+      (!props.hasTrigger || trigger() !== undefined) && props.isOpen(),
     onOpenChange: (open, event) => props.onOpenChange(open, event),
     anchor: () => (props.anchor instanceof Element ? props.anchor : trigger()),
   });
-  const staysOutside = () => !props.hasTrigger && !popup.narrow() && sourceOf() !== "keyboard";
+  const staysOutside = () =>
+    !props.hasTrigger && !popup.narrow() && sourceOf() !== "keyboard";
   return (
     <Popover {...popup.root} modal={popup.narrow()}>
       <Show when={props.hasTrigger}>
@@ -51,8 +60,13 @@ export function LatePopover(props: PopoverProps & LateTrigger & { hasTrigger: bo
           sideOffset={props.hasTrigger ? 4 : 8}
           initialFocus={staysOutside() ? "none" : () => popup.firstFocus()}
         >
-          <PopupFrame popup={popup} class={cn("flex flex-col gap-4 p-4 compact:w-72", props.class)}>
-            <PopoverTitle class={props.titleHidden ? "sr-only" : ""}>{props.title}</PopoverTitle>
+          <PopupFrame
+            popup={popup}
+            class={cn("flex flex-col gap-4 p-4 compact:w-72", props.class)}
+          >
+            <PopoverTitle class={props.titleHidden ? "sr-only" : ""}>
+              {props.title}
+            </PopoverTitle>
             <Loading>{props.children}</Loading>
           </PopupFrame>
         </PopoverContent>

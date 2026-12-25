@@ -24,7 +24,11 @@ const SelectItem = (props: SelectItemProps) => {
   return (
     <SelectPrimitive.SelectItem
       {...rest}
-      class={cn(entryClass, "pr-8 focus:bg-foreground/10 narrow:pr-2 narrow:pl-8", props.class)}
+      class={cn(
+        entryClass,
+        "pr-8 focus:bg-foreground/10 narrow:pr-2 narrow:pl-8",
+        props.class,
+      )}
     >
       <span class="min-w-0 flex-1">{props.children}</span>
       <SelectPrimitive.SelectItemIndicator class="absolute right-2 narrow:right-auto narrow:left-2">

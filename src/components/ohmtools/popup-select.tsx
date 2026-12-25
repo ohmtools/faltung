@@ -29,12 +29,15 @@ export type SelectProps = {
   class?: string;
 };
 
-const labelOf = ({ label }: SelectOption) => (typeof label === "string" ? label : label());
+const labelOf = ({ label }: SelectOption) =>
+  typeof label === "string" ? label : label();
 
 /** A field for one of several values. It never reports that nothing is picked. */
 export function PopupSelect(props: SelectProps) {
   const { trigger, late } = createTrigger({}, "listbox");
-  const picked = createMemo(() => props.options.find(({ value }) => value === props.value));
+  const picked = createMemo(() =>
+    props.options.find(({ value }) => value === props.value),
+  );
   return (
     <>
       <button
@@ -50,10 +53,17 @@ export function PopupSelect(props: SelectProps) {
           props.class,
         )}
       >
-        <span class="min-w-0 truncate">{picked() ? labelOf(picked()!) : props.placeholder}</span>
+        <span class="min-w-0 truncate">
+          {picked() ? labelOf(picked()!) : props.placeholder}
+        </span>
         <ChevronDown class="pointer-events-none size-4 shrink-0 text-muted-foreground" />
       </button>
-      <Dynamic component={parts()?.List} {...props} {...late} labelOf={labelOf} />
+      <Dynamic
+        component={parts()?.List}
+        {...props}
+        {...late}
+        labelOf={labelOf}
+      />
     </>
   );
 }

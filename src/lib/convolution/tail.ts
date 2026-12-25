@@ -66,24 +66,35 @@ function slowTail(
     const second = swingBetween(shares, reach / 2, reach);
     return { second, settling: Math.log2(first / second) };
   });
-  if (swings.some(({ second, settling }) => second > VISIBLE * usual && settling < SETTLES))
+  if (
+    swings.some(
+      ({ second, settling }) => second > VISIBLE * usual && settling < SETTLES,
+    )
+  )
     return null;
 
   const tiny = 0.1 * VISIBLE * usual;
-  const { second, settling } = swings.reduce((a, b) => (b.second > a.second ? b : a));
+  const { second, settling } = swings.reduce((a, b) =>
+    b.second > a.second ? b : a,
+  );
   const beyond = second > tiny ? 1 / (2 ** Math.max(SETTLES, settling) - 1) : 0;
   const fadeWithin = (reach: number) => (distance: number) =>
     (1 + beyond) * softEnd(distance, reach / 2, reach) -
     beyond * softEnd(distance, reach / 4, reach / 2);
   const sumWithin = (shares: Share[], reach: number) => {
     const fade = fadeWithin(reach);
-    return shares.reduce((sum, [distance, area]) => sum + fade(distance) * area, 0);
+    return shares.reduce(
+      (sum, [distance, area]) => sum + fade(distance) * area,
+      0,
+    );
   };
   const isEnough = (shorter: number) =>
     samples.every(
-      (shares) => Math.abs(sumWithin(shares, shorter) - sumWithin(shares, reach)) < tiny,
+      (shares) =>
+        Math.abs(sumWithin(shares, shorter) - sumWithin(shares, reach)) < tiny,
     );
-  const shortest = [16, 8, 4, 2].map((part) => reach / part).find(isEnough) ?? reach;
+  const shortest =
+    [16, 8, 4, 2].map((part) => reach / part).find(isEnough) ?? reach;
   const fade = fadeWithin(shortest);
   return {
     end: start + shortest,
@@ -95,9 +106,18 @@ function slowTail(
 const MOST_PIECES = 400;
 
 /** How ∫ f(τ)·g(t − τ) dτ goes on; null without a finite value */
-export function tailOfArea(f: Curve, g: Curve, span: Span, begin: number): Tail | null {
+export function tailOfArea(
+  f: Curve,
+  g: Curve,
+  span: Span,
+  begin: number,
+): Tail | null {
   const { T, from, to } = span;
-  const start = Math.max(begin, f.breaks.finite.at(-1)!, to - g.breaks.finite[0]);
+  const start = Math.max(
+    begin,
+    f.breaks.finite.at(-1)!,
+    to - g.breaks.finite[0],
+  );
   const middle = (from + to) / 2;
 
   const areaAround = (distance: number) => {
@@ -108,7 +128,11 @@ export function tailOfArea(f: Curve, g: Curve, span: Span, begin: number): Tail 
     ];
     const heights = places.map((x) => {
       const height = Math.abs(f.at(x));
-      return height && height * Math.max(...[from, middle, to].map((t) => Math.abs(g.at(t - x))));
+      return (
+        height &&
+        height *
+          Math.max(...[from, middle, to].map((t) => Math.abs(g.at(t - x))))
+      );
     });
     return Math.max(...heights) * distance;
   };
@@ -117,7 +141,10 @@ export function tailOfArea(f: Curve, g: Curve, span: Span, begin: number): Tail 
   const last = areas.findLastIndex((area) => area > PRECISION);
   if (last < 0) return cutAt(start);
 
-  const precision = { off: (largest: number) => PRECISION * largest, most: MOST_PIECES };
+  const precision = {
+    off: (largest: number) => PRECISION * largest,
+    most: MOST_PIECES,
+  };
   const layOut = (curve: Curve, from: number, to: number) =>
     piecesOf(curve, [from, to], precision).pieces;
   const ofF: Piece[] = [];
@@ -130,7 +157,8 @@ export function tailOfArea(f: Curve, g: Curve, span: Span, begin: number): Tail 
     if (reach && ofF.length + ofG.length > MOST_PIECES) break;
     reach = next;
   }
-  const isAllThere = reach === DISTANCES[last] * T && last < DISTANCES.length - 1;
+  const isAllThere =
+    reach === DISTANCES[last] * T && last < DISTANCES.length - 1;
   if (isAllThere) return cutAt(start + reach);
 
   const sharesAt = (t: number) => {
@@ -154,7 +182,11 @@ const largestAround = (curve: Curve, { T, from, to }: Span) =>
 const MOST_IMPULSES = 150;
 
 /** How Σ w·f(t − p) goes on over a train of impulses without end; null without a finite value */
-export function tailOfTrain(f: Curve, impulses: Places<Impulse>, span: Span): Tail | null {
+export function tailOfTrain(
+  f: Curve,
+  impulses: Places<Impulse>,
+  span: Span,
+): Tail | null {
   const { T, to } = span;
   const start = to - f.breaks.finite[0];
   let reach = DISTANCES[0] * T;
@@ -167,6 +199,7 @@ export function tailOfTrain(f: Curve, impulses: Places<Impulse>, span: Span): Ta
   const sharesAt = (t: number) =>
     train.map(({ at, weight }): Share => [at - start, weight * f.at(t - at)]);
   const usual =
-    largestAround(f, span) * Math.max(0, ...train.map(({ weight }) => Math.abs(weight)));
+    largestAround(f, span) *
+    Math.max(0, ...train.map(({ weight }) => Math.abs(weight)));
   return slowTail(sharesAt, span, { start, reach, usual });
 }

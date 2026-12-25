@@ -10,7 +10,10 @@ export function Values(props: { class: string }) {
   const drawn = functions.drawn;
   const result = () => drawn().convolution.result;
   return (
-    <div aria-live="off" class={["whitespace-nowrap tabular-nums", props.class]}>
+    <div
+      aria-live="off"
+      class={["whitespace-nowrap tabular-nums", props.class]}
+    >
       <p>
         <MathText text="<m>t</m> = " />
         <Running
@@ -23,7 +26,11 @@ export function Values(props: { class: string }) {
         <MathText text="(<m>f</m>∗<m>g</m>)(<m>t</m>) = " />
         <Show keyed when={result()} fallback="–">
           {(result) => (
-            <Running value={result.at(player.t())} range={result.shows} isInT={result.isInT} />
+            <Running
+              value={result.at(player.t())}
+              range={result.shows}
+              isInT={result.isInT}
+            />
           )}
         </Show>
       </p>
@@ -32,8 +39,13 @@ export function Values(props: { class: string }) {
 }
 
 /** Takes the room of the longest one from the start, so that nothing beside it moves */
-function Running(props: { value: number; range: readonly [number, number]; isInT: boolean }) {
-  const write = (value: number) => writeValue(value, language(), { isInT: props.isInT });
+function Running(props: {
+  value: number;
+  range: readonly [number, number];
+  isInT: boolean;
+}) {
+  const write = (value: number) =>
+    writeValue(value, language(), { isInT: props.isInT });
   const longest = createMemo(() => longestOf(props.range, write));
   return (
     <span

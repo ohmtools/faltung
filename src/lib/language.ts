@@ -9,7 +9,10 @@ const languageIn = (tag: string) =>
   LANGUAGES.find((language) => language === tag.split("-")[0].toLowerCase());
 
 /** The one chosen here, else the first of the device's languages that the app speaks */
-export const languageOf = (chosen: string | null, ofDevice: readonly string[]): Language =>
+export const languageOf = (
+  chosen: string | null,
+  ofDevice: readonly string[],
+): Language =>
   LANGUAGES.find((language) => language === chosen) ??
   ofDevice.map(languageIn).find((language) => language !== undefined) ??
   "en";

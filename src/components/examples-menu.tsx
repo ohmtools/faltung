@@ -1,7 +1,11 @@
 import { ChevronDown } from "@lucide/solid";
 import { For } from "solid-js";
 
-import { PopupChoice, PopupMenu, PopupOption } from "~/components/ohmtools/popup-menu";
+import {
+  PopupChoice,
+  PopupMenu,
+  PopupOption,
+} from "~/components/ohmtools/popup-menu";
 import { Button } from "~/components/ui/button";
 import { type Example, EXAMPLES } from "~/lib/examples";
 import { inLanguage, text } from "~/state/language";
@@ -25,11 +29,15 @@ export function ExamplesMenu(props: {
     >
       <PopupChoice
         value={props.picked?.name.de}
-        onValueChange={(name) => props.onPick(EXAMPLES.find((one) => one.name.de === name)!)}
+        onValueChange={(name) =>
+          props.onPick(EXAMPLES.find((one) => one.name.de === name)!)
+        }
       >
         <For each={EXAMPLES}>
           {(example) => (
-            <PopupOption value={example.name.de}>{inLanguage(example.name)}</PopupOption>
+            <PopupOption value={example.name.de}>
+              {inLanguage(example.name)}
+            </PopupOption>
           )}
         </For>
       </PopupChoice>

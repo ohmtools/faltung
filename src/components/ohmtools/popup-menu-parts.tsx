@@ -112,15 +112,25 @@ export function PopupChoice(props: {
       value={props.value ?? null}
       onValueChange={(value) => props.onValueChange(value)}
     >
-      <Show when={props.label}>{(label) => <DropdownMenuLabel>{label()}</DropdownMenuLabel>}</Show>
+      <Show when={props.label}>
+        {(label) => <DropdownMenuLabel>{label()}</DropdownMenuLabel>}
+      </Show>
       {props.children}
     </DropdownMenuRadioGroup>
   );
 }
 
-export function PopupOption(props: { value: string; disabled?: boolean; children: JSX.Element }) {
+export function PopupOption(props: {
+  value: string;
+  disabled?: boolean;
+  children: JSX.Element;
+}) {
   return (
-    <DropdownMenuRadioItem value={props.value} disabled={props.disabled} closeOnSelect>
+    <DropdownMenuRadioItem
+      value={props.value}
+      disabled={props.disabled}
+      closeOnSelect
+    >
       {props.children}
     </DropdownMenuRadioItem>
   );

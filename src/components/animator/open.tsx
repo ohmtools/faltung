@@ -53,4 +53,5 @@ export function open() {
   return { app, change };
 }
 
-export const field = (name: RegExp | string) => page.getByRole("textbox", { name });
+export const field = (name: RegExp | string) =>
+  page.getByRole("textbox", { name });

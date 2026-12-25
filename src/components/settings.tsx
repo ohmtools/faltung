@@ -57,7 +57,10 @@ const About = () => (
     <div class="flex items-center gap-2">
       <Brand />
       <span class="font-mono text-xs text-muted-foreground">{`v${version}`}</span>
-      <GitHubLink href="https://github.com/ohmtools/faltung" label={text("sourceCode")} />
+      <GitHubLink
+        href="https://github.com/ohmtools/faltung"
+        label={text("sourceCode")}
+      />
     </div>
     <p>{text("footerNote")}</p>
     <p class="text-xs text-muted-foreground">{text("credits")}</p>
