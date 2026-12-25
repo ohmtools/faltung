@@ -9,6 +9,8 @@ more than one place there, not here.
 - Interface texts stand in `src/lib/texts/`: `de.ts` and `en.ts` (which has the type of `de`), lists with
   formulas as `{ de, en }`. None stands in a component.
 - `src/lib/` is plain TypeScript without Solid; logic belongs there, with a test. oxlint enforces it.
+- Solid 2.0 is neither React nor Solid 1: read `node_modules/solid-js/skills/solid-2.0/SKILL.md` before
+  writing a component.
 - t changes 60 times a second: read it only where it is shown.
 - Colours only through the design's tokens.
 
@@ -28,7 +30,7 @@ decided here, in `DESIGN.md`. Read both before a visible change.
 ## Checks
 
 ```sh
-npm run lint && npm test && npm run build && npm run test:e2e
+npm run lint && npm test -- --run && npm run build && npm run test:e2e
 ```
 
 `npm run test:e2e` builds for itself, for development, and runs `e2e/` in Chromium and WebKit.
