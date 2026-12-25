@@ -90,7 +90,8 @@ export function Timeline(props: TimelineProps) {
         value={props.t}
         aria-label={props.label}
         aria-valuetext={props.valueText}
-        class="absolute inset-0 size-full cursor-ew-resize touch-none opacity-0 [-webkit-touch-callout:none]"
+        // Contained, or each step of its thumb would lay out the whole page
+        class="absolute inset-0 size-full cursor-ew-resize touch-none opacity-0 contain-strict [-webkit-touch-callout:none]"
         // Its own way of following the pointer knows neither gliding nor, on an iPhone, a press beside the thumb.
         onMouseDown={(event) => {
           event.preventDefault();
