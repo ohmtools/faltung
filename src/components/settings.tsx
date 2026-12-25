@@ -11,9 +11,8 @@ import { AppContext } from "~/state/app";
 import { install, isInstalledByHand, isOffered } from "~/state/installing";
 import { chooseLanguage, language, text } from "~/state/language";
 
+import { version } from "../../package.json";
 import { Brand } from "./brand";
-
-const VERSION = `v${__APP_VERSION__}`;
 
 const Installing = () => (
   <div class="flex flex-col items-start gap-2 py-6 narrow:py-4">
@@ -57,7 +56,7 @@ const About = () => (
   <div class="flex flex-col gap-2 py-6 narrow:py-4">
     <div class="flex items-center gap-2">
       <Brand />
-      <span class="font-mono text-xs text-muted-foreground">{VERSION}</span>
+      <span class="font-mono text-xs text-muted-foreground">{`v${version}`}</span>
       <GitHubLink href="https://github.com/ohmtools/faltung" label={text("sourceCode")} />
     </div>
     <p>{text("footerNote")}</p>
@@ -83,7 +82,7 @@ export function Settings() {
           value: "about",
           icon: Info,
           label: text("about"),
-          note: <span class="font-mono">{VERSION}</span>,
+          note: <span class="font-mono">{`v${version}`}</span>,
           content: About,
         },
       ]}

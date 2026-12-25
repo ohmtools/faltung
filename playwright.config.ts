@@ -9,10 +9,6 @@ const PHONE_ONLY = "**/phone.spec.ts";
 const DESKTOP_ONLY = "**/{desktop,installing,links,loading,plot,stored,values}.spec.ts";
 const SETS_ITS_OWN_SIZES = "**/{first-picture,sizes}.spec.ts";
 
-const chromium = process.env.CHROME_BIN
-  ? { launchOptions: { executablePath: process.env.CHROME_BIN } }
-  : {};
-
 const DEVICES: PlaywrightTestProject[] = [
   { name: "desktop", use: { viewport: DESKTOP }, testIgnore: [PHONE_ONLY, SETS_ITS_OWN_SIZES] },
   {
@@ -45,7 +41,7 @@ export default defineConfig({
     DEVICES.map((device) => ({
       ...device,
       name: `${browserName}-${device.name}`,
-      use: { browserName, ...device.use, ...(browserName === "chromium" ? chromium : {}) },
+      use: { browserName, ...device.use },
     })),
   ),
 });

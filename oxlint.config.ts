@@ -8,17 +8,11 @@ export default {
     {
       files: ["src/lib/**/*.ts"],
       excludeFiles: ["src/lib/ohmtools/**"],
+      // It computes without the interface.
       rules: {
         "no-restricted-imports": [
           "error",
-          {
-            patterns: [
-              {
-                group: ["solid-js", "@solidjs/*", "@ui-sdk/*", "~/components/*", "~/state/*"],
-                message: "src/lib computes without the interface.",
-              },
-            ],
-          },
+          { patterns: ["solid-js", "@solidjs/*", "@ui-sdk/*", "~/components/*", "~/state/*"] },
         ],
       },
     },

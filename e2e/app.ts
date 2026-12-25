@@ -121,7 +121,7 @@ export const test = base.extend<{ app: App; expectedErrors: RegExp; failOnErrors
   failOnErrors: [
     async ({ page, expectedErrors }, provide) => {
       const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(error.stack ?? error.message));
+      page.on("pageerror", (error) => errors.push(error.stack || String(error)));
       page.on("console", (message) => {
         if (message.type() === "error" && !expectedErrors.test(message.text()))
           errors.push(message.text());

@@ -6,42 +6,14 @@ import { playwright } from "@vitest/browser-playwright";
 import type { Plugin } from "vite";
 import { VitePWA, type VitePluginPWAAPI } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
-import manifest from "./package.json" with { type: "json" };
-
-const executablePath = process.env.CHROME_BIN;
 
 const pwa = VitePWA({
   outDir: "dist/client",
   injectRegister: null,
-  includeManifestIcons: false,
-  manifest: {
-    name: "Faltung",
-    short_name: "Faltung",
-    description:
-      "Faltung zweier Funktionen, Schritt für Schritt animiert, mit eigenen Formeln und Dirac-Impulsen.",
-    lang: "de",
-    display: "standalone",
-    orientation: "any",
-    background_color: "#000000",
-    theme_color: "#000000",
-    start_url: ".",
-    scope: ".",
-    icons: [
-      { src: "favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-      { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-      {
-        src: "icon-monochrome-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "monochrome",
-      },
-    ],
-  },
+  manifest: false,
   workbox: {
     globPatterns: [
-      "{index.html,favicon.svg}",
+      "{index.html,favicon.svg,manifest.webmanifest}",
       "assets/*.{js,css}",
       "assets/{KaTeX_*,geist-latin-wght-*,geist-mono-latin-wght-*}.woff2",
     ],
@@ -80,7 +52,6 @@ const afterSolid: Plugin = {
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? "/",
-  define: { __APP_VERSION__: JSON.stringify(manifest.version) },
   plugins: [solid({ start: true, diagnostics: true }), tailwindcss(), pwa, afterSolid],
   resolve: { tsconfigPaths: true },
   // Bundled apart from @ui-sdk/solid it would exist twice, and its components throw.
@@ -111,13 +82,7 @@ export default defineConfig({
             headless: true,
             screenshotFailures: false,
             provider: playwright(),
-            instances: [
-              {
-                browser: "chromium",
-                provider: playwright(executablePath ? { launchOptions: { executablePath } } : {}),
-              },
-              { browser: "webkit" },
-            ],
+            instances: [{ browser: "chromium" }, { browser: "webkit" }],
           },
         },
       },
