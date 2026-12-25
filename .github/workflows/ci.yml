@@ -14,8 +14,7 @@ jobs:
       - run: bun ci
       - run: bun lint
       - run: bun fmt --check
-      # Back to #main once design's solid-rewrite is merged.
-      - run: bunx github:ohmtools/design#solid-rewrite check
+      - run: bunx github:ohmtools/design check
       - run: bunx playwright install --with-deps --only-shell chromium webkit
       - run: bun run test
       - run: bun run build
