@@ -45,42 +45,29 @@ export function Views(props: {
 
   return (
     <InShell>
-      <ViewTabs {...props} ref={setList} />
+      <Tabs value={props.value} onValueChange={props.onValueChange}>
+        <TabsList
+          ref={setList}
+          aria-label={props.label}
+          class="narrow:grid narrow:h-10 narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col narrow:justify-stretch"
+        >
+          <For each={props.views} keyed={(view) => view.value}>
+            {(view) => {
+              const label = untrack(() => view().label);
+              return (
+                <TabsTrigger value={view().value} class="scroll-mx-4 narrow:min-w-0">
+                  {typeof label === "string" ? (
+                    <span class="truncate">{view().label as string}</span>
+                  ) : (
+                    label()
+                  )}
+                </TabsTrigger>
+              );
+            }}
+          </For>
+        </TabsList>
+      </Tabs>
     </InShell>
-  );
-}
-
-/** The tabs alone, which `ShellPicture` shows as well */
-export function ViewTabs(props: {
-  label: string;
-  views: View[];
-  value: string;
-  onValueChange?: (value: string) => void;
-  ref?: (list: HTMLElement) => void;
-}) {
-  return (
-    <Tabs value={props.value} onValueChange={(value) => props.onValueChange?.(value)}>
-      <TabsList
-        ref={props.ref}
-        aria-label={props.label}
-        class="narrow:grid narrow:h-10 narrow:w-full narrow:auto-cols-[minmax(0,auto)] narrow:grid-flow-col narrow:justify-stretch"
-      >
-        <For each={props.views} keyed={(view) => view.value}>
-          {(view) => {
-            const label = untrack(() => view().label);
-            return (
-              <TabsTrigger value={view().value} class="scroll-mx-4 narrow:min-w-0">
-                {typeof label === "string" ? (
-                  <span class="truncate">{view().label as string}</span>
-                ) : (
-                  label()
-                )}
-              </TabsTrigger>
-            );
-          }}
-        </For>
-      </TabsList>
-    </Tabs>
   );
 }
 

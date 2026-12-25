@@ -12,8 +12,7 @@ import { insert } from "~/lib/insert";
 import { createStep } from "~/lib/ohmtools/steps";
 import { AppContext } from "~/state/app";
 import { inLanguage, text } from "~/state/language";
-import { CurveMark } from "./curve-mark";
-import { FunctionField } from "./function-field";
+import { CurveMark, FunctionField } from "./function-field";
 import { NumberFields } from "./number-fields";
 import { Reference } from "./reference";
 

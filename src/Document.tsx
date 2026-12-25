@@ -1,9 +1,6 @@
 import type { ParentProps } from "solid-js";
 import { HydrationScript } from "@solidjs/web";
 
-import beforePaint from "./before-paint.js?raw";
-import { FirstPicture } from "./first-picture";
-
 const BASE = import.meta.env.BASE_URL;
 
 export default function Document(props: ParentProps) {
@@ -21,8 +18,7 @@ export default function Document(props: ParentProps) {
         <meta name="format-detection" content="telephone=no" />
         <meta name="apple-mobile-web-app-title" content="Faltung" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        {/* After a change of it, its test says the hash for `static-web-server.toml`. */}
-        <script>{beforePaint}</script>
+        <script src={`${BASE}dark.js`} />
         <title>Faltung</title>
         <meta
           name="description"
@@ -33,10 +29,7 @@ export default function Document(props: ParentProps) {
         <link rel="apple-touch-icon" href={`${BASE}apple-touch-icon.png`} />
         <HydrationScript />
       </head>
-      <body>
-        <FirstPicture />
-        {props.children}
-      </body>
+      <body>{props.children}</body>
     </html>
   );
 }

@@ -32,9 +32,6 @@ mounted while they are shown.
 - **`<Show keyed>` where the value can go while something loads** (KaTeX, the
   next page). Solid holds what is in sight until it is there and may run the old
   branch again, whose accessor then throws.
-- **Before the code** `index.html` shows `first-picture.tsx`: the frame of the
-  animator, drawn at the build, without what an address may change. It is
-  written apart from the app; `e2e/first-picture.spec.ts` holds both together.
 - **The first load** is what the plot needs. KaTeX and the popups come after it,
   guide and properties when they are opened, the service worker once the page
   has loaded.
