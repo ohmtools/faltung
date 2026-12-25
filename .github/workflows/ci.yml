@@ -18,7 +18,7 @@ jobs:
       - run: npm run lint
       # Back to #main once design's solid-rewrite is merged.
       - name: Check the OhmTools design and its copies
-        run: npx --yes github:ohmtools/design#solid-rewrite check src/App.css src/styles/*.css components.json src/*.tsx src/components/*.tsx src/components/*/*.ts* src/lib/ohmtools/*.ts
+        run: npx --yes --allow-git=root github:ohmtools/design#solid-rewrite check src/App.css src/styles/*.css components.json src/*.tsx src/components/*.tsx src/components/*/*.ts* src/lib/ohmtools/*.ts
       - run: npx playwright install --with-deps --only-shell chromium webkit
       - run: npm test
       - run: npm run build

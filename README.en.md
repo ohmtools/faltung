@@ -24,7 +24,7 @@ SolidJS 2 + TypeScript with Vite, [Solid UI](https://solid-ui.com) (style `vega`
 [UI SDK](https://ui-sdk.dev), Tailwind v4, KaTeX. The look follows the
 [OhmTools design](https://github.com/ohmtools/design): `components.json`, `src/styles/`,
 `src/components/ohmtools/`, `src/components/ui/` and `src/lib/ohmtools/` come from there, fetched with
-`npx --yes github:ohmtools/design add …`; the CI checks that they are unchanged.
+`npx --yes --allow-git=root github:ohmtools/design add …`; the CI checks that they are unchanged.
 Interface texts: `src/lib/texts/`. Core: `src/lib/formula/` (reading, evaluating and typesetting
 formulas), `src/lib/convolution/` (the convolution), `src/components/plot/`. How the code is laid
 out: `src/NOTES.md`.

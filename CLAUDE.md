@@ -20,8 +20,8 @@ What all projects share comes from [ohmtools/design](https://github.com/ohmtools
 decided here, in `DESIGN.md`. Read both before a visible change.
 
 - Never edit the copies: `components.json`, `src/styles/`, `src/components/ohmtools/`, `src/lib/ohmtools/`,
-  `src/components/ui/`. Change the design, then `npx --yes github:ohmtools/design add <name>`; CI checks
-  them.
+  `src/components/ui/`. Change the design, then
+  `npx --yes --allow-git=root github:ohmtools/design add <name>`; CI checks them.
 - Build from its element groups (`AppShell`, `Views`, `PageEditor`, `Area`, `PopupMenu`, `toast()`), not from
   single elements.
 - Every step is one viewport tall: the page never scrolls, a region that scrolls is `relative`.
