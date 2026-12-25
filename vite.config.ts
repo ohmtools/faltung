@@ -82,7 +82,7 @@ export default defineConfig({
         test: {
           name: "logic",
           environment: "node",
-          include: ["test/*.test.ts", "src/**/*.test.ts"],
+          include: ["src/**/*.test.ts"],
         },
       },
       {

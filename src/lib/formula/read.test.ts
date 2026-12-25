@@ -44,6 +44,29 @@ describe("what belongs together", () => {
 
 describe("a mistake", () => {
   it.each<[formula: string, problem: Problem]>([
+    ["", { kind: "empty" }],
+    ["   ", { kind: "empty" }],
+    ["t+", { kind: "syntax", at: 3 }],
+    ["(t", { kind: "syntax", at: 3 }],
+    ["t)", { kind: "syntax", at: 2 }],
+    ["*t", { kind: "syntax", at: 1 }],
+    ["2 3", { kind: "syntax", at: 3 }],
+    ["0,5", { kind: "syntax", at: 2 }],
+    ["t>0?t", { kind: "syntax", at: 6 }],
+    ["t²", { kind: "syntax", at: 2 }],
+    ["rect", { kind: "needs-argument", name: "rect" }],
+    ["sin t", { kind: "needs-argument", name: "sin" }],
+    ["y", { kind: "unknown-symbol", name: "y" }],
+    ["tT", { kind: "unknown-symbol", name: "tT" }],
+    ["constructor", { kind: "unknown-symbol", name: "constructor" }],
+    ["foo(t)", { kind: "unknown-function", name: "foo" }],
+    ["Rect(t)", { kind: "unknown-function", name: "Rect" }],
+    ["toString(t)", { kind: "unknown-function", name: "toString" }],
+    ["rect()", { kind: "arity", name: "rect", min: 1, max: 1 }],
+    ["rect(t, 2)", { kind: "arity", name: "rect", min: 1, max: 1 }],
+    ["mod(t)", { kind: "arity", name: "mod", min: 2, max: 2 }],
+    ["max()", { kind: "arity", name: "max", min: 1, max: Infinity }],
+    ["t!", { kind: "operator", op: "!" }],
     ["t.^2", { kind: "operator", op: ".^" }],
     ["t**2", { kind: "operator", op: "**" }],
     ["|t|", { kind: "operator", op: "|" }],
@@ -58,6 +81,29 @@ describe("a mistake", () => {
     ["y == 3", { kind: "unknown-symbol", name: "y" }],
   ])("%j gives %j", (formula, problem) => expect(readFormula(formula).problem).toEqual(problem));
 
+  it.each([
+    '"a"',
+    "1e400",
+    "Infinity",
+    "null",
+    "[1]",
+    "a = 3",
+    "t; 2",
+    "t\n2",
+    "t.x",
+    "t[1]",
+    "1:3",
+    "√t",
+  ])("%j is one", (formula) => expect(readFormula(formula).problem).not.toBeNull());
+
+  it.each<[string, number]>([
+    ["τ+", 3],
+    ["δ(t", 4],
+    ["t≥)", 3],
+  ])("counts the characters as they were typed: %s", (formula, at) =>
+    expect(readFormula(formula).problem).toEqual({ kind: "syntax", at }),
+  );
+
   it("is the first one from the left", () => {
     expect(readFormula("delta(t)^2 + y + )").problem).toEqual({ kind: "impulse-out-of-place" });
     expect(readFormula("y + delta(t)^2 + )").problem).toEqual({
@@ -68,6 +114,13 @@ describe("a mistake", () => {
   });
 
   it.each([
+    "delta(t)^2",
+    "delta(t)*delta(t)",
+    "exp(delta(t))",
+    "delta(t) > 0",
+    "1/delta(t)",
+    "delta(0)",
+    "delta(delta(t))",
     "delta(T)",
     "2 mod delta(t)",
     "delta(t)%",

@@ -2,7 +2,7 @@ import { createRoot, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EXAMPLES } from "~/lib/examples";
 import * as motion from "~/lib/ohmtools/motion";
-import { framesByHand } from "../../../test/logic";
+import { framesByHand } from "../../../test/frames";
 import { createGuide } from "./guide-state";
 import { DURATIONS } from "./scene";
 

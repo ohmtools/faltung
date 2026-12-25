@@ -39,6 +39,34 @@ describe("a line", () => {
 });
 
 describe("the axis of the amplitudes", () => {
+  const near = (range: readonly number[]) => range.map((value) => Number(value.toFixed(2)));
+
+  it("goes from 0, with a little room above for the dot of t", () => {
+    const { shows, result } = convolved({ f: "rect(t)", g: "rect(t)" });
+    expect(near(shows)).toEqual([0, 1.05]);
+    expect(near(result!.shows)).toEqual([0, 1.05]);
+  });
+
+  it("goes below 0 when something is negative, with room there, too", () => {
+    const { shows, result } = convolved({ f: "-2rect(t)", g: "rect(t)" });
+    expect(near(shows)).toEqual([-2.15, 1.15]);
+    expect(near(result!.shows)).toEqual([-2.1, 0.1]);
+  });
+
+  it("counts the result in T, so that T does not change the picture", () => {
+    expect(near(convolved({ f: "rect(t/T)", g: "rect(t/T)", T: 100 }).shows)).toEqual([0, 1.05]);
+  });
+
+  it("goes as high as the longest arrow", () => {
+    expect(near(convolved({ f: "3delta(t)", g: "delta(t)" }).shows)).toEqual([0, 3.15]);
+  });
+
+  it("goes to 1 when everything is 0", () => {
+    const { shows, result } = convolved({ f: "0", g: "0" });
+    expect(near(shows)).toEqual([0, 1.05]);
+    expect(near(result!.shows)).toEqual([0, 1.05]);
+  });
+
   it("leaves out the last bit before a pole", () => {
     const { shows } = convolved({ f: "1/t", g: "rect(t-3)" });
     expect(shows[1]).toBeLessThan(30);

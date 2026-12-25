@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { Impulse } from ".";
 import { convolved, type Convolved } from "./testing";
 
 type Case = Convolved & {
@@ -109,6 +110,249 @@ describe.each([
     for (const t of places) expect(abs(at(t) - is(t)), `at ${t}`).toBeLessThanOrEqual(off);
     for (const { x, y } of line) expect(abs(y - is(x)), `at ${x}`).toBeLessThanOrEqual(off);
   });
+});
+
+/** `is` need not hold anywhere but at these places. */
+type AtPlaces = Case & { at: number[] };
+
+const tri = (t: number) => max(0, 1 - abs(t));
+const decay = (t: number) => (t < -0.5 ? 0 : (exp(-2 * max(0, t - 0.5)) - exp(-2 * (t + 0.5))) / 2);
+
+const SMOOTH: AtPlaces[] = [
+  {
+    f: "gauss(t)",
+    g: "gauss(t)",
+    is: (t) => exp((-PI * t * t) / 2) / sqrt(2),
+    at: [0, 0.3, 1, 2],
+  },
+  {
+    f: "rect(t)",
+    g: "tri(t)",
+    is: (t) => [0.75, 0.5, 0.125, 0][t * 2],
+    at: [0, 0.5, 1, 1.5],
+  },
+  {
+    f: "sin(2pi t)*(abs(t)<2)",
+    g: "rect(2t)",
+    from: -3,
+    to: 3,
+    is: (t) => sin(2 * PI * t) / PI,
+    at: [-1, -0.25, 0, 0.1, 1.25],
+  },
+  {
+    f: "rect(t)",
+    g: "cos(t)",
+    is: (t) => 2 * sin(0.5) * cos(t),
+    at: [-2, 0, 1],
+  },
+  { f: "u(t+30)", g: "gauss(t)", is: () => 1, at: [-2, 0, 2] },
+];
+
+const JUMPING: AtPlaces[] = [
+  ...[1, 2, 0.001, 1000].flatMap((T) =>
+    [2, 5, 50].map((to) => ({
+      f: "rect(t/T)",
+      g: "rect(t/T)",
+      T,
+      from: -to,
+      to,
+      is: tri,
+      at: [-0.5, 0, 0.123, 0.5],
+    })),
+  ),
+  {
+    f: "rect(t)",
+    g: "u(t)*exp(-2t)",
+    from: -1.5,
+    to: 2.5,
+    is: decay,
+    at: [-0.5, 0, 0.5, 1, 2],
+  },
+  {
+    f: "u(t)*exp(-2t)",
+    g: "rect(t)",
+    from: -1.5,
+    to: 2.5,
+    is: decay,
+    at: [-0.5, 0, 0.5, 1, 2],
+  },
+  {
+    f: "(t>0)*(t<T)*t/T",
+    g: "rect(t/T)",
+    from: -1.5,
+    to: 2.5,
+    is: (t) => (min(1, t + 0.5) ** 2 - max(0, t - 0.5) ** 2) / 2,
+    at: [0, 0.5, 1, 1.25],
+  },
+  {
+    f: "rect(t)",
+    g: "rect(t-1/2) - 2*rect(2t-3/2)",
+    from: -1.5,
+    to: 2.5,
+    is: (t) => [0.5, 0.25, 0, -0.5][[0, 0.25, 0.5, 1].indexOf(t)],
+    at: [0, 0.25, 0.5, 1],
+  },
+  {
+    f: "rect((t-0.3333)/0.777)",
+    g: "rect((t+0.1)/0.1234)",
+    is: () => 0.1234,
+    at: [0.1, 0.2333, 0.4],
+  },
+  {
+    f: "u(t)*exp(-t/T)/T",
+    g: "u(t)",
+    from: -1,
+    to: 5,
+    is: (t) => (t < 0 ? 0 : 1 - exp(-t)),
+    at: [-0.5, 0, 0.5, 2, 5],
+  },
+];
+
+const BESIDE_THE_PLOT: AtPlaces[] = [
+  {
+    f: "u(t)*exp(-t/T)/T",
+    g: "u(t)",
+    from: 4,
+    to: 5,
+    is: (t) => 1 - exp(-t),
+    at: [4, 4.5, 5],
+  },
+  { f: "u(t)*exp(-t/T)/T", g: "u(t)", from: 40, to: 50, is: () => 1, at: [40, 50] },
+  { f: "u(t)", g: "u(t)", from: 9, to: 11, is: (t) => t, at: [9, 10, 11] },
+  { f: "rect(t-20)", g: "rect(t+20)", is: tri, at: [-0.5, 0, 0.5] },
+  {
+    f: "rect(10t)",
+    g: "rect(t)",
+    from: -100,
+    to: 100,
+    is: () => 0.1,
+    at: [0, 0.25],
+  },
+  { f: "rect(10t - 1)", g: "rect(t)", from: -100, to: 100, is: () => 0.1, at: [0] },
+];
+
+describe.each([
+  {
+    name: "what is smooth, or has its jumps where the integral does not feel them",
+    cases: SMOOTH,
+  },
+  { name: "what jumps", cases: JUMPING },
+  {
+    name: "wherever the functions are, not only where the plot shows them",
+    cases: BESIDE_THE_PLOT,
+  },
+])("$name", ({ cases }) => {
+  it.each(cases.map((one) => ({ name: nameOf(one), one })))("$name", ({ one }) => {
+    const { at, isInT, impulses } = convolved(one).result!;
+    for (const t of one.at) expect(abs(at(t) - one.is(t)), `at ${t}`).toBeLessThanOrEqual(0.0005);
+    expect(isInT).toBe(true);
+    expect(impulses).toEqual([]);
+  });
+});
+
+it.each([
+  ["rect(t)", "u(t)*exp(-2t)"],
+  ["tri(t-1)", "sin(t)*rect(t/3)"],
+  ["delta(t-1) + rect(t)", "tri(t)"],
+])("the result is the same the other way round: %s and %s", (f, g) => {
+  const [there, back] = [convolved({ f, g }), convolved({ f: g, g: f })];
+  for (const t of [-1.7, -0.4, 0.1, 0.9, 1.6])
+    expect(there.result!.at(t)).toBeCloseTo(back.result!.at(t), 2);
+});
+
+describe("an impulse puts the other function where it stands, exactly", () => {
+  type WithImpulses = {
+    functions: Convolved;
+    at?: [t: number, value: number][];
+    impulses?: Impulse[];
+  };
+  const RIGHT: WithImpulses[] = [
+    {
+      functions: { f: "u(t)", g: "delta(t) - delta(t-T)", from: -1.5, to: 2.5 },
+      at: [
+        [-0.01, 0],
+        [0.01, 1],
+        [0.99, 1],
+        [1.01, 0],
+      ],
+    },
+    {
+      functions: { f: "rect(2t)", g: "delta(t) + delta(t-T) + delta(t-2T)", T: 2, from: -1, to: 3 },
+      at: [
+        [0, 1],
+        [0.15, 0],
+        [1, 1],
+        [2.1, 1],
+        [2.5, 0],
+      ],
+    },
+    {
+      functions: { f: "2delta(t-0.5)", g: "delta(t-1)" },
+      at: [[1.5, 0]],
+      impulses: [{ at: 1.5, weight: 2 }],
+    },
+    {
+      functions: { f: "delta(t) + delta(t-1)", g: "delta(t) - delta(t-1)", from: -1, to: 3 },
+      impulses: [
+        { at: 0, weight: 1 },
+        { at: 2, weight: -1 },
+      ],
+    },
+    {
+      functions: { f: "rect(t) + delta(t-1)", g: "tri(t)" },
+      at: [
+        [1, 1 + 0.125],
+        [1.8, 0.2],
+      ],
+    },
+  ];
+  const FAR: WithImpulses[] = [
+    {
+      functions: { f: "u(t)", g: "delta(t+30)" },
+      at: [
+        [-2, 1],
+        [0, 1],
+      ],
+    },
+    { functions: { f: "delta(t-20)", g: "delta(t+20)" }, impulses: [{ at: 0, weight: 1 }] },
+    {
+      functions: { f: "delta(3t)", g: "tri(t)" },
+      at: [
+        [0, 1 / 3],
+        [0.5, 1 / 6],
+      ],
+    },
+  ];
+
+  describe.each([
+    { name: "near the plot", cases: RIGHT },
+    { name: "wherever it is and whatever it weighs", cases: FAR },
+  ])("$name", ({ cases }) => {
+    it.each(cases.map((one) => ({ name: nameOf(one.functions), ...one })))(
+      "$name",
+      ({ functions, at = [], impulses = [] }) => {
+        const result = convolved(functions).result!;
+        for (const [t, value] of at)
+          expect(Math.abs(result.at(t) - value)).toBeLessThanOrEqual(0.004);
+        // Those that cancel each other may be left in with the weight 0
+        const found = sumUp(result.impulses);
+        expect(found.map(({ at }) => Number(at.toFixed(6)))).toEqual(impulses.map(({ at }) => at));
+        for (const [i, { weight }] of impulses.entries())
+          expect(found[i].weight).toBeCloseTo(weight, 6);
+        expect(result.isInT).toBe(false);
+      },
+    );
+  });
+
+  function sumUp(impulses: Impulse[]): Impulse[] {
+    const weights = new Map<string, number>();
+    for (const { at, weight } of impulses)
+      weights.set(at.toFixed(6), (weights.get(at.toFixed(6)) ?? 0) + weight);
+    return [...weights]
+      .map(([at, weight]) => ({ at: Number(at), weight }))
+      .filter(({ weight }) => Math.abs(weight) > 1e-9)
+      .sort((a, b) => a.at - b.at);
+  }
 });
 
 const casesOf = (all: [f: string, g: string, others?: Omit<Convolved, "f" | "g">][]) =>
