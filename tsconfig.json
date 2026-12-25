@@ -1,19 +1,23 @@
 {
   "compilerOptions": {
-    "target": "es2023",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "moduleDetection": "force",
-    "types": ["vite/client", "vite-plugin-pwa/vanillajs", "vite-plugin-pwa/info", "node"],
+    // General
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
-    "strict": true,
+    "target": "ESNext",
+
+    // Modules
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "noEmit": true,
-    "allowImportingTsExtensions": true,
+    "paths": { "~/*": ["./src/*"] },
+
+    // Type Checking & Safety
+    "strict": true,
     "skipLibCheck": true,
-    "verbatimModuleSyntax": true,
-    "paths": { "~/*": ["./src/*"] }
+    "types": ["vite/client", "vite-plugin-pwa/vanillajs", "vite-plugin-pwa/info", "node"]
   },
   "include": ["src", "e2e", "test", "*.ts"]
 }
