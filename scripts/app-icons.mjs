@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
-// Grounds and sizes per platform: specs/icons.md in github.com/ohmtools/design
+// Grounds and sizes per platform: assets/README.md in github.com/ohmtools/design
 const root = path.resolve(import.meta.dirname, "..");
 const logo = fs.readFileSync(path.join(root, "public/logo.svg"), "utf8");
 const favicon = fs.readFileSync(path.join(root, "public/favicon.svg"), "utf8");

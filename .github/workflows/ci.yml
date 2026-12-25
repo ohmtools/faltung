@@ -15,8 +15,7 @@ jobs:
       - run: bun lint
       - run: bun fmt --check
       # Back to #main once design's solid-rewrite is merged.
-      - name: Check the OhmTools design and its copies
-        run: bunx github:ohmtools/design#solid-rewrite check src/App.css src/styles/*.css components.json src/*.tsx src/components/*.tsx src/components/*/*.ts* src/lib/ohmtools/*.ts
+      - run: bunx github:ohmtools/design#solid-rewrite check
       - run: bunx playwright install --with-deps --only-shell chromium webkit
       - run: bun run test
       - run: bun run build

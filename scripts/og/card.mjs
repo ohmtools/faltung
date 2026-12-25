@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-// Layout and measurements: specs/icons.md in github.com/ohmtools/design
+// Layout and measurements: assets/README.md in github.com/ohmtools/design
 const here = import.meta.dirname;
 const root = path.resolve(here, "../..");
 const font = path.relative(

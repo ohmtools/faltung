@@ -1,3 +1,2 @@
-/* The imported file is a copy from github.com/ohmtools/design and never edited
-   in an app; the app's own CSS goes below. */
+@import "./styles/colors.css";
 @import "./styles/ohmtools.css";
