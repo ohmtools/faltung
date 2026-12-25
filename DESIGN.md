@@ -5,12 +5,12 @@ book. These rules bind this app only;
 they were once in ohmtools/design and moved here when that repository was
 cut down to what every project shares (2026-12-13).
 
-What every OhmTools project shares (the colour scheme, the app shell's
-element groups, spacing, the logo) is in
-[ohmtools/design](https://github.com/ohmtools/design): its `DESIGN.md`, and the shared components
-at length in its `specs/app-shell.md`. "App shell", "Motion" and
-"Components" below refer to those files; how the components are built and the
-hand-edits to Solid UI's are its `solid/NOTES.md`.
+What every OhmTools project shares (the colour scheme, the app shell's element
+groups, spacing, the logo) is in
+[ohmtools/design](https://github.com/ohmtools/design): its `DESIGN.md`, and the
+shared components at length in its `specs/app-shell.md`. "App shell", "Motion"
+and "Components" below refer to those files; how the components are built and
+the hand-edits to Solid UI's are its `solid/NOTES.md`.
 
 ## Basis
 
@@ -21,14 +21,15 @@ hand-edits to Solid UI's are its `solid/NOTES.md`.
   design's.
 - **The design's own theme on Solid UI's components**: OLED black and white
   grounds, a neutral `primary`, red (`accent-red`) as the brand colour, data
-  coloured by kind. The theme lives in the design's stylesheet only; components keep
-  Solid UI's classes apart from the design's hand-edits.
-  Components that more than one app needs are shared from
-  the design's `solid/src/`.
-  Tailwind for layout plus the semantic tokens (`text-muted-foreground`,
-  `border`, `bg-red`, `text-warning`); no raw colours in app code.
-- Projects without Solid UI or shadcn (plain web pages, LaTeX, anything else) rebuild the
-  same look from the tokens ([`dist/`](https://github.com/ohmtools/design/blob/main/dist/)) and the rules below.
+  coloured by kind. The theme lives in the design's stylesheet only; components
+  keep Solid UI's classes apart from the design's hand-edits. Components that
+  more than one app needs are shared from the design's `solid/src/`. Tailwind
+  for layout plus the semantic tokens (`text-muted-foreground`, `border`,
+  `bg-red`, `text-warning`); no raw colours in app code.
+- Projects without Solid UI or shadcn (plain web pages, LaTeX, anything else)
+  rebuild the same look from the tokens
+  ([`dist/`](https://github.com/ohmtools/design/blob/main/dist/)) and the rules
+  below.
 
 ## Colour
 
@@ -84,18 +85,18 @@ hand-edits to Solid UI's are its `solid/NOTES.md`.
   badges, tab fields; **8px** (`rounded-md`) buttons, inputs, menus,
   popovers; **10px** (`rounded-lg`) grid frames, dialogs, drawers and sheets
   (their free corners). App icons have their own (see below).
-- Only overlays float: popovers, menus, dialogs, drawers, sheets and toasts,
-  all alike as frosted glass (`popup-glass`): `popover` at 72 % over a
-  backdrop blurred by 24px (saturation 150 %), a 1px ring of `foreground` at
-  30 % (sheets and drawers: a border of it on their free edge) and a large
-  shadow (`black` at 15 %, 60 % in dark mode). Lines, fields and hovers
-  inside are tints of `foreground` (`border` 12 %, `input` 15 %, `muted`
-  6 %, `accent` 12 %) so they show on the glass, secondary text (70 %) and
-  red text are mixed for it, too, so they stay readable. Why: a popover on an iPad
-  (no scrim behind it) on `#0a0a0a` with a 10 % ring stood out too little
-  from the black grid (user decision, 2026-10-25, against a lighter opaque
-  surface and a stronger edge alone). Behind dialogs, drawers and sheets
-  still a plain scrim, `black` at 40 % (70 % in dark mode), no blur.
+- Only overlays float: popovers, menus, dialogs, drawers, sheets and toasts, all
+  alike as frosted glass (`popup-glass`): `popover` at 72 % over a backdrop
+  blurred by 24px (saturation 150 %), a 1px ring of `foreground` at 30 % (sheets
+  and drawers: a border of it on their free edge) and a large shadow (`black` at
+  15 %, 60 % in dark mode). Lines, fields and hovers inside are tints of
+  `foreground` (`border` 12 %, `input` 15 %, `muted` 6 %, `accent` 12 %) so they
+  show on the glass, secondary text (70 %) and red text are mixed for it, too,
+  so they stay readable. Why: a popover on an iPad (no scrim behind it) on
+  `#0a0a0a` with a 10 % ring stood out too little from the black grid (user
+  decision, 2026-10-25, against a lighter opaque surface and a stronger edge
+  alone). Behind dialogs, drawers and sheets still a plain scrim, `black` at 40
+  % (70 % in dark mode), no blur.
 - Inputs are Vega's: a 1px `input` border, `rounded-md`, 36px high,
   a faint `input` fill in dark mode.
 - Tabs: a `muted` track; the picked tab is one indicator (`background` with a
