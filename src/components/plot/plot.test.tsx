@@ -88,7 +88,7 @@ it("loads the font of its numbers and draws them anew with it", async () => {
     <Plot {...SHOWN} functions={DECAY} t={0} label="Plot" />
   ));
   await expect
-    .poll(() => document.fonts.check('12px "Geist Mono Variable"'))
+    .poll(() => document.fonts.check('12px "Geist Mono Variable"', "0"))
     .toBe(true);
   await settled();
   const [first] = canvases(container);

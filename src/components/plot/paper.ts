@@ -95,8 +95,9 @@ export function createPaper(canvas: Accessor<HTMLCanvasElement | undefined>) {
   // A canvas neither waits for a web font nor is drawn anew with it, and WebKit does not tell when it is there.
   const font = createMemo(() => paper()?.font);
   createEffect(font, (font) => {
-    if (!font || document.fonts.check(font)) return;
-    document.fonts.load(font).then(
+    // Without a text it means a space, which is in every part of the font
+    if (!font || document.fonts.check(font, "0")) return;
+    document.fonts.load(font, "0").then(
       () => setFontsLoaded((count) => count + 1),
       () => {},
     );
