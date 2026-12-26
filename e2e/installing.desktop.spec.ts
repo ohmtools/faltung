@@ -99,18 +99,22 @@ test.describe("with a service worker", () => {
     await ready(page);
     await page.reload();
     isUpdated = true;
-    const takesOver = await page.evaluate(async () => {
+    await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
       await registration.update();
       while (!registration.waiting)
         await new Promise((resolve) => setTimeout(resolve, 20));
-      const { waiting } = registration;
-      waiting.postMessage({ type: "SKIP_WAITING" });
-      while (waiting.state !== "activated")
-        await new Promise((resolve) => setTimeout(resolve, 20));
-      return true;
+      registration.waiting.postMessage({ type: "SKIP_WAITING" });
     });
-    expect(takesOver).toBe(true);
+    // The page loads itself anew meanwhile.
+    const isDone = () =>
+      page
+        .evaluate(async () => {
+          const { active, waiting } = await navigator.serviceWorker.ready;
+          return !waiting && active?.state === "activated";
+        })
+        .catch(() => false);
+    await expect.poll(isDone).toBe(true);
   });
 });
 

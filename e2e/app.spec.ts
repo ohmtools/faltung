@@ -3,11 +3,11 @@ import { expect, m, test } from "./app";
 test("the language changes, stays and leaves the functions", async ({
   app,
   page,
-  isMobile,
+  hasTouch,
 }) => {
   await app.open({ f: "tri(t/T)", g: "rect(t/T)", T: "1", a: "-3", b: "3" });
   await page.getByRole("button", { name: m.settings }).click();
-  if (isMobile) await page.getByRole("button", { name: m.general }).click();
+  if (hasTouch) await page.getByRole("button", { name: m.general }).click();
   await page.getByRole("tab", { name: "English" }).click();
 
   for (const again of [false, true]) {
@@ -26,7 +26,7 @@ test("the language changes, stays and leaves the functions", async ({
 test("settings that cover the animator pause it, and it plays on after them", async ({
   app,
   page,
-  isMobile,
+  hasTouch,
 }) => {
   await app.open();
   await expect(app.pause).toBeVisible();
@@ -35,7 +35,7 @@ test("settings that cover the animator pause it, and it plays on after them", as
     .getByRole("region", { name: m.settings })
     .or(page.getByRole("dialog", { name: m.settings }));
   await expect(settings).toBeVisible();
-  if (!isMobile) {
+  if (!hasTouch) {
     // The dialog of a wide screen leaves the plot in sight
     const t = await app.t.innerText();
     await expect(app.t).not.toHaveText(t);

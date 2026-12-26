@@ -4,7 +4,7 @@ import { eventually, expect, m, numberIn, test, WITHOUT_MOTION } from "./app";
 test("another formula changes the plot, the values and the title", async ({
   app,
   page,
-  isMobile,
+  hasTouch,
 }) => {
   await app.openAt(0.5);
   const [drawn, curve] = [
@@ -12,7 +12,7 @@ test("another formula changes the plot, the values and the title", async ({
     await stillPictureOf(app.timeline),
   ];
   const title = page.getByRole("heading", { name: "Rechteck ∗ Rechteck" });
-  if (!isMobile) await expect(title).toBeVisible();
+  if (!hasTouch) await expect(title).toBeVisible();
 
   await app.openEditor();
   await app.field("f").fill("tri(t/T) + rect(t/T)");
@@ -52,7 +52,7 @@ test.describe("without motion", () => {
   test("a broken formula says what is wrong and leaves the last result", async ({
     app,
     page,
-    isMobile,
+    hasTouch,
   }) => {
     await app.openAt(0.4);
     const [drawn, value] = [
@@ -66,7 +66,7 @@ test.describe("without motion", () => {
     await expect(app.field("g")).toHaveAttribute("aria-invalid", "true");
     await expect(app.field("f")).not.toHaveAttribute("aria-invalid", "true");
     await app.closeEditor();
-    if (isMobile)
+    if (hasTouch)
       await expect(page.getByText("g: Unbekannt: foo")).toBeVisible();
     await expect(app.result).toHaveText(value);
 

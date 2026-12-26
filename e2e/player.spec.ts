@@ -31,12 +31,12 @@ test("plays by itself, stands still when paused and plays on from there", async 
 
 test("a press on the timeline goes there and pauses", async ({
   app,
-  isMobile,
+  hasTouch,
 }) => {
   await app.open();
   const { width, height } = (await app.timeline.boundingBox())!;
   const position = { x: width / 2, y: height / 2 };
-  if (isMobile) await app.timeline.tap({ position });
+  if (hasTouch) await app.timeline.tap({ position });
   else await app.timeline.click({ position });
   await expect(app.t).toHaveText(/^t = −?0,00\d T$/);
   await expect(app.play).toBeVisible();
