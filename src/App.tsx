@@ -10,14 +10,17 @@ import { Views } from "~/components/ohmtools/views";
 import { Settings } from "~/components/settings";
 import { followColorScheme } from "~/lib/ohmtools/color-scheme";
 import { catchOffer } from "~/lib/ohmtools/installing";
+import { untilLoaded } from "~/lib/ohmtools/late";
 import { keepOffline } from "~/lib/ohmtools/updates";
 import { AppContext, createApp, type Page } from "~/state/app";
 import { language, text } from "~/state/language";
 
 import "./App.css";
 
-const Guide = lazy(() => import("~/components/guide/guide"));
-const Properties = lazy(() => import("~/components/properties/properties"));
+const Guide = lazy(() => untilLoaded(() => import("~/components/guide/guide")));
+const Properties = lazy(() =>
+  untilLoaded(() => import("~/components/properties/properties")),
+);
 
 followColorScheme();
 catchOffer();
