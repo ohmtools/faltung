@@ -17,7 +17,7 @@ test("a page whose code did not come is there once the connection is back", asyn
     return route.abort();
   });
   await app.open();
-  await page.getByRole("tab", { name: m.properties }).click();
+  await app.goTo(m.properties);
   await expect.poll(() => refused).toBeGreaterThan(0);
   await app.goTo(m.animator);
   await expect(app.plot).toBeVisible();

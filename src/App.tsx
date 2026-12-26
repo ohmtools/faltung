@@ -51,7 +51,7 @@ export default function App() {
             value={page()}
             onValueChange={(page) => setPage(page as Page)}
           />
-          <Loading>
+          <Loading on={page()}>
             <Switch>
               <Match when={page() === "animator"}>
                 <Animator />
