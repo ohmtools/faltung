@@ -7,7 +7,6 @@ import {
   expectToMoveOn,
   expectToStandStill,
   m,
-  numberIn,
   test,
   WITHOUT_MOTION,
   xOfT,
@@ -116,20 +115,6 @@ test("typing in a field does not steer the player", async ({ app }) => {
   await expect(app.play).toBeVisible();
 });
 
-test("on another page the keys do not steer the player", async ({
-  app,
-  page,
-}) => {
-  await app.openAt(0.5);
-  await app.goTo(m.properties);
-  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  for (const key of ["Space", "ArrowRight", "End"])
-    await page.keyboard.press(key);
-  await app.goTo(m.animator);
-  await expect(app.t).toHaveText("t = 0,000 T");
-  await expect(app.play).toBeVisible();
-});
-
 test("what moves t far lets it glide, so that the eye can follow", async ({
   app,
   page,
@@ -139,32 +124,6 @@ test("what moves t far lets it glide, so that the eye can follow", async ({
     page.keyboard.press("End"),
   );
   expect(changes).toBeGreaterThan(1);
-});
-
-test("the scale of the plot glides when the functions change", async ({
-  app,
-}) => {
-  await app.openAt(0.5);
-  await app.field("f").focus();
-  const { changes } = await movementOf(app.plot, () =>
-    app.field("f").fill("3 rect(t/T)"),
-  );
-  expect(changes).toBeGreaterThan(1);
-});
-
-test("the guide builds up each step in motion", async ({ app, page }) => {
-  await app.open();
-  await app.goTo(m.guide);
-  const plot = page.getByRole("img", { name: m.stepPlot("") });
-  const finished = [await stillPictureOf(plot)];
-  for (const step of ["Schritt 2", "Schritt 3", "Schritt 4"]) {
-    const { last, changes } = await movementOf(plot, () =>
-      page.getByRole("button", { name: step }).click(),
-    );
-    expect(changes).toBeGreaterThan(1);
-    for (const earlier of finished) expect(last.equals(earlier)).toBe(false);
-    finished.push(last);
-  }
 });
 
 test("the plot is saved as an opaque picture of what is seen", async ({
@@ -274,18 +233,5 @@ test.describe("with reduced motion", () => {
     await expect(app.t).toHaveText("t = −2,000 T");
     await app.play.click();
     await expectToMoveOn(app);
-  });
-
-  test("the guide shows each step finished at once", async ({ app, page }) => {
-    await app.open();
-    await app.goTo(m.guide);
-    const plot = page.getByRole("img", { name: m.stepPlot("") });
-    for (const step of ["Schritt 2", "Schritt 3", "Schritt 4"]) {
-      const { changes } = await movementOf(plot, () =>
-        page.getByRole("button", { name: step }).click(),
-      );
-      expect(changes).toBe(1);
-    }
-    expect(await numberIn(app.t)).toBe(0.4);
   });
 });

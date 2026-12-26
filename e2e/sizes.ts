@@ -1,15 +1,9 @@
 import type { Page } from "@playwright/test";
 
 import { expect, linkTo, test, WITHOUT_MOTION } from "./app";
-import {
-  misplaced,
-  offStyle,
-  outsideOfLandmarks,
-  settled,
-  violations,
-} from "./look-checks";
+import { misplaced, offStyle, settled, violations } from "./look-checks";
 import { pictureOf } from "./pictures";
-import { de, en } from "./texts";
+import type { de } from "./texts";
 
 const TOUCH = { isMobile: true, hasTouch: true };
 const SIZES = [
@@ -19,10 +13,6 @@ const SIZES = [
   { viewport: { width: 834, height: 1194 }, ...TOUCH },
   { viewport: { width: 1440, height: 900 } },
 ];
-const LANGUAGES = [
-  { locale: "de-DE", colorScheme: "light", m: de },
-  { locale: "en-GB", colorScheme: "dark", m: en },
-] as const;
 
 /** One look at what is there now; soft, so that a run says everything that is wrong */
 async function look(page: Page, { covered = false } = {}) {
@@ -32,8 +22,17 @@ async function look(page: Page, { covered = false } = {}) {
   expect.soft(await violations(page)).toEqual([]);
 }
 
-for (const size of SIZES)
-  for (const { locale, colorScheme, m } of LANGUAGES) {
+/** Every page and popup at five sizes of the screen */
+export function lookAtEverySize({
+  locale,
+  colorScheme,
+  m,
+}: {
+  locale: string;
+  colorScheme: "light" | "dark";
+  m: typeof de;
+}) {
+  for (const size of SIZES) {
     const { width, height } = size.viewport;
     const isWide = width >= 1024;
     test.describe(`${width} × ${height}, ${locale}, ${colorScheme}`, () => {
@@ -134,14 +133,4 @@ for (const size of SIZES)
       });
     });
   }
-
-test("everything lies in a landmark, so that a screen reader can jump to it", async ({
-  page,
-}) => {
-  await page.setViewportSize(SIZES[0].viewport);
-  await page.goto("/");
-  for (const name of [de.guide, de.properties, de.animator]) {
-    await page.getByRole("tab", { name }).click();
-    expect(await outsideOfLandmarks(page)).toEqual([]);
-  }
-});
+}

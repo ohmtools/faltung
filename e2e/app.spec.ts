@@ -1,30 +1,5 @@
 import { expect, m, test } from "./app";
 
-test("a property opens in the animator", async ({ app, page }) => {
-  await app.open({ f: "sin(t)", g: "rect(t)" });
-  await app.goTo(m.properties);
-  await expect(page.getByRole("heading", { level: 3 })).toHaveText([
-    "Kommutativ",
-    "Assoziativ",
-    "Distributiv",
-    "Neutrales Element",
-    "Verschiebung",
-    "Faltungssatz",
-    "Rechteck ∗ Rechteck",
-    "Integral",
-  ]);
-  await page.getByRole("button", { name: m.showInAnimator }).click();
-  await expect(app.plot).toBeVisible();
-  await expect(app.pause).toBeVisible();
-  await app.expectFields({
-    f: "rect(t/T)",
-    g: "rect(t/T)",
-    T: "1",
-    a: "-2",
-    b: "2",
-  });
-});
-
 test("the language changes, stays and leaves the functions", async ({
   app,
   page,
@@ -45,20 +20,6 @@ test("the language changes, stays and leaves the functions", async ({
   }
   expect(new URLSearchParams(new URL(page.url()).hash.slice(1)).get("f")).toBe(
     "tri(t/T)",
-  );
-});
-
-test("“About” says which version this is and where its source is", async ({
-  app,
-  page,
-}) => {
-  await app.open();
-  await page.getByRole("button", { name: m.settings }).click();
-  await page.getByRole("button", { name: m.about }).click();
-  await expect(page.getByText(/^v\d+\.\d+\.\d+$/).last()).toBeVisible();
-  await expect(page.getByRole("link", { name: m.sourceCode })).toHaveAttribute(
-    "href",
-    "https://github.com/ohmtools/faltung",
   );
 });
 

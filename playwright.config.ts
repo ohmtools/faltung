@@ -8,24 +8,20 @@ const PORT = Number(process.env.PORT ?? 4172);
 const DESKTOP: ViewportSize = { width: 1440, height: 900 };
 const PHONE: ViewportSize = { width: 390, height: 844 };
 
-const PHONE_ONLY = "**/phone.spec.ts";
-// What is the same on every device needs only one of them
-const DESKTOP_ONLY =
-  "**/{desktop,installing,links,loading,plot,stored,values}.spec.ts";
-const SETS_ITS_OWN_SIZES = "**/sizes.spec.ts";
-
+// The name of a file says where its tests run: `<area>.once.spec.ts` holds what neither a browser
+// nor a device changes, `<area>.sizes.spec.ts` sets its own sizes.
 const DEVICES: PlaywrightTestProject[] = [
   {
     name: "desktop",
     use: { viewport: DESKTOP },
-    testIgnore: [PHONE_ONLY, SETS_ITS_OWN_SIZES],
+    testIgnore: "**/*.{once,phone,sizes}.spec.ts",
   },
   {
     name: "phone",
     use: { viewport: PHONE, isMobile: true, hasTouch: true },
-    testIgnore: [DESKTOP_ONLY, SETS_ITS_OWN_SIZES],
+    testIgnore: "**/*.{once,desktop,sizes}.spec.ts",
   },
-  { name: "sizes", testMatch: SETS_ITS_OWN_SIZES },
+  { name: "sizes", testMatch: "**/*.sizes.spec.ts" },
 ];
 
 export default defineConfig({
@@ -46,11 +42,21 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: !process.env.CI,
   },
-  projects: (["chromium", "webkit"] as const).flatMap((browserName) =>
-    DEVICES.map((device) => ({
-      ...device,
-      name: `${browserName}-${device.name}`,
-      use: { browserName, ...device.use },
-    })),
-  ),
+  projects: [
+    {
+      name: "once",
+      use: { viewport: DESKTOP },
+      testMatch: "**/*.once.spec.ts",
+    },
+    ...(["chromium", "webkit", "firefox"] as const).flatMap((browserName) =>
+      DEVICES
+        // Playwright has no phone with Firefox.
+        .filter(({ name }) => browserName !== "firefox" || name !== "phone")
+        .map((device) => ({
+          ...device,
+          name: `${browserName}-${device.name}`,
+          use: { browserName, ...device.use },
+        })),
+    ),
+  ],
 });

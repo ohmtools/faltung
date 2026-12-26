@@ -6,7 +6,7 @@ import {
 } from "@playwright/test";
 
 import { lineOfT, pictureOf } from "./pictures";
-import { de as m } from "./texts";
+import { de as m, en } from "./texts";
 
 export { expect, m };
 
@@ -169,6 +169,13 @@ export const WITHOUT_MOTION = {
 export function eventually<T>(read: () => Promise<T>) {
   return expect.poll(read, { intervals: [50] });
 }
+
+export const expectLanguage = async (page: Page, language: "de" | "en") => {
+  await expect(page.locator("html")).toHaveAttribute("lang", language);
+  await expect(
+    page.getByRole("slider", { name: (language === "de" ? m : en).time }),
+  ).toBeVisible();
+};
 
 const parse = (text: string) =>
   Number(/= (\S+)/.exec(text)![1].replace("−", "-").replace(",", "."));
