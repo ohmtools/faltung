@@ -116,8 +116,8 @@ it.each([1, 1.25, 3])(
     ));
     await settled();
     const [canvas] = canvases(container);
-    expect(canvas.width).toBe(Math.round(333.3 * density));
-    expect(canvas.height).toBe(Math.round(200.3 * density));
+    expect(canvas.width).toBe(Math.floor(333.3 * density));
+    expect(canvas.height).toBe(Math.floor(200.3 * density));
     expect(canvas.getBoundingClientRect().width * density).toBeCloseTo(
       canvas.width,
       1,
@@ -289,6 +289,23 @@ it("t is at the same place in plots that share their sides, however long their n
     render(() => <SameSides>{both()}</SameSides>).container,
   );
   expect(plot).toBe(result);
+});
+
+it("never reaches beyond a box of broken size", async () => {
+  const { container } = render(() => (
+    <div class="flex" style={{ width: "300.7px", height: "200.5px" }}>
+      <Plot {...SHOWN} class="flex-1" functions={DECAY} t={0} label="Plot" />
+    </div>
+  ));
+  await settled();
+  const [canvas] = canvases(container);
+  const [box, around] = [canvas, canvas.parentElement!].map((element) =>
+    element.getBoundingClientRect(),
+  );
+  for (const side of ["width", "height"] as const) {
+    expect(box[side]).toBeLessThanOrEqual(around[side]);
+    expect(box[side]).toBeGreaterThan(around[side] - 1);
+  }
 });
 
 it("without a label it is a small picture without numbers, hidden from screen readers", async () => {

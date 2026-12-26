@@ -107,10 +107,8 @@ export function createPaper(canvas: Accessor<HTMLCanvasElement | undefined>) {
 
 /** Clears the paper, which is as large as whole pixels of the screen allow: else the browser would blur it */
 export function begin({ canvas, context, width, height, density }: Paper) {
-  const [across, down] = [
-    Math.round(width * density),
-    Math.round(height * density),
-  ];
+  const whole = (length: number) => Math.floor(length * density + 0.01);
+  const [across, down] = [whole(width), whole(height)];
   if (canvas.width !== across || canvas.height !== down) {
     canvas.width = across;
     canvas.height = down;
