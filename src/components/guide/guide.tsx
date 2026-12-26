@@ -6,7 +6,7 @@ import {
   useContext,
 } from "solid-js";
 import { ExamplesMenu } from "~/components/examples-menu";
-import { ViewControls } from "~/components/ohmtools/views";
+import { ViewControls } from "~/components/ohmtools/view-controls";
 import { Button } from "~/components/ui/button";
 import type { Example } from "~/lib/examples";
 import { slideIn } from "~/lib/ohmtools/motion";

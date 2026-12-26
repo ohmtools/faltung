@@ -1,7 +1,7 @@
 import { makeEventListener } from "@solid-primitives/event-listener";
 import { Show, useContext } from "solid-js";
 import { ShellContext } from "~/components/ohmtools/shell-context";
-import { ViewControls } from "~/components/ohmtools/views";
+import { ViewControls } from "~/components/ohmtools/view-controls";
 import { Plot } from "~/components/plot";
 import { createStep } from "~/lib/ohmtools/steps";
 import { AppContext } from "~/state/app";
