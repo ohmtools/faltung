@@ -1,3 +1,4 @@
+import { registerSW } from "virtual:pwa-register";
 import { createEffect, lazy, Loading, Match, Switch } from "solid-js";
 
 import Animator from "~/components/animator/animator";
@@ -8,10 +9,10 @@ import { AppShell } from "~/components/ohmtools/app-shell";
 import { Views } from "~/components/ohmtools/views";
 import { Settings } from "~/components/settings";
 import { followColorScheme } from "~/lib/ohmtools/color-scheme";
+import { catchOffer } from "~/lib/ohmtools/installing";
+import { keepOffline } from "~/lib/ohmtools/updates";
 import { AppContext, createApp, type Page } from "~/state/app";
-import { catchOffer } from "~/state/installing";
 import { language, text } from "~/state/language";
-import { keepOffline } from "~/state/updates";
 
 import "./App.css";
 
@@ -20,7 +21,7 @@ const Properties = lazy(() => import("~/components/properties/properties"));
 
 followColorScheme();
 catchOffer();
-keepOffline();
+keepOffline(registerSW, text);
 
 export default function App() {
   const app = createApp();

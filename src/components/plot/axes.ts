@@ -1,10 +1,6 @@
-import {
-  type AxisNumber,
-  type Language,
-  amplitudes,
-  multiplesOfT,
-} from "~/lib/axis";
+import { type AxisNumber, amplitudes, multiplesOfT } from "~/lib/axis";
 import type { Range } from "~/lib/convolution";
+import type { Language } from "~/lib/ohmtools/language";
 import type { Paper } from "./paper";
 import type { Sides } from "./sides";
 

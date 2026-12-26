@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  amplitudes,
-  type AxisNumber,
-  type Language,
-  multiplesOfT,
-} from "./axis";
+import type { Language } from "~/lib/ohmtools/language";
+import { amplitudes, type AxisNumber, multiplesOfT } from "./axis";
 
 const textsOf = (numbers: AxisNumber[]) => numbers.map(({ text }) => text);
 

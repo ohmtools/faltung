@@ -1,4 +1,4 @@
-export type Language = "de" | "en";
+import type { Language } from "~/lib/ohmtools/language";
 
 export type AxisNumber = { at: number; text: string };
 

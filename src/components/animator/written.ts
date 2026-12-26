@@ -1,4 +1,4 @@
-import type { Language } from "~/lib/language";
+import type { Language } from "~/lib/ohmtools/language";
 import { writeNumber } from "~/lib/numbers";
 
 /** A multiple of T, "0,400 T", or a plain number */

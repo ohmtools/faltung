@@ -1,24 +1,13 @@
 import { flatten, resolveTemplate, translator } from "@solid-primitives/i18n";
-import { createLocalStorage } from "@ui-sdk/core";
-import { createRoot, createSignal } from "solid-js";
 
 import type { InputProblem } from "~/lib/fields";
 import type { Problem } from "~/lib/formula";
-import { type Both, type Language, languageOf } from "~/lib/language";
+import type { Both } from "~/lib/language";
+import { createLanguage } from "~/lib/ohmtools/language";
 import { de } from "~/lib/texts/de";
 import { en } from "~/lib/texts/en";
 
-const storage = createLocalStorage("faltung-locale");
-const [chosen, setChosen] = createRoot(() => createSignal(storage.get()));
-storage.subscribe(setChosen);
-
-export const language = (): Language =>
-  languageOf(chosen(), navigator.languages);
-
-/** Holds in every open tab, and until reloading where nothing can be stored */
-export function chooseLanguage(language: Language) {
-  if (!storage.set(language)) setChosen(language);
-}
+export const { language, chooseLanguage } = createLanguage("faltung-locale");
 
 const DICTIONARIES = { de: flatten(de), en: flatten(en) };
 

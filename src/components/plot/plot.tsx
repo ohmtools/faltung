@@ -1,7 +1,7 @@
 import { createEffect, createMemo, createSignal } from "solid-js";
 
-import type { Language } from "~/lib/axis";
 import type { Range } from "~/lib/convolution";
+import type { Language } from "~/lib/ohmtools/language";
 import { cn } from "~/lib/utils";
 import { axesOf, sidesOf, type Wanted } from "./axes";
 import { Canvas } from "./canvas";

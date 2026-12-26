@@ -1,4 +1,4 @@
-import type { Language } from "./language";
+import type { Language } from "~/lib/ohmtools/language";
 
 const FORMATS = new Map<string, Intl.NumberFormat>();
 
