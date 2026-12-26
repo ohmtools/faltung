@@ -6,15 +6,15 @@ import { cn } from "~/lib/utils";
 type TableProps = ComponentProps<"table">;
 
 const Table = (props: TableProps) => (
-  <div
-    class="relative min-h-fit w-full overflow-x-auto"
-    data-slot="table-container"
-  >
-    <table
-      data-slot="table"
-      {...props}
-      class={cn("w-full text-sm", props.class)}
-    />
+  // What scrolls itself would be squashed in a column that is too short; this box is not.
+  <div class="w-full min-w-0" data-slot="table-container">
+    <div class="relative overflow-x-auto">
+      <table
+        data-slot="table"
+        {...props}
+        class={cn("w-full text-sm", props.class)}
+      />
+    </div>
   </div>
 );
 
