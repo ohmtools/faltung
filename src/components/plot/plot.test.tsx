@@ -291,14 +291,19 @@ it("t is at the same place in plots that share their sides, however long their n
   expect(plot).toBe(result);
 });
 
-it("never reaches beyond a box of broken size", async () => {
+it("never reaches beyond its box, although that shrinks by half a pixel only", async () => {
+  const [height, setHeight] = createSignal(201);
   const { container } = render(() => (
-    <div class="flex" style={{ width: "300.7px", height: "200.5px" }}>
+    <div class="flex" style={{ width: "300.7px", height: `${height()}px` }}>
       <Plot {...SHOWN} class="flex-1" functions={DECAY} t={0} label="Plot" />
     </div>
   ));
   await settled();
   const [canvas] = canvases(container);
+  expect(canvas.clientHeight).toBe(201);
+  setHeight(200.5);
+  flush();
+  await settled();
   const [box, around] = [canvas, canvas.parentElement!].map((element) =>
     element.getBoundingClientRect(),
   );

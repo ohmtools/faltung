@@ -2,7 +2,7 @@ import {
   makeMediaQueryListener,
   usePrefersDark,
 } from "@solid-primitives/media";
-import { createResizeObserver } from "@solid-primitives/resize-observer";
+import { makeResizeObserver } from "@solid-primitives/resize-observer";
 import { isServer } from "@solidjs/web";
 import {
   type Accessor,
@@ -59,9 +59,18 @@ function createDensity() {
 /** A canvas made to fill the box it stands in, undefined while that has no size; anew when size, density, colours or fonts change */
 export function createPaper(canvas: Accessor<HTMLCanvasElement | undefined>) {
   const [size, setSize] = createSignal({ width: 0, height: 0 });
-  createResizeObserver(
+  // `createResizeObserver` keeps back what changes by less than a pixel.
+  const { observe, unobserve } = makeResizeObserver(([{ contentRect }]) => {
+    const { width, height } = contentRect;
+    setSize({ width, height });
+  });
+  createEffect(
     () => canvas()?.parentElement,
-    ({ width, height }) => setSize({ width, height }),
+    (box) => {
+      if (!box) return undefined;
+      observe(box);
+      return () => unobserve(box);
+    },
   );
   const density = createDensity();
   const isDark = usePrefersDark();
