@@ -1,6 +1,7 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+
+import { draw } from "../drawing.mjs";
 
 // Layout and measurements: assets/README.md in github.com/ohmtools/design
 const here = import.meta.dirname;
@@ -216,14 +217,9 @@ const cards = {
   "banner-light.en": banner("light", "en"),
 };
 
-for (const [name, [svg, size]] of Object.entries(cards)) {
+const pictures = Object.entries(cards).map(([name, [svg, size]]) => {
   const source = path.join(here, `${name}.svg`);
   fs.writeFileSync(source, svg);
-  execFileSync(
-    "web-shot",
-    ["-t", "-s", size, source, path.join(here, `${name}.png`)],
-    {
-      stdio: "inherit",
-    },
-  );
-}
+  return [source, path.join(here, `${name}.png`), size];
+});
+await draw(pictures);
