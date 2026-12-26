@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="scripts/og/banner-dark.png">
-  <img src="scripts/og/banner-light.png" alt="Faltung: the convolution of two functions, animated step by step">
+  <source media="(prefers-color-scheme: dark)" srcset="scripts/og/banner-dark.en.png">
+  <img src="scripts/og/banner-light.en.png" alt="Faltung: the convolution of two functions, animated step by step">
 </picture>
 
 Deutsche Fassung: [README.md](README.md)

@@ -156,19 +156,44 @@ function card({ size: [width, height], theme, layout, lines }) {
 `;
 }
 
-const bannerLines = [
-  [222, 34, 600, "text", "Faltung zweier Funktionen,"],
-  [266, 34, 600, "text", "Schritt für Schritt animiert"],
-  [
-    328,
-    22,
-    500,
-    "muted",
-    "Läuft im Browser, auch offline, auf Deutsch und Englisch",
+const bannerLines = {
+  de: [
+    [222, 34, 600, "text", "Faltung zweier Funktionen,"],
+    [266, 34, 600, "text", "Schritt für Schritt animiert"],
+    [
+      328,
+      22,
+      500,
+      "muted",
+      "Läuft im Browser, auch offline, auf Deutsch und Englisch",
+    ],
   ],
-];
-const drawnAtTwiceTheSize = (svg) =>
-  svg.replace('width="1280" height="400"', 'width="2560" height="800"');
+  en: [
+    [222, 34, 600, "text", "Convolution of two functions,"],
+    [266, 34, 600, "text", "animated step by step"],
+    [
+      328,
+      22,
+      500,
+      "muted",
+      "Runs in the browser, also offline, in German and English",
+    ],
+  ],
+};
+
+/** Drawn at twice its size */
+function banner(theme, language) {
+  const svg = card({
+    size: [1280, 400],
+    theme,
+    layout: "banner",
+    lines: bannerLines[language],
+  });
+  return [
+    svg.replace('width="1280" height="400"', 'width="2560" height="800"'),
+    "2560x800",
+  ];
+}
 
 const cards = {
   "social-preview": [
@@ -185,28 +210,10 @@ const cards = {
     }),
     "1280x640",
   ],
-  "banner-dark": [
-    drawnAtTwiceTheSize(
-      card({
-        size: [1280, 400],
-        theme: "dark",
-        layout: "banner",
-        lines: bannerLines,
-      }),
-    ),
-    "2560x800",
-  ],
-  "banner-light": [
-    drawnAtTwiceTheSize(
-      card({
-        size: [1280, 400],
-        theme: "light",
-        layout: "banner",
-        lines: bannerLines,
-      }),
-    ),
-    "2560x800",
-  ],
+  "banner-dark": banner("dark", "de"),
+  "banner-light": banner("light", "de"),
+  "banner-dark.en": banner("dark", "en"),
+  "banner-light.en": banner("light", "en"),
 };
 
 for (const [name, [svg, size]] of Object.entries(cards)) {
