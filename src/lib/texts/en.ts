@@ -76,6 +76,7 @@ export const en: typeof de = {
   iosStep2: "Choose “Add to Home Screen”.",
   about: "About",
   updateReady: "A new version is available.",
+  partMissing: "Part of the app is missing.",
   reload: "Reload",
   noFiniteValue: "The convolution integral has no finite value here.",
   problem: {

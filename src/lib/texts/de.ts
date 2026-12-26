@@ -79,6 +79,7 @@ export const de = {
   iosStep2: "„Zum Home-Bildschirm“ wählen.",
   about: "Über",
   updateReady: "Eine neue Version ist verfügbar.",
+  partMissing: "Ein Teil der App fehlt.",
   reload: "Neu laden",
   noFiniteValue: "Das Faltungsintegral hat hier keinen endlichen Wert.",
   /** By the kinds of mistakes in a formula */
