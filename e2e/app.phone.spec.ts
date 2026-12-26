@@ -16,7 +16,7 @@ test("a finger that goes sideways on the plot moves t, one that goes up does not
   browserName,
 }) => {
   test.skip(
-    browserName === "webkit",
+    browserName !== "chromium",
     "only Chromium lets a test drag with a finger",
   );
   await app.openAt(0.5);

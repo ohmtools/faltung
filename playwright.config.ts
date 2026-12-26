@@ -49,14 +49,11 @@ export default defineConfig({
       testMatch: "**/*.once.spec.ts",
     },
     ...(["chromium", "webkit", "firefox"] as const).flatMap((browserName) =>
-      DEVICES
-        // Playwright has no phone with Firefox.
-        .filter(({ name }) => browserName !== "firefox" || name !== "phone")
-        .map((device) => ({
-          ...device,
-          name: `${browserName}-${device.name}`,
-          use: { browserName, ...device.use },
-        })),
+      DEVICES.map((device) => ({
+        ...device,
+        name: `${browserName}-${device.name}`,
+        use: { browserName, ...device.use },
+      })),
     ),
   ],
 });
