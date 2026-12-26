@@ -35,8 +35,10 @@ export async function savePicture() {
   try {
     await share({ files: [file] });
   } catch (error) {
-    const isClosed =
-      error instanceof DOMException && error.name === "AbortError";
-    if (!isClosed) download(file);
+    // Closed, or still open from the press before
+    const isShown =
+      error instanceof DOMException &&
+      ["AbortError", "InvalidStateError"].includes(error.name);
+    if (!isShown) download(file);
   }
 }

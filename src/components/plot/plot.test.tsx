@@ -442,6 +442,13 @@ describe("the picture on a device with a finger", () => {
     expect(downloads).toBe(0);
   });
 
+  it("is not downloaded by a second press while the share sheet is open", async () => {
+    const { downloads } = await saved(() =>
+      Promise.reject(new DOMException("", "InvalidStateError")),
+    );
+    expect(downloads).toBe(0);
+  });
+
   it("is downloaded where sharing fails", async () => {
     const { downloads } = await saved(() =>
       Promise.reject(new DOMException("", "NotAllowedError")),
