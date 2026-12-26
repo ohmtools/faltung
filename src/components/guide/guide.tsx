@@ -65,8 +65,8 @@ export default function Guide(props: {
     <div
       class={[
         "grid flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(min-content,1fr)_auto]",
-        "gap-4 py-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]",
-        "compact:gap-6 compact:pt-6 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pb-[max(1.5rem,env(safe-area-inset-bottom))] compact:pl-[max(1.5rem,env(safe-area-inset-left))]",
+        "gap-4 px-page py-4",
+        "compact:gap-6 compact:pt-6 compact:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
         "short:min-h-0 short:grid-cols-[min(22.5rem,40%)_minmax(0,1fr)] short:grid-rows-[minmax(0,1fr)_auto] short:gap-y-3 short:pt-4 short:pb-[max(1rem,env(safe-area-inset-bottom))]",
         "wide:min-h-0 wide:grid-cols-[min(22.5rem,40%)_minmax(0,1fr)] wide:grid-rows-[minmax(0,1fr)_auto]",
       ]}

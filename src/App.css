@@ -1,2 +1,13 @@
 @import "./styles/colors.css";
 @import "./styles/ohmtools.css";
+
+/* The sides of a page, clear of a phone's camera */
+@utility px-page {
+  padding-right: max(--spacing(4), env(safe-area-inset-right));
+  padding-left: max(--spacing(4), env(safe-area-inset-left));
+
+  @variant compact {
+    padding-right: max(--spacing(6), env(safe-area-inset-right));
+    padding-left: max(--spacing(6), env(safe-area-inset-left));
+  }
+}

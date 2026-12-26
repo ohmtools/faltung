@@ -11,8 +11,8 @@ export default function Properties(props: {
   return (
     <div
       class={[
-        "mx-auto w-full max-w-[1120px] py-4 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]",
-        "compact:pt-6 compact:pr-[max(1.5rem,env(safe-area-inset-right))] compact:pb-[max(1.5rem,env(safe-area-inset-bottom))] compact:pl-[max(1.5rem,env(safe-area-inset-left))]",
+        "mx-auto w-full max-w-[1120px] px-page py-4",
+        "compact:pt-6 compact:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
       ]}
     >
       <h2 class="text-base font-semibold">{text("propertiesTitle")}</h2>

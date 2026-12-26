@@ -25,11 +25,11 @@ export default function Animator() {
 
   return (
     <div class="flex min-h-0 flex-1 flex-col">
-      <div class="border-b px-4 py-2.5 compact:px-6 wide:py-4">
+      <div class="border-b px-page py-2.5 wide:py-4">
         <Functions />
       </div>
       <Headline />
-      <div class="flex min-h-40 flex-1 px-4 pt-3 compact:px-6">
+      <div class="flex min-h-40 flex-1 px-page pt-3 short:min-h-24">
         <Plot
           functions={functions.drawn()}
           t={player.t()}
@@ -42,7 +42,7 @@ export default function Animator() {
       <Show
         when={step() === "narrow"}
         fallback={
-          <div class="border-t px-6 py-4 short:py-2.5">
+          <div class="border-t px-page pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] short:pt-2.5 short:pb-[max(0.625rem,env(safe-area-inset-bottom))]">
             <PlayerInARow />
           </div>
         }

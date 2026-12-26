@@ -27,7 +27,7 @@ export function Headline() {
   return (
     <div
       class={[
-        "flex items-center gap-6 px-4 compact:px-6",
+        "flex items-center gap-6 px-page",
         { "min-h-10 pt-3": hasRoom() },
       ]}
     >

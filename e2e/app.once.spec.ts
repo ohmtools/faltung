@@ -76,3 +76,37 @@ test("everything lies in a landmark, so that a screen reader can jump to it", as
     expect(await outsideOfLandmarks(page)).toEqual([]);
   }
 });
+
+test.describe("a phone on its side, with little left of it by the browser", () => {
+  test.use({
+    viewport: { width: 844, height: 300 },
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  test("the animator does not scroll, and nothing lies under the camera or the home indicator", async ({
+    app,
+    page,
+  }) => {
+    // Only Chromium can pretend to have them.
+    const session = await page.context().newCDPSession(page);
+    await session.send("Emulation.setSafeAreaInsetsOverride", {
+      insets: { left: 47, right: 47, bottom: 21 },
+    });
+    await app.open();
+    const main = page.getByRole("main");
+    expect(
+      await main.evaluate((box) => box.scrollHeight - box.clientHeight),
+    ).toBe(0);
+    for (const control of [
+      app.plot,
+      app.timeline,
+      ...(await main.getByRole("button").all()),
+    ]) {
+      const { x, y, width, height } = (await control.boundingBox())!;
+      expect(x).toBeGreaterThanOrEqual(47);
+      expect(x + width).toBeLessThanOrEqual(844 - 47);
+      expect(y + height).toBeLessThanOrEqual(300 - 21);
+    }
+  });
+});
