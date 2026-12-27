@@ -12,12 +12,15 @@ import {
   useContext,
 } from "solid-js";
 import { Button } from "~/components/ui/button";
+import { controlsIn } from "~/lib/ohmtools/controls";
+import { focusQuietly } from "~/lib/ohmtools/last-used";
 import { late } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
 import { WordsContext } from "~/lib/ohmtools/words-context";
 import { DrawerHandle, watchPlace } from "./popup-frame";
 import { createTrigger } from "./popup-trigger";
+import { createEditor } from "./shell-context";
 
 const parts = late(() => import("./page-editor-sheet"));
 
@@ -36,6 +39,7 @@ export function PageEditor(props: {
   const words = useContext(WordsContext);
   const step = createStep();
   const fits = createMemo(() => props.fits ?? step() === "wide");
+  let summary: HTMLDivElement | undefined;
   let surface!: HTMLDivElement;
   let closeButton: HTMLButtonElement | undefined;
   const [isThere, setThere] = createSignal(true, { ownedWrite: true });
@@ -56,21 +60,39 @@ export function PageEditor(props: {
   const isBuilt = createMemo<boolean>(
     (before) => before || fits() || sheet() !== undefined,
   );
+  const isOpen = createMemo(() => sheet()?.isOpen() ?? false);
+  createEditor(isOpen);
   watchPlace({
-    isOpen: () => sheet()?.isOpen() ?? false,
+    isOpen,
     place: () => surface,
     onChange: setThere,
   });
 
-  createEffect(fits, (fits) => {
-    if (!fits) return;
-    // UI SDK writes both past its attributes.
-    surface.removeAttribute("popover");
-    surface.removeAttribute("hidden");
+  // Read before the change reaches the document: what has the focus may go with it.
+  const focusedHere = () => {
     const focused = document.activeElement;
-    if (surface.contains(focused))
-      focused?.scrollIntoView({ block: "nearest" });
-  });
+    return surface?.contains(focused) ? focused : undefined;
+  };
+  createEffect(
+    () => ({ fits: fits(), focused: focusedHere() }),
+    (now) => {
+      const { fits, focused } = now;
+      if (!fits) {
+        const edit = summary?.querySelector<HTMLElement>(":scope > button");
+        if (focused && edit) focusQuietly(edit);
+        return;
+      }
+      // UI SDK writes both past its attributes.
+      surface.removeAttribute("popover");
+      surface.removeAttribute("hidden");
+      if (!focused) return;
+      if (focused.isConnected) focused.scrollIntoView({ block: "nearest" });
+      else {
+        const [first] = controlsIn(surface);
+        if (first) focusQuietly(first);
+      }
+    },
+  );
   onSettled(() =>
     swipeAway(surface, {
       may: () => sheet()?.isDrawer() ?? false,
@@ -82,7 +104,7 @@ export function PageEditor(props: {
     <>
       <Show when={closed()}>
         {(closed) => (
-          <div class="flex items-center justify-between gap-3">
+          <div ref={summary} class="flex items-center justify-between gap-3">
             <div class="min-w-0">{props.summary}</div>
             <Button {...closed().trigger} variant="outline" class="narrow:h-10">
               <Pencil />
