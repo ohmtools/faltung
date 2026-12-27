@@ -15,6 +15,7 @@ import { Button } from "~/components/ui/button";
 import { controlsIn } from "~/lib/ohmtools/controls";
 import { focusQuietly, takesFocusBack } from "~/lib/ohmtools/last-used";
 import { late } from "~/lib/ohmtools/late";
+import { createUnprinted } from "~/lib/ohmtools/printing";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
 import { WordsContext } from "~/lib/ohmtools/words-context";
@@ -43,7 +44,8 @@ export function PageEditor(props: {
 }) {
   const words = useContext(WordsContext);
   const step = createStep();
-  const fits = createMemo(() => props.fits ?? step() === "wide");
+  const kept = createUnprinted(() => props.fits ?? step() === "wide");
+  const fits = createMemo(() => kept().value);
   let summary: HTMLDivElement | undefined;
   let surface!: HTMLDivElement;
   let closeButton: HTMLButtonElement | undefined;
@@ -111,7 +113,11 @@ export function PageEditor(props: {
         {(closed) => (
           <div ref={summary} class="flex items-center justify-between gap-3">
             <div class="min-w-0">{props.summary}</div>
-            <Button {...closed().trigger} variant="outline" class="narrow:h-10">
+            <Button
+              {...closed().trigger}
+              variant="outline"
+              class="narrow:h-10 pointer-coarse:h-10"
+            >
               <Pencil />
               {words().edit}
             </Button>
