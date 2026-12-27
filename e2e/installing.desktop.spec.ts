@@ -66,6 +66,8 @@ test.describe("with a service worker", () => {
     await ready(page);
     await page.reload();
     await expect(app.plot).toBeVisible();
+    // Firefox calls what a reload breaks off an error of the service worker.
+    await page.waitForLoadState("networkidle");
     isUpdated = true;
     await page.reload();
     await expect(app.toast(m.updateReady)).toBeVisible();
