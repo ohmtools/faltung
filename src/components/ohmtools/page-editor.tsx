@@ -161,7 +161,7 @@ export function PageEditor(props: {
           class={
             fits()
               ? "contents"
-              : "flex flex-1 flex-col gap-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:px-6 compact:pt-0 compact:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+              : "flex flex-1 flex-col gap-4 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] compact:-mt-2 compact:px-6 compact:pt-2 compact:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
           }
         >
           <Show when={isBuilt()}>

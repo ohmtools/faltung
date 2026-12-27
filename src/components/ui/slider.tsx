@@ -7,7 +7,7 @@ import { cn } from "~/lib/utils";
 
 type SliderProps = Omit<
   ComponentProps<typeof SliderPrimitive.Slider<number>>,
-  "class" | "children" | "format" | "aria-label"
+  "class" | "children" | "format" | "aria-label" | "orientation"
 > & {
   "aria-label": string;
   class?: string;
