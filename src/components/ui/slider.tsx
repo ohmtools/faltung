@@ -24,8 +24,9 @@ const Slider = (props: SliderProps) => {
       {...rest}
       class={cn("w-full", props.class)}
     >
-      <SliderPrimitive.SliderControl class="relative flex w-full touch-none before:absolute before:inset-x-0 before:-inset-y-3 items-center select-none data-disabled:opacity-50">
-        <SliderPrimitive.SliderTrack class="rounded-full bg-muted h-1.5 w-full relative grow select-none forced-colors:outline">
+      {/* The strip for fingers ends at a neighbour 8px away, and the track and thumb of that lie over it. */}
+      <SliderPrimitive.SliderControl class="relative flex w-full touch-none before:absolute before:inset-x-0 before:-inset-y-2 items-center select-none data-disabled:opacity-50">
+        <SliderPrimitive.SliderTrack class="rounded-full bg-muted h-1.5 w-full relative z-1 grow select-none forced-colors:outline">
           <SliderPrimitive.SliderIndicator class="bg-primary h-full rounded-full" />
           <SliderPrimitive.SliderThumb
             aria-label={props["aria-label"]}

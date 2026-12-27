@@ -13,7 +13,7 @@ import {
 } from "solid-js";
 import { Button } from "~/components/ui/button";
 import { controlsIn } from "~/lib/ohmtools/controls";
-import { focusQuietly } from "~/lib/ohmtools/last-used";
+import { focusQuietly, takesFocusBack } from "~/lib/ohmtools/last-used";
 import { late } from "~/lib/ohmtools/late";
 import { createStep } from "~/lib/ohmtools/steps";
 import { swipeAway } from "~/lib/ohmtools/swipe";
@@ -23,6 +23,11 @@ import { createTrigger } from "./popup-trigger";
 import { createEditor } from "./shell-context";
 
 const parts = late(() => import("./page-editor-sheet"));
+
+function focusInSight(one: HTMLElement) {
+  focusQuietly(one);
+  one.scrollIntoView({ block: "nearest" });
+}
 
 /**
  * Something to edit in a page. Where it does not fit, a summary stands in its place with a button that
@@ -79,7 +84,7 @@ export function PageEditor(props: {
       const { fits, focused } = now;
       if (!fits) {
         const edit = summary?.querySelector<HTMLElement>(":scope > button");
-        if (focused && edit) focusQuietly(edit);
+        if (focused && edit) focusInSight(edit);
         return;
       }
       // UI SDK writes both past its attributes.
@@ -88,8 +93,8 @@ export function PageEditor(props: {
       if (!focused) return;
       if (focused.isConnected) focused.scrollIntoView({ block: "nearest" });
       else {
-        const [first] = controlsIn(surface);
-        if (first) focusQuietly(first);
+        const first = controlsIn(surface).find(takesFocusBack);
+        if (first) focusInSight(first);
       }
     },
   );
